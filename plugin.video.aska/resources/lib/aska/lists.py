@@ -87,6 +87,11 @@ def featured():
     return (good or [e for e in rows if e['art'].get('fanart')] or rows)[:1]
 
 
+def rated(area):
+    """Lohnt sich die Reihe „Gut bewertet“? Viele Add-ons liefern keine Bewertungen."""
+    return sum(1 for e in store.titles(area) if e['rating']) > 2
+
+
 def get(name, area='', genre='', index=0):
     """-> (Überschrift, Titel)"""
     if name == 'featured':
@@ -99,8 +104,7 @@ def get(name, area='', genre='', index=0):
     if name == 'new':
         return '', _of(area, genre)[:LIMIT]
     if name == 'top':
-        rows = [e for e in _of(area, genre) if e['rating']]
-        return 'Gut bewertet', sorted(rows, key=lambda e: -e['rating'])[:LIMIT] if len(rows) > 2 else []
+        return 'Gut bewertet', sorted(_of(area, genre), key=lambda e: -e['rating'])[:LIMIT]
     if name == 'all':
         return 'Alle von A bis Z', sorted(_of(area, genre), key=lambda e: T.norm(e['title']))
     if name == 'genre':

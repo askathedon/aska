@@ -37,7 +37,7 @@
 			<control type="group" id="5999">
 				<left>0</left>
 				<top>0</top>
-				<visible>String.IsEqual(Window(home).Property(aska.section),start)</visible>
+				<visible>![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]</visible>
 				<animation effect="fade" start="0" end="100" time="250">Visible</animation>
 				<control type="group">
 					<left>0</left>
@@ -632,7 +632,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Vorschläge für dich</label>
-						<visible>[Integer.IsGreater(Container(5200).NumItems,0) | Container(5200).IsUpdating]</visible>
+						<visible>!String.IsEmpty(Window(home).Property(aska.suggest))</visible>
 					</control>
 					<control type="list" id="5200">
 						<left>50</left>
@@ -650,7 +650,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(5200).NumItems,0) | Container(5200).IsUpdating]</visible>
+						<visible>!String.IsEmpty(Window(home).Property(aska.suggest))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -765,7 +765,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neue Filme</label>
-						<visible>[Integer.IsGreater(Container(5300).NumItems,0) | Container(5300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 					</control>
 					<control type="list" id="5300">
 						<left>50</left>
@@ -783,7 +783,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(5300).NumItems,0) | Container(5300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -898,7 +898,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neue Serien</label>
-						<visible>[Integer.IsGreater(Container(5400).NumItems,0) | Container(5400).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 					</control>
 					<control type="list" id="5400">
 						<left>50</left>
@@ -916,7 +916,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(5400).NumItems,0) | Container(5400).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1031,7 +1031,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neue Anime-Serien</label>
-						<visible>[Integer.IsGreater(Container(5500).NumItems,0) | Container(5500).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)</visible>
 					</control>
 					<control type="list" id="5500">
 						<left>50</left>
@@ -1049,7 +1049,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(5500).NumItems,0) | Container(5500).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1164,7 +1164,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neue Anime-Filme</label>
-						<visible>[Integer.IsGreater(Container(5600).NumItems,0) | Container(5600).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)</visible>
 					</control>
 					<control type="list" id="5600">
 						<left>50</left>
@@ -1182,7 +1182,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(5600).NumItems,0) | Container(5600).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1287,7 +1287,7 @@
 						</focusedlayout>
 						<content>plugin://plugin.video.aska/?list=new&amp;area=anime_movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
-					<visible>!String.IsEqual(Window(home).Property(aska.titles),0)</visible>
+					<visible>Integer.IsGreater(Window(home).Property(aska.titles),0)</visible>
 				</control>
 			</control>
 			<control type="group" id="6999">
@@ -1639,7 +1639,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neu hinzugefügt</label>
-						<visible>[Integer.IsGreater(Container(6200).NumItems,0) | Container(6200).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 					</control>
 					<control type="list" id="6200">
 						<left>50</left>
@@ -1657,7 +1657,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6200).NumItems,0) | Container(6200).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1772,7 +1772,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Gut bewertet</label>
-						<visible>[Integer.IsGreater(Container(6300).NumItems,0) | Container(6300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.movies),0)</visible>
 					</control>
 					<control type="list" id="6300">
 						<left>50</left>
@@ -1790,7 +1790,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6300).NumItems,0) | Container(6300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1905,7 +1905,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(6400).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(6400).NumItems,0) | Container(6400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),0) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 					</control>
 					<control type="list" id="6400">
 						<left>50</left>
@@ -1923,7 +1923,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6400).NumItems,0) | Container(6400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),0) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -2038,7 +2038,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(6500).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(6500).NumItems,0) | Container(6500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),1) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 					</control>
 					<control type="list" id="6500">
 						<left>50</left>
@@ -2056,7 +2056,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6500).NumItems,0) | Container(6500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),1) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -2171,7 +2171,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(6600).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(6600).NumItems,0) | Container(6600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),2) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 					</control>
 					<control type="list" id="6600">
 						<left>50</left>
@@ -2189,7 +2189,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6600).NumItems,0) | Container(6600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.movies),2) + [String.IsEqual(Window(home).Property(aska.genre.movies),all) | String.IsEmpty(Window(home).Property(aska.genre.movies))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -2304,7 +2304,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Alle von A bis Z</label>
-						<visible>[Integer.IsGreater(Container(6700).NumItems,0) | Container(6700).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 					</control>
 					<control type="list" id="6700">
 						<left>50</left>
@@ -2322,7 +2322,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(6700).NumItems,0) | Container(6700).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -2778,7 +2778,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neu hinzugefügt</label>
-						<visible>[Integer.IsGreater(Container(7200).NumItems,0) | Container(7200).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 					</control>
 					<control type="list" id="7200">
 						<left>50</left>
@@ -2796,7 +2796,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7200).NumItems,0) | Container(7200).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -2911,7 +2911,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Gut bewertet</label>
-						<visible>[Integer.IsGreater(Container(7300).NumItems,0) | Container(7300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.series),0)</visible>
 					</control>
 					<control type="list" id="7300">
 						<left>50</left>
@@ -2929,7 +2929,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7300).NumItems,0) | Container(7300).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -3044,7 +3044,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(7400).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(7400).NumItems,0) | Container(7400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),0) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 					</control>
 					<control type="list" id="7400">
 						<left>50</left>
@@ -3062,7 +3062,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7400).NumItems,0) | Container(7400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),0) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -3177,7 +3177,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(7500).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(7500).NumItems,0) | Container(7500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),1) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 					</control>
 					<control type="list" id="7500">
 						<left>50</left>
@@ -3195,7 +3195,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7500).NumItems,0) | Container(7500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),1) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -3310,7 +3310,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(7600).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(7600).NumItems,0) | Container(7600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),2) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 					</control>
 					<control type="list" id="7600">
 						<left>50</left>
@@ -3328,7 +3328,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7600).NumItems,0) | Container(7600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.genres.series),2) + [String.IsEqual(Window(home).Property(aska.genre.series),all) | String.IsEmpty(Window(home).Property(aska.genre.series))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -3443,7 +3443,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Alle von A bis Z</label>
-						<visible>[Integer.IsGreater(Container(7700).NumItems,0) | Container(7700).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 					</control>
 					<control type="list" id="7700">
 						<left>50</left>
@@ -3461,7 +3461,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(7700).NumItems,0) | Container(7700).IsUpdating]</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4050,7 +4050,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Neu hinzugefügt</label>
-						<visible>[Integer.IsGreater(Container(8200).NumItems,0) | Container(8200).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 					</control>
 					<control type="list" id="8200">
 						<left>50</left>
@@ -4068,7 +4068,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8200).NumItems,0) | Container(8200).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4183,7 +4183,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Gut bewertet</label>
-						<visible>[Integer.IsGreater(Container(8300).NumItems,0) | Container(8300).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.top.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.top.anime_movies),0)]]</visible>
 					</control>
 					<control type="list" id="8300">
 						<left>50</left>
@@ -4201,7 +4201,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8300).NumItems,0) | Container(8300).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.top.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.top.anime_movies),0)]]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4316,7 +4316,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(8400).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(8400).NumItems,0) | Container(8400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),0)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 					</control>
 					<control type="list" id="8400">
 						<left>50</left>
@@ -4334,7 +4334,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8400).NumItems,0) | Container(8400).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),0)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4449,7 +4449,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(8500).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(8500).NumItems,0) | Container(8500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),1)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),1)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 					</control>
 					<control type="list" id="8500">
 						<left>50</left>
@@ -4467,7 +4467,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8500).NumItems,0) | Container(8500).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),1)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),1)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4582,7 +4582,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>$INFO[Container(8600).ListItemAbsolute(0).Property(aska.header)]</label>
-						<visible>[Integer.IsGreater(Container(8600).NumItems,0) | Container(8600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),2)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),2)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 					</control>
 					<control type="list" id="8600">
 						<left>50</left>
@@ -4600,7 +4600,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8600).NumItems,0) | Container(8600).IsUpdating] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.genres.anime_series),2)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.genres.anime_movies),2)]] + [String.IsEqual(Window(home).Property(aska.genre.anime),all) | String.IsEmpty(Window(home).Property(aska.genre.anime))]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -4715,7 +4715,7 @@
 						<align>left</align>
 						<aligny>center</aligny>
 						<label>Alle von A bis Z</label>
-						<visible>[Integer.IsGreater(Container(8700).NumItems,0) | Container(8700).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 					</control>
 					<control type="list" id="8700">
 						<left>50</left>
@@ -4733,7 +4733,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>[Integer.IsGreater(Container(8700).NumItems,0) | Container(8700).IsUpdating]</visible>
+						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -5018,7 +5018,7 @@
 			<control type="group" id="5700">
 				<left>0</left>
 				<top>0</top>
-				<visible>String.IsEqual(Window(home).Property(aska.titles),0) + String.IsEqual(Window(home).Property(aska.section),start) + !String.IsEmpty(Window(home).Property(aska.ready)) + System.AddonIsEnabled(plugin.video.aska)</visible>
+				<visible>!Integer.IsGreater(Window(home).Property(aska.titles),0) + ![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !String.IsEmpty(Window(home).Property(aska.ready)) + System.AddonIsEnabled(plugin.video.aska)</visible>
 				<control type="label">
 					<left>158</left>
 					<top>250</top>
@@ -5186,6 +5186,17 @@
 						<label>Add-ons verwalten</label>
 						<visible>!Control.HasFocus(5702)</visible>
 					</control>
+				</control>
+				<control type="label">
+					<left>158</left>
+					<top>960</top>
+					<width>1500</width>
+					<height>36</height>
+					<font>aska_info</font>
+					<textcolor>aska_dim</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Skin $INFO[System.AddonVersion(skin.aska)]   Helfer $INFO[System.AddonVersion(plugin.video.aska)]   Bereich „$INFO[Window(home).Property(aska.section)]“   Quellen „$INFO[Window(home).Property(aska.sources)]“   Titel „$INFO[Window(home).Property(aska.titles)]“   Geladen „$INFO[Window(home).Property(aska.rev)]“</label>
 				</control>
 			</control>
 			<control type="group" id="5750">
@@ -5612,8 +5623,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -5684,7 +5695,7 @@
 					<width>64</width>
 					<height>64</height>
 					<texture colordiffuse="aska_violet">aska/pill.png</texture>
-					<visible>String.IsEqual(Window(home).Property(aska.section),start) + !ControlGroup(9000).HasFocus</visible>
+					<visible>![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !ControlGroup(9000).HasFocus</visible>
 				</control>
 				<control type="image">
 					<left>0</left>
@@ -5692,7 +5703,7 @@
 					<width>282</width>
 					<height>64</height>
 					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
-					<visible>String.IsEqual(Window(home).Property(aska.section),start) + ControlGroup(9000).HasFocus + !Control.HasFocus(9002)</visible>
+					<visible>![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + ControlGroup(9000).HasFocus + !Control.HasFocus(9002)</visible>
 				</control>
 				<control type="button" id="9002">
 					<left>0</left>
@@ -5705,8 +5716,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -5729,7 +5740,7 @@
 					<width>32</width>
 					<height>32</height>
 					<texture colordiffuse="aska_text">aska/icons/house.png</texture>
-					<visible>!Control.HasFocus(9002) + String.IsEqual(Window(home).Property(aska.section),start)</visible>
+					<visible>!Control.HasFocus(9002) + ![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]</visible>
 				</control>
 				<control type="image">
 					<left>16</left>
@@ -5737,7 +5748,7 @@
 					<width>32</width>
 					<height>32</height>
 					<texture colordiffuse="aska_dim">aska/icons/house.png</texture>
-					<visible>!Control.HasFocus(9002) + !String.IsEqual(Window(home).Property(aska.section),start)</visible>
+					<visible>!Control.HasFocus(9002) + !![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]</visible>
 				</control>
 				<control type="label">
 					<left>70</left>
@@ -5798,8 +5809,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -5891,8 +5902,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -5984,8 +5995,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -6077,8 +6088,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -6170,8 +6181,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>
@@ -6263,8 +6274,8 @@
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
-					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
+					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),series)">7000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),anime)">8000</onright>

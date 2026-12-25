@@ -5,7 +5,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import store
+from . import lists, store
 from . import titles as T
 
 HOME = 10000
@@ -148,10 +148,18 @@ def publish():
     """Teilt dem Skin mit, was sich geändert hat. Neue Werte in 'rev' laden die Reihen neu."""
     window = home()
     window.setProperty('aska.sources', str(len([s for s in store.sources() if s.get('on', True)])))
-    window.setProperty('aska.titles', str(sum(len(store.titles(a)) for a in T.AREAS)))
+    window.setProperty('aska.rev', str(int(time.time() * 10)))
+    # Danach richtet sich, welche Reihen der Skin zeigt
+    found = {area: [gid for gid, _ in lists.genres(area)] for area in T.AREAS}
     for area in T.AREAS:
         window.setProperty('aska.count.' + area, str(len(store.titles(area))))
-    window.setProperty('aska.rev', str(int(time.time() * 10)))
+        window.setProperty('aska.top.' + area, '1' if lists.rated(area) else '0')
+        window.setProperty('aska.genres.' + area, str(len(found[area])))
+    for name in ('movies', 'series', 'anime'):
+        if window.getProperty('aska.genre.' + name) not in sum((g for a, g in found.items() if a.startswith(name)), ['all']):
+            window.setProperty('aska.genre.' + name, 'all')  # Genre gibt es nicht mehr
+    window.setProperty('aska.suggest', '1' if lists.suggestions(limit=1) else '')
+    window.setProperty('aska.titles', str(sum(len(store.titles(a)) for a in T.AREAS)))
 
 
 def bump_history():
@@ -161,6 +169,7 @@ def bump_history():
     window.setProperty('aska.going', '1' if areas else '')
     for name in ('movies', 'series', 'anime'):
         window.setProperty('aska.going.' + name, '1' if name in areas else '')
+    window.setProperty('aska.suggest', '1' if lists.suggestions(limit=1) else '')
     window.setProperty('aska.hist', str(int(time.time() * 10)))
 
 

@@ -66,7 +66,7 @@ def nav(right, current=None):
     out += label(45, 40, 200, 72, 'A', 'aska_dialog', vis='!' + opened) + label(45, 40, 260, 72, 'ASKA', 'aska_dialog', vis=opened, extra=anim)
     buttons = ''
     for n, (id, key, text, icon, top) in enumerate(NAV):
-        sel = f'String.IsEqual({HOME % "aska.section"},{key})' if is_home else ('true' if key == current else 'false')
+        sel = (START if key == 'start' else f'String.IsEqual({HOME % "aska.section"},{key})') if is_home else ('true' if key == current else 'false')
         foc = f'Control.HasFocus({id})'
         up, down = NAV[n - 1][0], NAV[(n + 1) % len(NAV)][0]
         click = ''
@@ -139,10 +139,18 @@ def going(sec=''):
     return f'!String.IsEmpty({HOME % ("aska.going" + sec)})'
 
 
+def flag(name, area, more=0):
+    """Wahr, wenn der Helfer für den Bereich mehr als 'more' meldet. anime: je nach gewähltem Reiter."""
+    one = lambda a: f'Integer.IsGreater({HOME % f"aska.{name}.{a}"},{more})'
+    if area != 'anime':
+        return one(area)
+    return '[' + ' | '.join(f'[String.IsEqual({HOME % "aska.anime"},{a}) + {one(a)}]' for a in ('anime_series', 'anime_movies')) + ']'
+
+
 def row(id, head, content='', kind='poster', click=OPEN, vis='', show=''):
-    """Überschrift und Liste als direkte Kinder der grouplist, nur so verkettet Kodi hoch/runter selbst."""
+    """show darf nicht am Inhalt der Liste hängen: Kodi lädt ausgeblendete Listen nie nach.
+    Überschrift und Liste als direkte Kinder der grouplist, nur so verkettet Kodi hoch/runter selbst."""
     iw, ih, fn = SIZE[kind]
-    show = show or f'[Integer.IsGreater(Container({id}).NumItems,0) | Container({id}).IsUpdating]'
     vis = f'{show} + [{vis}]' if vis else show
     SIZE['_'] = (iw, GAP + ih + 14 + GAP, lambda f, i: group(fn(f, i), 0, GAP))
     return (label(58, 0, 1000, GAP, head, 'aska_head', vis=vis, id=f'{id}6')  # ohne id bricht die Kette hoch/runter ab
@@ -191,16 +199,20 @@ def section(p, sec, title, area, extra_head='', cont=''):
     head = lambda id: f'$INFO[Container({id}).ListItemAbsolute(0).Property(aska.header)]'
     body = (chips(int(f'{p}050'), sec, area)
             + row(f'{p}100', 'Weiterschauen', f'{P}list=continue&amp;area={cont or sec}{HIST}', 'wide', f'RunScript(plugin.video.aska,action=continue,{KEY})', vis=unfiltered, show=going('.' + sec))
-            + row(f'{p}200', 'Neu hinzugefügt', q('new')) + row(f'{p}300', 'Gut bewertet', q('top'))
-            + ''.join(row(f'{p}{4 + n}00', head(f'{p}{4 + n}00'), q('genre', f'&amp;n={n}'), vis=unfiltered) for n in range(3))
-            + row(f'{p}700', 'Alle von A bis Z', q('all')))
+            + row(f'{p}200', 'Neu hinzugefügt', q('new'), show=flag('count', sec)) + row(f'{p}300', 'Gut bewertet', q('top'), show=flag('top', sec))
+            + ''.join(row(f'{p}{4 + n}00', head(f'{p}{4 + n}00'), q('genre', f'&amp;n={n}'), vis=unfiltered, show=flag('genres', sec, n)) for n in range(3))
+            + row(f'{p}700', 'Alle von A bis Z', q('all'), show=flag('count', sec)))
     return group(backdrop(f'$INFO[Container({p}200).ListItem.Art(fanart)]', alpha='48FFFFFF')
                  + label(158, 46, 600, 84, title, 'aska_title') + extra_head
                  + rows(f'{p}000', body, 166, 858, nav_=moves(9000, up=f'{p}090' if extra_head else f'{p}000', down=f'{p}000')), id=f'{p}999', vis=vis, extra=IN)
 
 
+# Start ist alles, was kein anderer Bereich ist: So kann die Seite nie leer bleiben
+START = '![' + ' | '.join(f'String.IsEqual({HOME % "aska.section"},{s})' for s in ('movies', 'series', 'anime', 'favs')) + ']'
+
+
 def build_home():
-    start = f'String.IsEqual({HOME % "aska.section"},start)'
+    start = START
     f = 'Container(5900).ListItem'
     has = 'Integer.IsGreater(Container(5900).NumItems,0)'
     run = lambda a: f'RunScript(plugin.video.aska,action={a},key=$INFO[{f}.Property(key)])'
@@ -218,11 +230,11 @@ def build_home():
         w=1820, h=590 + GAP, id=5010, vis=has)
     r = lambda id, head, q, **k: row(id, head, f'{P}{q}', **k)
     body = (hero + r(5100, 'Weiterschauen', 'list=continue' + HIST, kind='wide', click=f'RunScript(plugin.video.aska,action=continue,{KEY})', show=going())
-            + r(5200, 'Vorschläge für dich', 'list=suggest' + HIST) + r(5300, 'Neue Filme', 'list=new&amp;area=movies' + REV)
-            + r(5400, 'Neue Serien', 'list=new&amp;area=series' + REV) + r(5500, 'Neue Anime-Serien', 'list=new&amp;area=anime_series' + REV)
-            + r(5600, 'Neue Anime-Filme', 'list=new&amp;area=anime_movies' + REV))
+            + r(5200, 'Vorschläge für dich', 'list=suggest' + HIST, show=f'!String.IsEmpty({HOME % "aska.suggest"})') + r(5300, 'Neue Filme', 'list=new&amp;area=movies' + REV, show=flag('count', 'movies'))
+            + r(5400, 'Neue Serien', 'list=new&amp;area=series' + REV, show=flag('count', 'series')) + r(5500, 'Neue Anime-Serien', 'list=new&amp;area=anime_series' + REV, show=flag('count', 'anime_series'))
+            + r(5600, 'Neue Anime-Filme', 'list=new&amp;area=anime_movies' + REV, show=flag('count', 'anime_movies')))
     deep = ' | '.join(f'Control.HasFocus({i}00)' for i in range(53, 57)) + ' | [Control.HasFocus(5200) + Integer.IsGreater(Container(5100).NumItems,0)]'
-    none = f'String.IsEqual({HOME % "aska.titles"},0)'
+    none = f'!Integer.IsGreater({HOME % "aska.titles"},0)'
     nosrc = f'String.IsEqual({HOME % "aska.sources"},0)'
     loading = f'!String.IsEmpty({HOME % "aska.loading"})'
     ready = f'!String.IsEmpty({HOME % "aska.ready"})'
@@ -233,7 +245,9 @@ def build_home():
         + label(158, 376, 900, 170, 'Deine Inhalte werden geladen. Beim ersten Mal kann das einen Moment dauern.', 'aska_body', 'aska_soft', kind='textbox', vis=f'!{nosrc} + {loading}')
         + label(158, 376, 900, 170, 'Deine Quellen liefern gerade keine Titel. Prüfe sie in den Einstellungen oder füge eine weitere hinzu.', 'aska_body', 'aska_soft', kind='textbox', vis=f'!{nosrc} + !{loading}')
         + button(5701, 158, 330, 'Quelle hinzufügen', 'aska/icons/plus.png', moves(9000, 5702, 'noop', 'noop'), 'RunScript(plugin.video.aska,action=add)', y=570)
-        + button(5702, 504, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(5701, 'noop', 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=570),
+        + button(5702, 504, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(5701, 'noop', 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=570)
+        + label(158, 960, 1500, 36, 'Skin $INFO[System.AddonVersion(skin.aska)]   Helfer $INFO[System.AddonVersion(plugin.video.aska)]   '
+                + '   '.join(f'{t} [$INFO[{HOME % ("aska." + n)}]]'.replace(' [$', ' „$').replace(']]', ']“') for t, n in (('Bereich', 'section'), ('Quellen', 'sources'), ('Titel', 'titles'), ('Geladen', 'rev'))), 'aska_info', 'aska_dim'),
         id=5700, vis=f'{none} + {start} + {ready} + {helper}')
     missing = group(
         label(158, 250, 1200, 104, 'Der Aska Helfer fehlt', 'aska_hero')
@@ -254,7 +268,7 @@ def build_home():
         id=5760, vis=f'{helper} + !{ready}', extra='<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>')
     home = group(backdrop(f'$INFO[{f}.Art(fanart)]', deep)
                  + items('poster', 5900, -3000, 0, 300, '', content=f'{P}list=featured{REV}')
-                 + rows(5000, body, 0, 1080, vis=f'!{none}') , id=5999, vis=start, extra=IN)
+                 + rows(5000, body, 0, 1080, vis=f'Integer.IsGreater({HOME % "aska.titles"},0)'), id=5999, vis=start, extra=IN)
 
     def tab(id, x, text, value, other_left, other_right):
         sel = f'String.IsEqual({HOME % "aska.anime"},{value})'
@@ -273,7 +287,7 @@ def build_home():
                  + label(158, 170, 1100, 100, 'Noch keine Favoriten. Öffne einen Titel und wähle „Favorit“.', 'aska_body', 'aska_soft', kind='textbox', vis='Integer.IsEqual(Container(4100).NumItems,0) + !Container(4100).IsUpdating'),
                  id=4999, vis=f'String.IsEqual({HOME % "aska.section"},favs)', extra=IN)
     is_ = lambda s: f'String.IsEqual({HOME % "aska.section"},{s})'
-    right = [(f'!{helper}', 5750), (f'!{ready}', 5760), (f'{is_("start")} + {none}', 5700), (is_('start'), 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
+    right = [(f'!{helper}', 5750), (f'!{ready}', 5760), (f'{start} + {none}', 5700), (start, 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
     def nothing(sec, text):
         empty = lambda area: f'String.IsEqual({HOME % ("aska.count." + area)},0)'
         vis = empty(sec) if sec != 'anime' else ' | '.join(f'[String.IsEqual({HOME % "aska.anime"},{a}) + {empty(a)}]' for a in ('anime_series', 'anime_movies'))
