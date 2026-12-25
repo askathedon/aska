@@ -74,22 +74,38 @@ class Monitor(xbmc.Monitor):
             self.wanted = True
 
 
+def announce(window, section='start'):
+    """Setzt alles, was der Skin vom Helfer wissen muss."""
+    for name in ('movies', 'series', 'anime'):
+        window.setProperty('aska.genre.' + name, 'all')
+    if not window.getProperty('aska.anime'):
+        window.setProperty('aska.anime', 'anime_series')
+    if not window.getProperty('aska.section'):
+        window.setProperty('aska.section', section)
+    loader.publish()
+    loader.bump_history()
+    window.setProperty('aska.ready', '1')
+
+
 def main(window):
     """Läuft als Dienst oder vom Skin gestartet. Der zuletzt gestartete Lauf löst einen älteren ab."""
     me = '%d' % time.time_ns()
     window.setProperty('aska.alive', me)
     monitor, player = Monitor(), Player()
-    for name in ('movies', 'series', 'anime'):
-        window.setProperty('aska.genre.' + name, 'all')
-    window.setProperty('aska.anime', 'anime_series')
-    if not window.getProperty('aska.section'):
-        window.setProperty('aska.section', 'start')
-    loader.publish()
-    loader.bump_history()
-    window.setProperty('aska.ready', '1')
+    announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
     last = time.time()
-    while not monitor.waitForAbort(1) and window.getProperty('aska.alive') == me:
+    section = 'start'
+    while not monitor.waitForAbort(1):
+        alive = window.getProperty('aska.alive')
+        if alive and alive != me:
+            break
+        if not alive or not window.getProperty('aska.ready'):
+            # Manche Add-ons löschen alle Merkwerte der Startseite, auch fremde
+            loader.log('Merkwerte waren gelöscht und werden neu gesetzt')
+            window.setProperty('aska.alive', me)
+            announce(window, section)
+        section = window.getProperty('aska.section') or section
         player.tick()
         due = time.time() - last > EVERY and not player.isPlaying()
         if monitor.wanted or due:

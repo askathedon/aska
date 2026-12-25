@@ -80,17 +80,37 @@ def add_folders(addon, name):
     with Busy():
         found = suggest(addon)
     if found:
-        labels = ['%s  →  %s' % (T.clean(row['label']), T.AREA_NAMES[area]) for row, area in found]
-        labels.append('Anderen Ordner selbst auswählen …')
-        chosen = xbmcgui.Dialog().multiselect('%s: Was soll in Aska erscheinen?' % name, labels,
-                                              preselect=list(range(len(found))))
+        chosen, more = pick(name, found)
         if chosen is None:
             return False
-        new = [_source(addon, name, found[i][0]['file'], found[i][0]['label'], found[i][1])
-               for i in chosen if i < len(found)]
-        changed = _save(new) if new else False
-        return manual(addon, name) or changed if len(found) in chosen else changed
+        changed = _save([_source(addon, name, row['file'], row['label'], area) for row, area in chosen]) if chosen else False
+        return manual(addon, name) or changed if more else changed
     return manual(addon, name)
+
+
+def pick(name, found):
+    """Jede Zeile reagiert sofort auf OK, damit man nicht erst zu Kodis Knopf am Rand muss.
+    -> (gewählte Ordner oder None, noch einen Ordner selbst suchen?)"""
+    on, line = [True] * len(found), 0
+    while True:
+        rows = [('Fertig: %d Ordner übernehmen' % sum(on) if sum(on) != 1 else 'Fertig: 1 Ordner übernehmen',
+                 'Danach lädt Aska die Titel', 'check')]
+        rows += [('%s  →  %s' % (T.clean(row['label']), T.AREA_NAMES[area]),
+                  'Ausgewählt. OK wählt den Ordner ab.' if on[i] else 'Nicht ausgewählt. OK wählt den Ordner aus.',
+                  'circle-check' if on[i] else 'x') for i, (row, area) in enumerate(found)]
+        rows.append(('Anderen Ordner selbst auswählen …', 'Durch die Ordner des Add-ons blättern', 'folder'))
+        items = []
+        for label, text, icon in rows:
+            item = xbmcgui.ListItem(label, text)
+            icon = 'special://home/addons/skin.aska/media/aska/icons/%s.png' % icon
+            item.setArt({'icon': icon, 'thumb': icon})
+            items.append(item)
+        line = xbmcgui.Dialog().select('%s: Was soll in Aska erscheinen?' % name, items, preselect=line, useDetails=True)
+        if line < 0:
+            return None, False
+        if line in (0, len(rows) - 1):
+            return [f for f, wanted in zip(found, on) if wanted], line > 0
+        on[line - 1] = not on[line - 1]
 
 
 def manual(addon, name, area=''):
