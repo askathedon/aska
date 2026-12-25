@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addons>
+<addon id="plugin.video.aska" name="Aska Helfer" version="0.1.0" provider-name="Aska">
+	<requires>
+		<import addon="xbmc.python" version="3.0.1"/>
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="plugin.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.python.script" library="script.py"/>
+	<extension point="xbmc.service" library="service.py"/>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-or-later</license>
+		<summary lang="de_DE">Führt Inhalte aus Video-Add-ons für den Aska-Skin zusammen</summary>
+		<summary lang="en_GB">Merges content from video add-ons for the Aska skin</summary>
+		<description lang="de_DE">Liest die Ordner, die du in Aska auswählst, fasst gleiche Titel zusammen und merkt sich, wo du aufgehört hast. Enthält selbst keine Inhalte.</description>
+		<description lang="en_GB">Reads the folders you pick in Aska, merges identical titles and remembers where you stopped. Contains no content itself.</description>
+		<assets><icon>resources/icon.png</icon></assets>
+	</extension>
+</addon>
+<addon id="skin.aska" version="0.1.0" name="Aska" provider-name="Aska">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.aska" version="0.1.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<source></source>
+		<assets><icon>resources/icon.png</icon></assets>
+		<summary lang="de_DE">Übersichtlicher Skin, der Filme, Serien und Anime aus deinen Add-ons zusammenführt</summary>
+		<summary lang="en_GB">Clean skin that merges movies, series and anime from your add-ons</summary>
+		<description lang="de_DE">Aska zeigt Filme, Serien und Anime aus den Add-ons, die du auswählst, gemeinsam an. Basiert auf Estuary von phil65 und Ichabod Fletchman.</description>
+		<description lang="en_GB">Aska shows movies, series and anime from the add-ons you choose in one place. Based on Estuary by phil65 and Ichabod Fletchman.</description>
+	</extension>
+</addon>
+<addon id="repository.aska" name="Aska Repository" version="1.0.0" provider-name="Aska">
+	<extension point="xbmc.addon.repository" name="Aska Repository">
+		<dir>
+			<info compressed="false">https://askathedon.github.io/aska/repo/addons.xml</info>
+			<checksum>https://askathedon.github.io/aska/repo/addons.xml.md5</checksum>
+			<datadir zip="true">https://askathedon.github.io/aska/repo/</datadir>
+		</dir>
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-or-later</license>
+		<summary lang="de_DE">Installiert den Aska-Skin und hält ihn aktuell</summary>
+		<summary lang="en_GB">Installs the Aska skin and keeps it up to date</summary>
+		<assets><icon>resources/icon.png</icon></assets>
+	</extension>
+</addon>
+</addons>
