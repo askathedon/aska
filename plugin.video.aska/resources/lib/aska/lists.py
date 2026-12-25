@@ -6,7 +6,7 @@ import random
 from . import store
 from . import titles as T
 
-LIMIT = 30
+LIMIT = 60  # je Reihe; „Alle von A bis Z“ ist unbegrenzt
 
 
 def runtime(seconds):

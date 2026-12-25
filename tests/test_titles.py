@@ -32,6 +32,19 @@ class Titles(unittest.TestCase):
         self.assertFalse(T.looks_like_menu(d('Nordlicht', 'Glasstadt', 'Allein im Eis', 'Nächste Seite')))
         self.assertFalse(T.looks_like_menu(d('Neue Welt', 'Top Gang', 'Nordlicht', year=2020)))
 
+    def test_split_folder(self):
+        d = lambda *names, **k: [dict(label=n, filetype='directory', **k) for n in names]
+        names = lambda rows: [r['label'] for r in rows]
+        folders, found = T.split_folder(d('Search', 'New', 'Trends', 'Genre', 'Year', 'Collections', year=1601))
+        self.assertEqual((names(folders), found), (['New', 'Trends', 'Genre', 'Year', 'Collections'], []))
+        self.assertEqual(names(T.split_folder(d('Drama', 'Krimi'), 'genre')[0]), ['Drama', 'Krimi'])
+        self.assertEqual(names(T.split_folder(d('Schichtwechsel', 'Orbit'), 'letters')[1]), ['Schichtwechsel', 'Orbit'])
+        self.assertEqual(names(T.split_folder(d('Schichtwechsel', 'New Girl', 'Orbit'))[1]), ['Schichtwechsel', 'New Girl', 'Orbit'])
+        self.assertEqual([T.index_kind(x) for x in ('Genres', 'Nach Jahr', 'Collections', 'A-Z', 'Landkrimi', 'Yearbook')], ['genre', 'other', 'other', 'letters', '', ''])
+        self.assertTrue(T.is_show_content(d('Staffel 1', 'Season 2')))
+        self.assertFalse(T.is_show_content(d('Staffel 1', 'Orbit')))
+        self.assertEqual([T.sub_area(a, x) for a, x in (('movies', 'Serien'), ('anime_series', 'Filme'), ('series', 'New'))], ['series', 'anime_movies', 'series'])
+
     def merged(self, *batches):
         return T.merge('movies', [({'name': n}, rows) for n, rows in batches])
 

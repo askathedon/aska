@@ -387,6 +387,8 @@ class Settings(Window):
             'vor %d s' % (time.time() - int(beat)) if beat.isdigit() else 'läuft nicht')
         if losses.get('count'):
             text += '[CR]Merkwerte %d-mal gelöscht, zuletzt %s: %s' % (losses['count'], losses['at'], ', '.join(losses['names']))
+        if loader.home().getProperty('aska.progress'):
+            text += '[CR]Liest gerade ' + loader.home().getProperty('aska.progress')
         error = loader.home().getProperty('aska.error')
         return text + ('[CR]' + error if error else '')
 

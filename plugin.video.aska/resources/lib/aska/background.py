@@ -7,7 +7,8 @@ import xbmc
 
 from . import loader, store, switch
 
-EVERY = 6 * 3600     # Quellen alle sechs Stunden neu lesen
+EVERY = 12 * 3600    # Quellen alle zwölf Stunden neu lesen
+VERSION = 2          # erhöhen, wenn nach einem Update alles neu gelesen werden soll
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
 FINISHED = 0.93
 
@@ -99,6 +100,15 @@ def announce(window, section='start'):
     window.setProperty('aska.ready', '1')
 
 
+def read(window, monitor, me):
+    """Liest alle Quellen. Bricht ab, wenn sich die Quellen geändert haben; dann beginnt die Schleife von vorn."""
+    try:
+        if loader.refresh(lambda: monitor.abortRequested() or monitor.wanted or window.getProperty('aska.alive') not in ('', me)):
+            store.write('scan', {'at': time.time(), 'version': VERSION})
+    except Exception as error:  # der Dienst muss weiterlaufen
+        loader.log('Einlesen fehlgeschlagen: %r' % error, xbmc.LOGERROR)
+
+
 def main(window):
     """Läuft als Dienst oder vom Skin gestartet. Der zuletzt gestartete Lauf löst einen älteren ab."""
     me = '%d' % time.time_ns()
@@ -107,13 +117,25 @@ def main(window):
     announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
     last = time.time()
-    section, losses = 'start', 0
+    section, losses, reader = 'start', 0, None
+    # Nicht bei jedem Start alles neu lesen, nur nach einem Update oder wenn es zu lange her ist
+    scan = store.read('scan', {})
+    if scan.get('version') == VERSION and 0 <= time.time() - scan.get('at', 0) < EVERY:
+        monitor.wanted, last = False, scan['at']
     store.write('losses', {})
-    while not monitor.waitForAbort(1):
+    ticked = noted = 0
+    # Beim Lesen löschen Add-ons gern Merkwerte: dann öfter nachsehen, sonst flackert die Startseite
+    while not monitor.waitForAbort(.2 if reader and reader.is_alive() else 1):
         alive = window.getProperty('aska.alive')
         if alive and alive != me:
             break
         gone = lost(window)
+        if gone and loader.restore():
+            losses += 1
+            if time.time() - noted > 30:
+                noted = time.time()
+                store.write('losses', {'count': losses, 'at': time.strftime('%H:%M:%S'), 'names': gone})
+            gone = lost(window)
         if gone:
             loader.log('Merkwerte fehlten und werden neu gesetzt: ' + ' '.join(gone))
             losses += 1
@@ -122,12 +144,17 @@ def main(window):
             announce(window, section)
         section = window.getProperty('aska.section') or section
         window.setProperty('aska.beat', str(int(time.time())))
+        loader.snapshot()
+        if time.time() - ticked < .9:
+            continue
+        ticked = time.time()
         player.tick()
+        if reader and reader.is_alive():
+            continue
         due = time.time() - last > EVERY and not player.isPlaying()
         if monitor.wanted or due:
             monitor.wanted, last = False, time.time()
-            try:
-                loader.refresh(monitor.abortRequested)
-            except Exception as error:  # der Dienst muss weiterlaufen
-                loader.log('Einlesen fehlgeschlagen: %r' % error, xbmc.LOGERROR)
+            # Eigener Faden: Das Lesen dauert Minuten, so lange muss diese Schleife weiter aufpassen
+            reader = threading.Thread(target=read, args=(window, monitor, me), daemon=True)
+            reader.start()
     player.finish(False)

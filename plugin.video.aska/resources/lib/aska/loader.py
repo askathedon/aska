@@ -1,4 +1,5 @@
 """Liest Ordner anderer Add-ons über die JSON-RPC-Schnittstelle von Kodi."""
+import heapq
 import json
 import time
 
@@ -9,7 +10,11 @@ from . import lists, store
 from . import titles as T
 
 HOME = 10000
-MAX_PAGES = 3
+MAX_PAGES = 30      # Seiten je Liste
+MAX_FOLDERS = 200   # Grenzen je Quelle, damit das Einlesen irgendwann endet und der Fernseher flüssig bleibt
+MAX_SECONDS = 420
+MAX_TITLES = 2000
+SHOW_EVERY = 15     # so oft erscheinen beim ersten Einlesen Zwischenstände
 FIELDS = ['title', 'year', 'plot', 'genre', 'rating', 'mpaa', 'runtime', 'art', 'thumbnail', 'fanart',
           'cast', 'season', 'episode', 'showtitle', 'streamdetails', 'premiered']
 
@@ -34,9 +39,41 @@ def home():
     return xbmcgui.Window(HOME)
 
 
+AREAS3 = ('movies', 'series', 'anime')
+VALUES = (['alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'anime', 'going', 'suggest', 'checked', 'step', 'error',
+           'loading', 'progress', 'beat', 'busy', 'play'] + ['genre.' + a for a in AREAS3] + ['going.' + a for a in AREAS3]
+          + [kind + '.' + a for kind in ('count', 'top', 'genres') for a in T.AREAS])
+
+
+_latest = {}
+
+
+def snapshot():
+    """Hält alle Merkwerte für den Skin fest, sofern sie gerade vollständig sind."""
+    window = home()
+    values = {name: window.getProperty('aska.' + name) for name in VALUES}
+    if values['alive'] and values['ready'] and values['section']:
+        _latest.clear()
+        _latest.update(values)
+
+
+def restore():
+    """Manche Add-ons löschen alles auf der Startseite. Setzt dieselben Werte wieder ein, ohne dass die Reihen neu laden."""
+    window = home()
+    values = dict(_latest)
+    if not values or window.getProperty('aska.alive') or window.getProperty('aska.ready'):
+        return False
+    for name, value in values.items():
+        if value and not window.getProperty('aska.' + name):
+            window.setProperty('aska.' + name, value)
+    return True
+
+
 def folder(path):
     """Einträge eines Ordners oder None, wenn das Add-on nicht antwortet."""
+    snapshot()
     result = rpc('Files.GetDirectory', directory=path, media='video', properties=FIELDS)
+    restore()
     return None if result is None else result.get('files') or []
 
 
@@ -81,7 +118,7 @@ def to_row(item):
     if year < 1880:  # Kodi meldet 1601, wenn kein Jahr bekannt ist
         year = 0
     return {'title': title, 'year': year, 'plot': T.clean(item.get('plot')),
-            'genre': [g.strip() for text in item.get('genre') or [] for g in text.split('/') if g.strip()],
+            'genre': [g.strip() for text in item.get('genre') or item.get('tags') or [] for g in text.split('/') if g.strip()],
             'rating': round(item.get('rating') or 0, 1), 'mpaa': item.get('mpaa') or '',
             'runtime': item.get('runtime') or 0, 'art': _art(item),
             'cast': [c['name'] for c in (item.get('cast') or [])[:5] if c.get('name')],
@@ -89,24 +126,82 @@ def to_row(item):
             'quality': found or quality, 'lang': lang}
 
 
-def read_source(source, stop=lambda: False):
-    """Alle Titel einer Quelle samt Folgeseiten."""
-    path, items, visited = source['path'], [], set()
-    for _ in range(MAX_PAGES):
-        if not path or path in visited or stop():
+def read_source(source, stop=lambda: False, show=lambda rows: None):
+    """Alle Titel einer Quelle. Unterordner wie „Neu“, „Genre“ oder „Jahr“ werden geöffnet und zusammengefasst:
+    zuerst Listen, dann Genres, dann der Rest. -> [(Bereich, Eintrag)] oder None ohne Antwort"""
+    rows, visited, started, order = {}, set(), time.time(), 0
+    shown = started
+    label = T.clean(source.get('label', '')).split(': ')[-1]
+    # (Rang, Reihenfolge, Pfad, Bereich, Art, Genre, Seite, Eintrag, der hierher führte, Ebene)
+    queue = [(0, 0, source['path'], source['area'], T.index_kind(label), '', 1, None, 0)]
+
+    def keep(item, area, genre):
+        entry = rows.setdefault((area, item['file']), (area, dict(item, tags=[])))[1]
+        if genre and genre not in entry['tags']:
+            entry['tags'].append(genre)
+
+    while queue and not stop():
+        if len(visited) >= MAX_FOLDERS or len(rows) >= MAX_TITLES or time.time() - started > MAX_SECONDS:
+            log('%s: %d Unterordner nicht mehr gelesen' % (source['name'], len(queue)))
             break
+        rank, _, path, area, kind, genre, page, origin, level = heapq.heappop(queue)
+        if path in visited:
+            continue
         visited.add(path)
-        page = folder(path)
-        if page is None:
-            return None if not items else items
-        path = next((i['file'] for i in page if i.get('filetype') == 'directory' and T.is_next(i.get('label'))
-                     and T.clean(i.get('label'))), None)
-        items += [i for i in page if not T.is_navigation(i.get('label', '')) and not T.is_menu_entry_strict(i)]
-    return items
+        items = folder(path)
+        if time.time() - shown > SHOW_EVERY:
+            show(list(rows.values()))
+            shown = time.time()
+        if items is None:
+            if len(visited) == 1:
+                return None
+            continue
+        if origin and page == 1 and T.is_show_content(items):
+            keep(origin, area, '')
+            continue
+        folders, found = T.split_folder(items, kind)
+        for item in found:
+            keep(item, area, genre)
+        following = next((i['file'] for i in items if i.get('filetype') == 'directory' and T.is_next(i.get('label'))
+                          and T.clean(i.get('label'))), None)
+        if following and page < MAX_PAGES:
+            order += 1
+            heapq.heappush(queue, (rank + (.5 if level else 0), order, following, area, kind, genre, page + 1, None, level))
+        if level >= 3:
+            continue
+        for item in folders:
+            order += 1
+            name = T.clean(item.get('label', ''))
+            sub = T.index_kind(name)
+            # Der Ordner „Genre“ selbst ist schnell gelesen, erst seine Einträge kosten Zeit
+            place = 2 if kind == 'genre' or sub == 'genre' else 3 if kind or sub else 1
+            heapq.heappush(queue, (place, order, item['file'], area if kind else T.sub_area(area, name), sub,
+                                   name if kind == 'genre' else genre, 1, item, level + 1))
+    return list(rows.values())
+
+
+def _split(rows):
+    split = {}
+    for area, item in rows:
+        split.setdefault(T.area_for(area, item), []).append(to_row(item))
+    return split
+
+
+def _show_partial(batches, source, rows):
+    """Zwischenstand zeigen, aber nur, wenn dadurch deutlich mehr zu sehen ist als bisher."""
+    home().setProperty('aska.progress', '%s: %d Titel' % (source['name'], len(rows)))
+    changed = False
+    for area, part in _split(rows).items():
+        merged = T.merge(area, batches[area] + [(source, part)])
+        if len(merged) > 1.5 * len(store.titles(area)):
+            store.write('titles_' + area, merged)
+            changed = True
+    if changed:
+        publish()
 
 
 def refresh(stop=lambda: False):
-    """Liest alle aktiven Quellen neu ein und schreibt je Bereich eine Titelliste."""
+    """Liest alle aktiven Quellen neu ein und schreibt je Bereich eine Titelliste. -> True, wenn alles gelesen ist"""
     window = home()
     window.setProperty('aska.loading', '1')
     sources = [dict(s) for s in store.sources()]
@@ -115,21 +210,21 @@ def refresh(stop=lambda: False):
     try:
         for source in sources:
             if stop():
-                return
+                return False
             if not source.get('on', True):
                 continue
             started = time.time()
-            items = read_source(source, stop)
+            window.setProperty('aska.progress', source['name'])
+            items = read_source(source, stop, lambda rows, s=source: _show_partial(batches, s, rows))
+            if stop():
+                return False
             log('%s / %s: %s Einträge in %.1f s' % (source['name'], source['label'],
                                                     'keine Antwort' if items is None else len(items),
                                                     time.time() - started))
             counts[source['id']] = -1 if items is None else len(items)
             if items is None:
                 continue
-            split = {}
-            for item in items:
-                split.setdefault(T.area_for(source['area'], item), []).append(to_row(item))
-            for area, rows in split.items():
+            for area, rows in _split(items).items():
                 batches[area].append((source, rows))
         failed = {s['area'] for s in sources if counts.get(s['id']) == -1}
         for area in T.AREAS:
@@ -139,8 +234,10 @@ def refresh(stop=lambda: False):
             store.write('titles_' + area, merged)
         # Quellen können sich während des Lesens geändert haben: nur die Zähler nachtragen
         store.write('sources', [dict(s, count=counts.get(s['id'], s.get('count', 0))) for s in store.sources()])
+        return True
     finally:
         window.clearProperty('aska.loading')
+        window.clearProperty('aska.progress')
         publish()
 
 

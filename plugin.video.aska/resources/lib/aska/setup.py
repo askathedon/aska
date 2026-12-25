@@ -50,30 +50,10 @@ def add():
     return add_folders(addon['addonid'], T.clean(addon['name']))
 
 
-def _descend(row, area):
-    """Zeigt der Ordner nur Unterlisten (Neu, Beliebt …), die passenden Unterlisten nehmen."""
-    children = loader.folder(row['file'])
-    if children is None:
-        return []
-    if not T.looks_like_menu(children):
-        return [(row, area)] if children else []
-    lists = [c for c in children if c.get('filetype') == 'directory' and T.is_list_folder(c.get('label', ''))
-             and not T.is_menu_entry(c.get('label', ''))]
-    return [(dict(c, label='%s: %s' % (T.clean(row['label']), T.clean(c['label']))), T.guess_area(c['label']) or area)
-            for c in lists[:3]]
-
-
 def suggest(addon):
-    """Sucht im Hauptmenü nach Ordnern, die nach Filmen, Serien oder Anime klingen."""
-    root = loader.folder('plugin://%s/' % addon) or []
-    found = []
-    for row in root:
-        area = T.guess_area(row.get('label', ''))
-        if area and row.get('filetype') == 'directory':
-            found += _descend(row, area)
-        if len(found) >= 12:
-            break
-    return found
+    """Sucht im Hauptmenü nach Ordnern, die nach Filmen, Serien oder Anime klingen. Unterordner liest Aska später mit."""
+    return [(row, T.guess_area(row.get('label', ''))) for row in loader.folder('plugin://%s/' % addon) or []
+            if row.get('filetype') == 'directory' and T.guess_area(row.get('label', ''))]
 
 
 def add_folders(addon, name, search=True):
@@ -154,7 +134,7 @@ def browse(trail):
             trail.pop()
             continue
         folders = [r for r in rows if r.get('filetype') == 'directory']
-        items = [_line('Diesen Ordner nehmen', '%s, %d Einträge' % (label, len(rows)), 'check')]
+        items = [_line('Diesen Ordner nehmen', '%s, %d Einträge. Unterordner liest Aska mit.' % (label, len(rows)), 'check')]
         items += [_line(T.clean(r['label']), 'Ordner öffnen', 'folder') for r in folders]
         line = 1 if len(trail) == 1 and folders else 0  # im Hauptmenü will man fast immer weiter hinein
         index = xbmcgui.Dialog().select(label, items, preselect=line, useDetails=True)

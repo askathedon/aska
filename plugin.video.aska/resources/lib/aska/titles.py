@@ -19,6 +19,21 @@ _MENU = re.compile(r'^\W*(suche|search|einstellungen|settings|genres?|a\s?[-–]
                    r'l(ä|ae)nder|countries|sprachen?|languages?|hilfe|help|info)\b', re.I)
 _LISTS = re.compile(r'\b(neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top)\b', re.I)
 
+_LIST_WORD = re.compile(r'^(?:neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top|rated|updated?|added|releases?|'
+                        r'bewertet\w*|hinzugef\w+|gesehen\w*|meist\w*|most|watched|viewed|zuletzt|k(?:ü|ue)rzlich|episoden?|episodes?|folgen?|staffeln?|'
+                        r'\w*filme?|movies?|kino|cinema|im|in|\w*serien?|series|tv|shows?|animes?|der|die|das|des|of|the|by|nach|und|and|'
+                        r'woche|week|monats?|month|tages?|today|heute|now|jetzt|\d+)$', re.I)
+_INDEX = [(kind, re.compile(r'^\W*(?:%s)\W*$' % words, re.I)) for kind, words in (
+    ('genre', r'(?:(?:nach|by|alle|all|film|serien|movie|tv)[\s-]*)?(?:genres?|kategorien?|categor(?:y|ies))'),
+    ('letters', r'a\s?[-–]\s?z|(?:by )?letters?|alphabet\w*|(?:nach )?buchstaben?'),
+    ('other', r'(?:(?:nach|by|release|erscheinungs)[\s-]*)?(?:jahre?|years?|l(?:ä|ae)nder|land|countr(?:y|ies)|'
+              r'(?:movie |film)?(?:collections?|sammlungen|kollektionen|reihen)|networks?|sender|studios?)'))]
+# Hier gibt es nichts zu holen, oder das Add-on würde eine Eingabe öffnen
+_SKIP = re.compile(r'^\W*(?:suche\w*|search|einstellungen|settings|login|anmelden|abmelden|logout|favoriten|favou?rites|'
+                   r'(?:mein|my|meine)\b.*|merkliste|watch ?list|verlauf|history|filter|sprachen?|languages?|hilfe|help|info|'
+                   r'downloads?|tools|update\w*|live\b.*|trailers?)\b', re.I)
+_SEASON = re.compile(r'^\W*(?:(?:staffel|season|folge|episode)\W*\d+|\d+\W*(?:staffel|season|folge|episode)|s\d+\W*e\d+|specials?)\b', re.I)
+
 
 def clean(label):
     return re.sub(r'\s+', ' ', _TAGS.sub('', label or '')).strip()
@@ -79,7 +94,9 @@ def is_menu_entry_strict(item):
 
 
 def is_list_folder(label):
-    return bool(_LISTS.search(clean(label)))
+    """„Neue Serien“ oder „Top 100“, aber nicht „New Girl“: Jedes Wort muss zu einer Liste passen."""
+    words = re.findall(r'\w+', clean(label))
+    return bool(_LISTS.search(' '.join(words))) and all(_LIST_WORD.match(w) for w in words)
 
 
 def guess_area(label):
@@ -96,19 +113,65 @@ def guess_area(label):
     return 'movies' if film else 'series' if show else ''
 
 
+def _year(item):
+    return (item.get('year') or 0) >= 1880 or _YEAR.search(clean(item.get('label', '')))  # Kodi meldet 1601 für „unbekannt“
+
+
+def _is_title(item):
+    """Sicher ein Film oder eine Serie, egal wie der Name klingt."""
+    return bool(item.get('filetype') == 'file' or _year(item) or item.get('type') in ('movie', 'tvshow', 'season', 'episode'))
+
+
 def looks_like_menu(items):
     """True, wenn ein Ordner eher Unterordner (Neu, Beliebt, Genres …) als Titel enthält."""
     items = [i for i in items if not is_navigation(i.get('label', ''))]
-    if not items:
-        return False
-    hits = 0
+    hits = sure = 0
     for i in items:
         label = clean(i.get('label', ''))
-        has_info = i.get('year') or i.get('plot') or _YEAR.search(label) or i.get('filetype') == 'file'
-        if not has_info and (is_menu_entry(label) or (is_list_folder(label) and len(label.split()) <= 4)
-                             or guess_area(label)):
-            hits += 1
-    return hits * 2 >= len(items)
+        if _is_title(i):
+            continue
+        if is_menu_entry(label) or index_kind(label):
+            sure += 1
+        elif i.get('plot') or not ((is_list_folder(label) and len(label.split()) <= 4) or guess_area(label)):
+            continue
+        hits += 1
+    return bool(items) and (hits * 2 >= len(items) or (sure > 1 and not any(_is_title(i) for i in items)))
+
+
+def index_kind(label):
+    """Ordner, deren Einträge immer weitere Ordner sind (Genre -> Drama), sonst ''."""
+    text = clean(label)
+    return next((kind for kind, words in _INDEX if words.match(text)), '')
+
+
+def split_folder(items, kind=''):
+    """Trennt den Inhalt eines Ordners in (Unterordner, Titel). kind: index_kind des Ordners selbst."""
+    items = [i for i in items if not is_navigation(i.get('label', ''))]
+    if kind == 'letters' and any(len(clean(i.get('label', ''))) > 5 for i in items):
+        kind = ''  # „A-Z“ listet manchmal gleich die Titel auf
+    if not kind and not looks_like_menu(items):
+        return [], [i for i in items if not is_menu_entry_strict(i)]
+    folders, titles = [], []
+    for i in items:
+        if _is_title(i):
+            titles.append(i)
+        elif not _SKIP.match(clean(i.get('label', ''))):
+            folders.append(i)
+    return folders, titles
+
+
+def is_show_content(items):
+    """Nur Staffeln oder Folgen: Der Ordner darüber war kein Menü, sondern eine Serie."""
+    items = [i for i in items if not is_navigation(i.get('label', ''))]
+    return bool(items) and all(i.get('type') in ('season', 'episode') or _SEASON.match(clean(i.get('label', ''))) for i in items)
+
+
+def sub_area(area, label):
+    """Bereich eines Unterordners: „Serien“ in einem Ordner, der als Filme gewählt wurde, bleibt Serien."""
+    guess = guess_area(label)
+    if area.startswith('anime') and guess in ('movies', 'series'):
+        return 'anime_' + guess
+    return guess or area
 
 
 def area_for(area, item):
