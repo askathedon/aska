@@ -2,6 +2,7 @@ import os
 import sys
 from urllib.parse import parse_qsl
 
+import xbmc
 import xbmcgui
 import xbmcplugin
 
@@ -15,6 +16,9 @@ BASE = 'plugin://plugin.video.aska/'
 def main():
     handle = int(sys.argv[1])
     args = dict(parse_qsl(sys.argv[2].lstrip('?')))
+    if args.get('action') in ('on', 'report'):
+        xbmc.executebuiltin('RunScript(plugin.video.aska,action=%s)' % args['action'])
+        return
     name, area = args.get('list', ''), args.get('area', '')
     rows = []
     if name == 'genres':
@@ -33,6 +37,9 @@ def main():
         for entry in found:
             rows.append((BASE + '?key=' + entry['key'], items.title_item(entry, header), False))
     else:
+        if xbmc.getSkinDir() != 'skin.aska':
+            for action, label in (('on', 'Aska einschalten'), ('report', 'Aska-Diagnose')):
+                rows.append((BASE + '?action=' + action, xbmcgui.ListItem(label, offscreen=True), False))
         for area, label in T.AREA_NAMES.items():
             rows.append((BASE + '?list=all&area=' + area, xbmcgui.ListItem(label, offscreen=True), True))
     xbmcplugin.addDirectoryItems(handle, rows, len(rows))

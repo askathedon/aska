@@ -5,7 +5,7 @@ import xbmc
 import xbmcgui
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
-from aska import loader, play, setup, store, ui  # noqa: E402
+from aska import loader, play, setup, store, switch, ui  # noqa: E402
 
 SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
 
@@ -51,6 +51,10 @@ def main():
             loader.bump_history()
             xbmcgui.Dialog().notification(entry['title'], 'Zu Favoriten hinzugefügt' if added else 'Aus Favoriten entfernt',
                                           xbmcgui.NOTIFICATION_INFO, 2500)
+    elif action == 'on':
+        switch.turn_on()
+    elif action == 'report':
+        switch.show_report()
     elif action == 'add':
         if setup.add():
             loader.request_refresh()

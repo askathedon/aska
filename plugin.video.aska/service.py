@@ -1,12 +1,13 @@
 import json
 import os
 import sys
+import threading
 import time
 
 import xbmc
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
-from aska import loader, store  # noqa: E402
+from aska import loader, store, switch  # noqa: E402
 
 EVERY = 6 * 3600     # Quellen alle sechs Stunden neu lesen
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
@@ -86,6 +87,7 @@ def main():
     loader.publish()
     loader.bump_history()
     window.setProperty('aska.ready', '1')
+    threading.Thread(target=switch.check, daemon=True).start()
     last = time.time()
     while not monitor.waitForAbort(1):
         player.tick()
