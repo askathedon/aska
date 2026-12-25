@@ -50,7 +50,7 @@
 						<aspectratio>scale</aspectratio>
 						<fadetime>400</fadetime>
 						<texture background="true">$INFO[Container(5900).ListItem.Art(fanart)]</texture>
-						<animation effect="fade" start="100" end="25" time="300" condition="Control.HasFocus(5300) | Control.HasFocus(5400) | Control.HasFocus(5500) | Control.HasFocus(5600) | [Control.HasFocus(5200) + Integer.IsGreater(Container(5100).NumItems,0)]">Conditional</animation>
+						<animation effect="fade" start="100" end="25" time="300" condition="Control.HasFocus(5300) | Control.HasFocus(5350) | Control.HasFocus(5400) | Control.HasFocus(5450) | Control.HasFocus(5500) | Control.HasFocus(5550) | [Control.HasFocus(5200) + Integer.IsGreater(Container(5100).NumItems,0)]">Conditional</animation>
 					</control>
 					<control type="image">
 						<left>419</left>
@@ -306,9 +306,11 @@
 								<ondown condition="Integer.IsGreater(Container(5100).NumItems,0)">5100</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)">5200</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + Integer.IsGreater(Container(5300).NumItems,0)">5300</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5600).NumItems,0)">5600</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5350).NumItems,0)">5350</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5450).NumItems,0)">5450</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5550).NumItems,0)">5550</ondown>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
@@ -376,9 +378,11 @@
 								<ondown condition="Integer.IsGreater(Container(5100).NumItems,0)">5100</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)">5200</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + Integer.IsGreater(Container(5300).NumItems,0)">5300</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5600).NumItems,0)">5600</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5350).NumItems,0)">5350</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5450).NumItems,0)">5450</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5550).NumItems,0)">5550</ondown>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
@@ -446,9 +450,11 @@
 								<ondown condition="Integer.IsGreater(Container(5100).NumItems,0)">5100</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + Integer.IsGreater(Container(5200).NumItems,0)">5200</ondown>
 								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + Integer.IsGreater(Container(5300).NumItems,0)">5300</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
-								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5600).NumItems,0)">5600</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + Integer.IsGreater(Container(5350).NumItems,0)">5350</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + Integer.IsGreater(Container(5400).NumItems,0)">5400</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + Integer.IsGreater(Container(5450).NumItems,0)">5450</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + Integer.IsGreater(Container(5500).NumItems,0)">5500</ondown>
+								<ondown condition="!Integer.IsGreater(Container(5100).NumItems,0) + !Integer.IsGreater(Container(5200).NumItems,0) + !Integer.IsGreater(Container(5300).NumItems,0) + !Integer.IsGreater(Container(5350).NumItems,0) + !Integer.IsGreater(Container(5400).NumItems,0) + !Integer.IsGreater(Container(5450).NumItems,0) + !Integer.IsGreater(Container(5500).NumItems,0) + Integer.IsGreater(Container(5550).NumItems,0)">5550</ondown>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onback>
 								<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
@@ -546,6 +552,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -554,12 +580,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -603,6 +629,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint)) + !Control.HasFocus(5100)</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -611,12 +657,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -843,8 +889,8 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Neue Filme</label>
-						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
+						<label>Neue Serien</label>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 					</control>
 					<control type="list" id="5300">
 						<left>50</left>
@@ -862,7 +908,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -995,6 +1041,169 @@
 								</control>
 							</control>
 						</focusedlayout>
+						<content>plugin://plugin.video.aska/?list=new&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+					</control>
+					<control type="label" id="53506">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Neue Filme</label>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
+					</control>
+					<control type="list" id="5350">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onleft>
+						<onleft>9002</onleft>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
+						<onback>9002</onback>
+						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
+						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(5350) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(5350) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(5350)</visible>
+								</control>
+							</control>
+						</focusedlayout>
 						<content>plugin://plugin.video.aska/?list=new&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
 					<control type="label" id="54006">
@@ -1006,8 +1215,8 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Neue Serien</label>
-						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
+						<label>Top-Serien</label>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.series),0)</visible>
 					</control>
 					<control type="list" id="5400">
 						<left>50</left>
@@ -1025,7 +1234,7 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
 						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
-						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
@@ -1158,7 +1367,170 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>plugin://plugin.video.aska/?list=top&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+					</control>
+					<control type="label" id="54506">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Top-Filme</label>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.movies),0)</visible>
+					</control>
+					<control type="list" id="5450">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onleft>
+						<onleft>9002</onleft>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
+						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
+						<onback>9002</onback>
+						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
+						<visible>Integer.IsGreater(Window(home).Property(aska.top.movies),0)</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(5450) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(5450) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(5450)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+						<content>plugin://plugin.video.aska/?list=top&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
 					<control type="label" id="55006">
 						<left>58</left>
@@ -1323,7 +1695,7 @@
 						</focusedlayout>
 						<content>plugin://plugin.video.aska/?list=new&amp;area=anime_series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
-					<control type="label" id="56006">
+					<control type="label" id="55506">
 						<left>58</left>
 						<top>0</top>
 						<width>1000</width>
@@ -1335,7 +1707,7 @@
 						<label>Neue Anime-Filme</label>
 						<visible>Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)</visible>
 					</control>
-					<control type="list" id="5600">
+					<control type="list" id="5550">
 						<left>50</left>
 						<top>0</top>
 						<width>1770</width>
@@ -1459,7 +1831,7 @@
 									<width>212</width>
 									<height>318</height>
 									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
-									<visible>Control.HasFocus(5600) + !String.IsEmpty(ListItem.Art(poster))</visible>
+									<visible>Control.HasFocus(5550) + !String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="label">
 									<left>20</left>
@@ -1472,7 +1844,7 @@
 									<aligny>center</aligny>
 									<label>$INFO[ListItem.Label]</label>
 									<scroll>true</scroll>
-									<visible>Control.HasFocus(5600) + !String.IsEmpty(ListItem.Art(poster))</visible>
+									<visible>Control.HasFocus(5550) + !String.IsEmpty(ListItem.Art(poster))</visible>
 								</control>
 								<control type="image">
 									<left>0</left>
@@ -1480,7 +1852,7 @@
 									<width>228</width>
 									<height>334</height>
 									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
-									<visible>Control.HasFocus(5600)</visible>
+									<visible>Control.HasFocus(5550)</visible>
 								</control>
 							</control>
 						</focusedlayout>
@@ -1703,6 +2075,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -1711,12 +2103,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -1760,6 +2152,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint)) + !Control.HasFocus(6100)</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -1768,12 +2180,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -1837,7 +2249,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Neu hinzugefügt</label>
+						<label>Neue Filme</label>
 						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 					</control>
 					<control type="list" id="6200">
@@ -2000,7 +2412,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Gut bewertet</label>
+						<label>Top-Filme</label>
 						<visible>Integer.IsGreater(Window(home).Property(aska.top.movies),0)</visible>
 					</control>
 					<control type="list" id="6300">
@@ -2659,7 +3071,7 @@
 						<left>50</left>
 						<top>0</top>
 						<width>1770</width>
-						<height>454</height>
+						<height>284</height>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
@@ -2670,141 +3082,121 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
-						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
+						<onclick>RunScript(plugin.video.aska,action=letter,letter=$INFO[ListItem.Property(letter)],area=$INFO[ListItem.Property(area)],genre=$INFO[Window(home).Property(aska.genre.movies)])</onclick>
 						<visible>Integer.IsGreater(Window(home).Property(aska.count.movies),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
-						<itemlayout width="236" height="454">
+						<itemlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
 								<control type="image">
 									<left>8</left>
 									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+									<width>144</width>
+									<height>144</height>
+									<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
+									<top>26</top>
+									<width>144</width>
+									<height>80</height>
+									<font>aska_title</font>
 									<textcolor>aska_text</textcolor>
 									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+									<top>104</top>
+									<width>144</width>
+									<height>32</height>
+									<font>aska_small</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Property(count)]</label>
 								</control>
 							</control>
 						</itemlayout>
-						<focusedlayout width="236" height="454">
+						<focusedlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
-									<textcolor>aska_text</textcolor>
-									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-									<aligny>center</aligny>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
-									<visible>Control.HasFocus(6700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="label">
-									<left>20</left>
-									<top>270</top>
-									<width>188</width>
-									<height>48</height>
-									<font>aska_info</font>
-									<textcolor>aska_text</textcolor>
-									<align>left</align>
-									<aligny>center</aligny>
-									<label>$INFO[ListItem.Label]</label>
-									<scroll>true</scroll>
-									<visible>Control.HasFocus(6700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
+								<control type="group">
 									<left>0</left>
 									<top>0</top>
-									<width>228</width>
-									<height>334</height>
-									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
 									<visible>Control.HasFocus(6700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="FFFFFFFF" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_bg</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>FF44476B</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
+								</control>
+								<control type="group">
+									<left>0</left>
+									<top>0</top>
+									<visible>!Control.HasFocus(6700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_text</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>aska_dim</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=all&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>plugin://plugin.video.aska/?list=letters&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
 				</control>
 			</control>
@@ -3022,6 +3414,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -3030,12 +3442,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -3079,6 +3491,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint)) + !Control.HasFocus(7100)</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -3087,12 +3519,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -3156,7 +3588,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Neu hinzugefügt</label>
+						<label>Neue Serien</label>
 						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 					</control>
 					<control type="list" id="7200">
@@ -3319,7 +3751,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Gut bewertet</label>
+						<label>Top-Serien</label>
 						<visible>Integer.IsGreater(Window(home).Property(aska.top.series),0)</visible>
 					</control>
 					<control type="list" id="7300">
@@ -3978,7 +4410,7 @@
 						<left>50</left>
 						<top>0</top>
 						<width>1770</width>
-						<height>454</height>
+						<height>284</height>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
@@ -3989,141 +4421,121 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
-						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
+						<onclick>RunScript(plugin.video.aska,action=letter,letter=$INFO[ListItem.Property(letter)],area=$INFO[ListItem.Property(area)],genre=$INFO[Window(home).Property(aska.genre.series)])</onclick>
 						<visible>Integer.IsGreater(Window(home).Property(aska.count.series),0)</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
-						<itemlayout width="236" height="454">
+						<itemlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
 								<control type="image">
 									<left>8</left>
 									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+									<width>144</width>
+									<height>144</height>
+									<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
+									<top>26</top>
+									<width>144</width>
+									<height>80</height>
+									<font>aska_title</font>
 									<textcolor>aska_text</textcolor>
 									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+									<top>104</top>
+									<width>144</width>
+									<height>32</height>
+									<font>aska_small</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Property(count)]</label>
 								</control>
 							</control>
 						</itemlayout>
-						<focusedlayout width="236" height="454">
+						<focusedlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
-									<textcolor>aska_text</textcolor>
-									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-									<aligny>center</aligny>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
-									<visible>Control.HasFocus(7700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="label">
-									<left>20</left>
-									<top>270</top>
-									<width>188</width>
-									<height>48</height>
-									<font>aska_info</font>
-									<textcolor>aska_text</textcolor>
-									<align>left</align>
-									<aligny>center</aligny>
-									<label>$INFO[ListItem.Label]</label>
-									<scroll>true</scroll>
-									<visible>Control.HasFocus(7700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
+								<control type="group">
 									<left>0</left>
 									<top>0</top>
-									<width>228</width>
-									<height>334</height>
-									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
 									<visible>Control.HasFocus(7700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="FFFFFFFF" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_bg</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>FF44476B</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
+								</control>
+								<control type="group">
+									<left>0</left>
+									<top>0</top>
+									<visible>!Control.HasFocus(7700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_text</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>aska_dim</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=all&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>plugin://plugin.video.aska/?list=letters&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
 				</control>
 			</control>
@@ -4474,6 +4886,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -4482,12 +4914,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -4531,6 +4963,26 @@
 									<top>8</top>
 									<width>340</width>
 									<height>191</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_wide.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))</visible>
+								</control>
+								<control type="label">
+									<left>28</left>
+									<top>40</top>
+									<width>300</width>
+									<height>100</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint)) + !Control.HasFocus(8100)</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>340</width>
+									<height>191</height>
 									<aspectratio>scale</aspectratio>
 									<fadetime>200</fadetime>
 									<texture diffuse="aska/mask_wide.png" background="true">$INFO[ListItem.Art(landscape)]</texture>
@@ -4539,12 +4991,12 @@
 									<left>22</left>
 									<top>181</top>
 									<width>312</width>
-									<height>7</height>
+									<height>6</height>
 									<info>ListItem.Property(aska.percent)</info>
-									<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
-									<lefttexture/>
-									<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-									<righttexture/>
+									<texturebg colordiffuse="59FFFFFF">aska/line312.png</texturebg>
+									<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+									<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+									<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 									<overlaytexture/>
 									<visible>!String.IsEmpty(ListItem.Property(aska.percent))</visible>
 								</control>
@@ -4608,7 +5060,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Neu hinzugefügt</label>
+						<label>Neue Anime</label>
 						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 					</control>
 					<control type="list" id="8200">
@@ -4771,7 +5223,7 @@
 						<textcolor>aska_text</textcolor>
 						<align>left</align>
 						<aligny>center</aligny>
-						<label>Gut bewertet</label>
+						<label>Top-Anime</label>
 						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.top.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.top.anime_movies),0)]]</visible>
 					</control>
 					<control type="list" id="8300">
@@ -5430,7 +5882,7 @@
 						<left>50</left>
 						<top>0</top>
 						<width>1770</width>
-						<height>454</height>
+						<height>284</height>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
 						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
@@ -5441,141 +5893,121 @@
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onback>
 						<onback condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onback>
 						<onback>9002</onback>
-						<onclick>RunScript(plugin.video.aska,action=detail,key=$INFO[ListItem.Property(key)])</onclick>
+						<onclick>RunScript(plugin.video.aska,action=letter,letter=$INFO[ListItem.Property(letter)],area=$INFO[ListItem.Property(area)],genre=$INFO[Window(home).Property(aska.genre.anime)])</onclick>
 						<visible>[[String.IsEqual(Window(home).Property(aska.anime),anime_series) + Integer.IsGreater(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + Integer.IsGreater(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
 						<preloaditems>2</preloaditems>
-						<itemlayout width="236" height="454">
+						<itemlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
 								<control type="image">
 									<left>8</left>
 									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+									<width>144</width>
+									<height>144</height>
+									<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
+									<top>26</top>
+									<width>144</width>
+									<height>80</height>
+									<font>aska_title</font>
 									<textcolor>aska_text</textcolor>
 									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
 									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
 								</control>
-								<control type="image">
+								<control type="label">
 									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+									<top>104</top>
+									<width>144</width>
+									<height>32</height>
+									<font>aska_small</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Property(count)]</label>
 								</control>
 							</control>
 						</itemlayout>
-						<focusedlayout width="236" height="454">
+						<focusedlayout width="160" height="284">
 							<control type="group">
 								<left>0</left>
 								<top>50</top>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="textbox">
-									<left>24</left>
-									<top>60</top>
-									<width>180</width>
-									<height>214</height>
-									<font>aska_button</font>
-									<textcolor>aska_text</textcolor>
-									<align>center</align>
-									<label>$INFO[ListItem.Label]</label>
-									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
-									<aligny>center</aligny>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<aspectratio>scale</aspectratio>
-									<fadetime>200</fadetime>
-									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
-								</control>
-								<control type="image">
-									<left>8</left>
-									<top>8</top>
-									<width>212</width>
-									<height>318</height>
-									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
-									<visible>Control.HasFocus(8700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="label">
-									<left>20</left>
-									<top>270</top>
-									<width>188</width>
-									<height>48</height>
-									<font>aska_info</font>
-									<textcolor>aska_text</textcolor>
-									<align>left</align>
-									<aligny>center</aligny>
-									<label>$INFO[ListItem.Label]</label>
-									<scroll>true</scroll>
-									<visible>Control.HasFocus(8700) + !String.IsEmpty(ListItem.Art(poster))</visible>
-								</control>
-								<control type="image">
+								<control type="group">
 									<left>0</left>
 									<top>0</top>
-									<width>228</width>
-									<height>334</height>
-									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
 									<visible>Control.HasFocus(8700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="FFFFFFFF" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_bg</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>FF44476B</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
+								</control>
+								<control type="group">
+									<left>0</left>
+									<top>0</top>
+									<visible>!Control.HasFocus(8700)</visible>
+									<control type="image">
+										<left>8</left>
+										<top>8</top>
+										<width>144</width>
+										<height>144</height>
+										<texture colordiffuse="aska_field" border="18">aska/r16.png</texture>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>26</top>
+										<width>144</width>
+										<height>80</height>
+										<font>aska_title</font>
+										<textcolor>aska_text</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+									<control type="label">
+										<left>8</left>
+										<top>104</top>
+										<width>144</width>
+										<height>32</height>
+										<font>aska_small</font>
+										<textcolor>aska_dim</textcolor>
+										<align>center</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Property(count)]</label>
+									</control>
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=all&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>plugin://plugin.video.aska/?list=letters&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
 					</control>
 				</control>
 			</control>

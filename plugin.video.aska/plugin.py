@@ -1,16 +1,18 @@
 import os
 import sys
-from urllib.parse import parse_qsl
+from urllib.parse import parse_qsl, quote
 
 import xbmc
 import xbmcgui
 import xbmcplugin
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
-from aska import items, lists  # noqa: E402
+from aska import items, library, lists, store  # noqa: E402
 from aska import titles as T  # noqa: E402
 
 BASE = 'plugin://plugin.video.aska/'
+
+assert store  # setzt den Ort der Titellisten
 
 
 def main():
@@ -28,6 +30,11 @@ def main():
             rows.append((BASE + '?genre=' + gid, item, False))
         if len(rows) == 1:
             rows = []
+    elif name == 'letters':
+        for letter, count in library.letters(area, args.get('genre', '')):
+            item = xbmcgui.ListItem(letter, offscreen=True)
+            item.setProperties({'letter': 'num' if letter == '#' else letter, 'count': '{:,}'.format(count).replace(',', '.'), 'area': area})
+            rows.append((BASE + '?letter=' + quote(letter), item, False))
     elif name == 'continue':
         areas = {'': None, 'anime': ('anime_movies', 'anime_series')}.get(area, (area,))
         for row in lists.continue_rows(areas):

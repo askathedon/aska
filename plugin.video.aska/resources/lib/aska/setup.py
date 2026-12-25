@@ -3,7 +3,7 @@ import uuid
 
 import xbmcgui
 
-from . import loader, store
+from . import finder, loader, store
 from . import titles as T
 
 LIBRARY = 'library'
@@ -101,7 +101,7 @@ def pick(addon, name, found):
                         'circle-check' if on[i] else 'x') for i, (row, area) in enumerate(found)]
         items.append(_line('Weiteren Ordner suchen …', 'Beliebig oft: Jeder Ordner kommt hier in die Liste', 'plus'))
         line = xbmcgui.Dialog().select('%s: Was soll in Aska erscheinen?' % name, items, preselect=line, useDetails=True)
-        if line < 0 and not (own and xbmcgui.Dialog().yesno('Aska', 'Ausgewählte Ordner übernehmen?')):
+        if line < 0 and not (own and xbmcgui.Dialog().yesno('Aska', 'Ausgewählte Ordner übernehmen?', nolabel='Nein', yeslabel='Ja')):
             return []
         if line <= 0:
             return [f for f, wanted in zip(found, on) if wanted]
@@ -150,6 +150,65 @@ def browse(trail):
             trail.append((folders[index - 1]['file'], T.clean(folders[index - 1]['label'])))
 
 
+def edit_finders():
+    """Such-Add-ons verbinden und trennen."""
+    line = 0
+    while True:
+        found = finder.finders()
+        items = [_line(f['name'], 'Sucht über „%s“. OK entfernt es aus der Suche.' % f['label'], 'search') for f in found]
+        items.append(_line('Such-Add-on hinzufügen', 'Ein Add-on mit eigener Suche wählen', 'plus'))
+        line = xbmcgui.Dialog().select('Such-Add-ons', items, preselect=min(line, len(items) - 1), useDetails=True)
+        if line < 0:
+            return
+        if line < len(found):
+            if xbmcgui.Dialog().yesno('Such-Add-on entfernen', '%s nicht mehr mit durchsuchen?' % found[line]['name'], nolabel='Nein', yeslabel='Ja'):
+                finder.remove(found[line]['addon'])
+        else:
+            add_finder()
+
+
+def add_finder():
+    addons = loader.video_addons()
+    rows = []
+    for addon in addons:
+        item = xbmcgui.ListItem(T.clean(addon['name']), T.clean(addon.get('summary', ''))[:90])
+        icon = addon.get('thumbnail') or 'DefaultAddonVideo.png'
+        item.setArt({'icon': icon, 'thumb': icon})
+        rows.append(item)
+    index = xbmcgui.Dialog().select('In welchem Add-on soll Aska mitsuchen?', rows, useDetails=True)
+    if index < 0:
+        return
+    addon, name = addons[index]['addonid'], T.clean(addons[index]['name'])
+    with Busy():
+        row = finder.detect(addon)
+    row = row or browse_search(addon, name)
+    if row:
+        finder.save(addon, name, row['file'], row['label'])
+        xbmcgui.Dialog().ok('Such-Add-on verbunden', 'Aska sucht jetzt über „%s“ von %s mit.' % (T.clean(row['label']), name))
+
+
+def browse_search(addon, name):
+    """Keine Suche im Hauptmenü gefunden: selbst zeigen lassen."""
+    trail = [('plugin://%s/' % addon, name)]
+    while trail:
+        with Busy():
+            folders = [r for r in loader.folder(trail[-1][0]) or [] if r.get('filetype') == 'directory']
+        if not folders:
+            xbmcgui.Dialog().ok('Aska', 'Hier gibt es keine Ordner.')
+            trail.pop()
+            continue
+        index = xbmcgui.Dialog().select('Welcher Eintrag ist die Suche?', [_line(T.clean(r['label']), 'OK wählt aus', 'folder') for r in folders], useDetails=True)
+        if index < 0:
+            trail.pop()
+            continue
+        row = folders[index]
+        if T.search_rank(row['label']) or xbmcgui.Dialog().yesno('Aska', 'Öffnet „%s“ die Suche?' % T.clean(row['label']),
+                                                                nolabel='Ordner öffnen', yeslabel='Ja, das ist sie'):
+            return row
+        trail.append((row['file'], T.clean(row['label'])))
+    return None
+
+
 def edit(group):
     active = any(s.get('on', True) for s in group['sources'])
     options = ['Ausschalten' if active else 'Einschalten']
@@ -168,7 +227,7 @@ def edit(group):
         return add_folders(group['addon'], group['name'], search=False)
     elif index == len(options) - 1:
         if not xbmcgui.Dialog().yesno('Quelle entfernen', '%s aus Aska entfernen? Das Add-on selbst bleibt installiert.'
-                                      % group['name']):
+                                      % group['name'], nolabel='Nein', yeslabel='Ja'):
             return False
         sources = [s for s in sources if s['addon'] != group['addon']]
     else:

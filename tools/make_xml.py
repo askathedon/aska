@@ -99,13 +99,21 @@ def poster(focus, id=0):
     return out
 
 
+def line(x, y, w, info, color, bg='00FFFFFF', vis=''):
+    """Schmaler Fortschrittsbalken mit runden Enden. Zur Breite w gehört ein Bild line<w>.png."""
+    return (f'<control type="progress"><left>{x}</left><top>{y}</top><width>{w}</width><height>6</height><info>{info}</info>'
+            f'<texturebg colordiffuse="{bg}">aska/line{w}.png</texturebg><lefttexture colordiffuse="{color}">aska/line_l.png</lefttexture>'
+            f'<midtexture colordiffuse="{color}">aska/line_m.png</midtexture><righttexture colordiffuse="{color}">aska/line_r.png</righttexture><overlaytexture/>'
+            + (f'<visible>{vis}</visible>' if vis else '') + '</control>')
+
+
 def wide(focus, id=0, sub='$INFO[ListItem.Property(aska.sub)]', percent='ListItem.Property(aska.percent)'):
     out = img(8, 8, 340, 191, 'aska/mask_wide.png', 'aska_field')
+    none = 'String.IsEmpty(ListItem.Art(landscape)) + !String.IsEmpty(ListItem.Property(aska.tint))'
+    out += img(8, 8, 340, 191, 'aska/mask_wide.png', '$INFO[ListItem.Property(aska.tint)]', vis=none) + label(28, 40, 300, 100, '$INFO[ListItem.Label]', 'aska_button', align='center', vis=none + (f' + !Control.HasFocus({id})' if focus else ''))
     out += img(8, 8, 340, 191, '$INFO[ListItem.Art(landscape)]', diffuse='aska/mask_wide.png', aspect='scale', fade=200)
     vis = f'!String.IsEmpty({percent})'
-    out += (f'<control type="progress"><left>22</left><top>181</top><width>312</width><height>7</height><info>{percent}</info>'
-            '<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="aska_bar">aska/bar.png</midtexture><righttexture/><overlaytexture/>'
-            f'<visible>{vis}</visible></control>')
+    out += line(22, 181, 312, percent, 'aska_bar', '59FFFFFF', vis)
     if focus:
         foc = f'Control.HasFocus({id})'
         out += img(0, 0, 356, 207, 'aska/focus.png', 'FFFFFFFF', '24', vis=foc)
@@ -115,7 +123,14 @@ def wide(focus, id=0, sub='$INFO[ListItem.Property(aska.sub)]', percent='ListIte
     return out
 
 
-SIZE = {'poster': (236, 340, poster), 'wide': (364, 280, wide)}
+def tile(focus, id=0):
+    foc = f'Control.HasFocus({id})'
+    lit = lambda on: (img(8, 8, 144, 144, 'aska/r16.png', 'FFFFFFFF' if on else 'aska_field', '18') + label(8, 26, 144, 80, '$INFO[ListItem.Label]', 'aska_title', 'aska_bg' if on else 'aska_text', 'center')
+                      + label(8, 104, 144, 32, '$INFO[ListItem.Property(count)]', 'aska_small', 'FF44476B' if on else 'aska_dim', 'center'))
+    return group(lit(True), vis=foc) + group(lit(False), vis='!' + foc) if focus else lit(False)
+
+
+SIZE = {'poster': (236, 340, poster), 'wide': (364, 280, wide), 'tile': (160, 170, tile)}
 
 
 def items(kind, id, x, y, w, nav_, click='', content='', layout=None):
@@ -201,9 +216,9 @@ def section(p, sec, title, area, extra_head='', cont=''):
     head = lambda id: f'$INFO[Container({id}).ListItemAbsolute(0).Property(aska.header)]'
     body = (chips(int(f'{p}050'), sec, area)
             + row(f'{p}100', 'Weiterschauen', f'{P}list=continue&amp;area={cont or sec}{HIST}', 'wide', f'RunScript(plugin.video.aska,action=continue,{KEY})', vis=unfiltered, show=going('.' + sec))
-            + row(f'{p}200', 'Neu hinzugefügt', q('new'), show=flag('count', sec)) + row(f'{p}300', 'Gut bewertet', q('top'), show=flag('top', sec))
+            + row(f'{p}200', {'movies': 'Neue Filme', 'series': 'Neue Serien'}.get(sec, 'Neue Anime'), q('new'), show=flag('count', sec)) + row(f'{p}300', {'movies': 'Top-Filme', 'series': 'Top-Serien'}.get(sec, 'Top-Anime'), q('top'), show=flag('top', sec))
             + ''.join(row(f'{p}{4 + n}00', head(f'{p}{4 + n}00'), q('genre', f'&amp;n={n}'), vis=unfiltered, show=flag('genres', sec, n)) for n in range(3))
-            + row(f'{p}700', 'Alle von A bis Z', q('all'), show=flag('count', sec)))
+            + row(f'{p}700', 'Alle von A bis Z', q('letters'), 'tile', f'RunScript(plugin.video.aska,action=letter,letter=$INFO[ListItem.Property(letter)],area=$INFO[ListItem.Property(area)],genre=$INFO[{HOME % ("aska.genre." + sec)}])', show=flag('count', sec)))
     return group(backdrop(f'$INFO[Container({p}200).ListItem.Art(fanart)]', alpha='48FFFFFF')
                  + label(158, 46, 600, 84, title, 'aska_title') + extra_head
                  + rows(f'{p}000', body, 166, 858, nav_=moves(9000, up=f'{p}090' if extra_head else f'{p}000', down=f'{p}000')), id=f'{p}999', vis=vis, extra=IN)
@@ -213,6 +228,9 @@ def section(p, sec, title, area, extra_head='', cont=''):
 START = '![' + ' | '.join(f'String.IsEqual({HOME % "aska.section"},{s})' for s in ('movies', 'series', 'anime', 'favs')) + ']'
 
 
+HOME_ROWS = (5100, 5200, 5300, 5350, 5400, 5450, 5500, 5550)
+
+
 def build_home():
     start = START
     f = 'Container(5900).ListItem'
@@ -220,8 +238,8 @@ def build_home():
     run = lambda a: f'RunScript(plugin.video.aska,action={a},key=$INFO[{f}.Property(key)])'
     meta = f'$INFO[{f}.Property(aska.year),,   ]$INFO[{f}.Property(aska.mpaa),,   ]$INFO[{f}.Property(aska.meta)]'
     has_row = lambda i: f'Integer.IsGreater(Container({i}).NumItems,0)'
-    down = [(has_row(i), i) for i in (5100, 5200, 5300, 5400, 5500, 5600)]
-    down = [(' + '.join(['!' + has_row(j) for j in (5100, 5200, 5300, 5400, 5500, 5600) if j < i] + [c]), i) for c, i in down]
+    down = [(has_row(i), i) for i in HOME_ROWS]
+    down = [(' + '.join(['!' + has_row(j) for j in HOME_ROWS if j < i] + [c]), i) for c, i in down]
     poor = f'String.IsEmpty({f}.Property(aska.plot))'
     # Ohne Beschreibung rückt der Titel nach unten, damit über den Knöpfen kein Loch bleibt
     low = f'<animation effect="slide" end="0,124" time="0" condition="{poor}">Conditional</animation>'
@@ -236,10 +254,11 @@ def build_home():
         w=1820, h=590 + GAP, id=5010, vis=has)
     r = lambda id, head, q, **k: row(id, head, f'{P}{q}', **k)
     body = (hero + r(5100, 'Weiterschauen', 'list=continue' + HIST, kind='wide', click=f'RunScript(plugin.video.aska,action=continue,{KEY})', show=going())
-            + r(5200, 'Vorschläge für dich', 'list=suggest' + HIST, show=f'!String.IsEmpty({HOME % "aska.suggest"})') + r(5300, 'Neue Filme', 'list=new&amp;area=movies' + REV, show=flag('count', 'movies'))
-            + r(5400, 'Neue Serien', 'list=new&amp;area=series' + REV, show=flag('count', 'series')) + r(5500, 'Neue Anime-Serien', 'list=new&amp;area=anime_series' + REV, show=flag('count', 'anime_series'))
-            + r(5600, 'Neue Anime-Filme', 'list=new&amp;area=anime_movies' + REV, show=flag('count', 'anime_movies')))
-    deep = ' | '.join(f'Control.HasFocus({i}00)' for i in range(53, 57)) + ' | [Control.HasFocus(5200) + Integer.IsGreater(Container(5100).NumItems,0)]'
+            + r(5200, 'Vorschläge für dich', 'list=suggest' + HIST, show=f'!String.IsEmpty({HOME % "aska.suggest"})')
+            + r(5300, 'Neue Serien', 'list=new&amp;area=series' + REV, show=flag('count', 'series')) + r(5350, 'Neue Filme', 'list=new&amp;area=movies' + REV, show=flag('count', 'movies'))
+            + r(5400, 'Top-Serien', 'list=top&amp;area=series' + REV, show=flag('top', 'series')) + r(5450, 'Top-Filme', 'list=top&amp;area=movies' + REV, show=flag('top', 'movies'))
+            + r(5500, 'Neue Anime-Serien', 'list=new&amp;area=anime_series' + REV, show=flag('count', 'anime_series')) + r(5550, 'Neue Anime-Filme', 'list=new&amp;area=anime_movies' + REV, show=flag('count', 'anime_movies')))
+    deep = ' | '.join(f'Control.HasFocus({i})' for i in HOME_ROWS[2:]) + ' | [Control.HasFocus(5200) + Integer.IsGreater(Container(5100).NumItems,0)]'
     none = f'!Integer.IsGreater({HOME % "aska.titles"},0)'
     nosrc = f'String.IsEqual({HOME % "aska.sources"},0)'
     loading = f'!String.IsEmpty({HOME % "aska.loading"})'
@@ -338,30 +357,44 @@ def build_detail():
     on = lambda n: f'!String.IsEmpty({W(n)})'
     off = lambda n: f'String.IsEmpty({W(n)})'
     x = 158
-    down = [(on('series'), 300), 500]
+    down = [(on('series'), 300), (on('vendors'), 310), 500]
     go = lambda left, right: moves(left, right, 'noop', down)
     acts = ('<control type="grouplist" id="200"><left>158</left><top>478</top><width>1600</width><height>68</height><orientation>horizontal</orientation><itemgap>16</itemgap>'
             +
             button(201, 0, 350, f'$INFO[{W("play")}]', 'aska/icons/play-fill.png', go(9000, [(on('going'), 202), 203]))
             + button(202, 0, 220, 'Von vorn', 'aska/icons/rotate-ccw.png', go(201, 203), vis=on('going'))
-            + button(203, 0, 210, 'Favorit', '$VAR[AskaFavIcon]', go([(on('going'), 202), 201], [(on('many'), 204), 'noop']))
-            + button(204, 0, 290, 'Quelle wählen', 'aska/icons/layers.png', go(203, 'noop'), vis=on('many')) + '</control>')
+            + button(203, 0, 210, 'Favorit', '$VAR[AskaFavIcon]', go([(on('going'), 202), 201], [(on('many') + ' + ' + on('series'), 204), 'noop']))
+            + button(204, 0, 320, 'Anbieter wählen', 'aska/icons/layers.png', go(203, 'noop'), vis=on('many') + ' + ' + on('series')) + '</control>')
     def seasons(focus):
         s = f'String.IsEqual(ListItem.Label,{W("tab")})'
         return choice(300, focus, 190, 56, '$INFO[ListItem.Label]', 'aska_button', s)
     tabs = (f'<control type="list" id="300"><left>{x}</left><top>606</top><width>1660</width><height>56</height>{moves(9000, "", 200, 400)}<orientation>horizontal</orientation><scrolltime>250</scrolltime>'
             f'<itemlayout width="204" height="56">{seasons(False)}</itemlayout><focusedlayout width="204" height="56">{seasons(True)}</focusedlayout><visible>{on("series")}</visible></control>')
     eps = items('wide', 400, 150, 690, 1770, moves(9000, '', 300, 500), layout=lambda f, id: wide(f, id, '$INFO[ListItem.Property(sub)]', 'ListItem.Property(percent)'))
+    def vendor(focus):
+        return choice(310, focus, 270, 56, '$INFO[ListItem.Label]', 'aska_button', f'String.IsEqual(ListItem.Label,{W("vendor")})')
+    def link(focus, id=0):
+        foc = f'Control.HasFocus({id})'
+        def one(lit):
+            col = 'aska_bg' if lit else 'aska_text'
+            return (img(0, 0, 330, 72, 'aska/r12.png', 'FFFFFFFF' if lit else 'aska_button', '14') + img(22, 24, 24, 24, 'aska/icons/play-fill.png', col)
+                    + label(62, 0, 250, 72, '$INFO[ListItem.Label]$INFO[ListItem.Property(info),  · ]', 'aska_info', col, scroll=lit))
+        return group(one(True), vis=foc) + group(one(False), vis='!' + foc) if focus else one(False)
+    films = group(label(x, 590, 900, 44, 'Anbieter', 'aska_head')
+                  + f'<control type="list" id="310"><left>{x}</left><top>642</top><width>1660</width><height>56</height>{moves(9000, "", 200, [(on("links"), 410), 500])}<orientation>horizontal</orientation><scrolltime>250</scrolltime>'
+                  f'<itemlayout width="284" height="56">{vendor(False)}</itemlayout><focusedlayout width="284" height="56">{vendor(True)}</focusedlayout></control>'
+                  + group(f'<control type="list" id="410"><left>{x}</left><top>718</top><width>1660</width><height>72</height>{moves(9000, "", 310, 500)}<orientation>horizontal</orientation><scrolltime>250</scrolltime>'
+                          f'<itemlayout width="346" height="72">{link(False)}</itemlayout><focusedlayout width="346" height="72">{link(True, 410)}</focusedlayout></control>', vis=on('links')), vis=on('vendors'))
     deep = 'Control.HasFocus(500)'
-    slide = f'<animation effect="slide" start="0,0" end="0,-400" time="350" tween="cubic" easing="out" condition="{deep} + {on("series")}">Conditional</animation>'
-    sim_y = f'<animation effect="slide" end="0,400" time="0" condition="{on("series")}">Conditional</animation>'
-    sim = group(label(158, 640, 800, 44, 'Ähnliche Titel', 'aska_head') + items('poster', 500, 150, 690, 1770, moves(9000, '', [(on('series'), 400), 200], 'noop')), vis=on('similar'), extra=sim_y)
+    slide = f'<animation effect="slide" start="0,0" end="0,-400" time="350" tween="cubic" easing="out" condition="{deep} + [{on("series")} | {on("vendors")}]">Conditional</animation>'
+    sim_y = f'<animation effect="slide" end="0,400" time="0" condition="{on("series")}">Conditional</animation><animation effect="slide" end="0,190" time="0" condition="{on("vendors")}">Conditional</animation>'
+    sim = group(label(158, 640, 800, 44, 'Ähnliche Titel', 'aska_head') + items('poster', 500, 150, 690, 1770, moves(9000, '', [(on('series'), 400), (on('links'), 410), (on('vendors'), 310), 200], 'noop')), vis=on('similar'), extra=sim_y)
     info = (label(x, 86, 800, 30, f'$INFO[{W("kind")}]', 'aska_tag', 'aska_violet_light') + label(x - 2, 122, 1300, 104, f'$INFO[{W("title")}]', 'aska_hero', scroll=True)
             + label(x, 236, 1100, 40, f'$INFO[{W("year")},,   ]$INFO[{W("mpaa")},,   ]$INFO[{W("meta")},,   ]$INFO[{W("rating")},★ ]', 'aska_meta', 'aska_soft')
             + label(x, 292, 900, 120, f'$INFO[{W("plot")}]', 'aska_body', 'aska_soft', kind='textbox', extra='<autoscroll delay="6000" time="2500" repeat="8000">true</autoscroll>')
             + label(x, 424, 1100, 34, f'$INFO[{W("cast")},[COLOR=aska_text]Besetzung[/COLOR]   ]', 'aska_info', 'aska_dim'))
-    msg = (label(x, 700, 900, 40, 'Folgen werden geladen …', 'aska_body', 'aska_dim', vis=on('busy')) + label(x, 700, 1300, 40, 'Diese Quelle liefert hier keine Folgen. Versuche eine andere Quelle.', 'aska_body', 'aska_dim', vis=f'{on("empty")} + {off("busy")}'))
-    window('script-aska-detail.xml', 201, shift(backdrop(f'$INFO[{W("fanart")}]', deep) + group(info + acts + tabs + eps + msg + sim, extra=slide))
+    msg = (label(x, 700, 900, 40, 'Folgen werden geladen …', 'aska_body', 'aska_dim', vis=on('busy') + ' + ' + on('series')) + label(1100, 494, 600, 40, 'Links werden geladen …', 'aska_info', 'aska_dim', vis=on('busy') + ' + ' + on('film')) + label(x, 700, 1300, 40, 'Dieser Anbieter liefert hier keine Folgen. Versuche einen anderen.', 'aska_body', 'aska_dim', vis=f'{on("empty")} + {off("busy")} + {on("series")}') + label(1100, 494, 700, 40, 'Dieser Anbieter hat hier kein Video.', 'aska_info', 'aska_dim', vis=f'{on("empty")} + {off("busy")} + {on("film")}'))
+    window('script-aska-detail.xml', 201, shift(backdrop(f'$INFO[{W("fanart")}]', deep) + group(info + acts + tabs + eps + films + msg + sim, extra=slide))
            + nav(200, 'none'))
 
 
@@ -384,7 +417,7 @@ def build_search():
         return group(one(True), vis='Control.HasFocus(700)') + group(one(False), vis='!Control.HasFocus(700)') if f else one(False)
     bar = (img(158, 56, 1010, 78, 'aska/pill.png', 'aska_field', '39') + img(188, 78, 34, 34, 'aska/icons/search.png', 'aska_dim')
            + label(242, 56, 900, 78, 'Titel suchen', 'aska_body', 'aska_dim', vis=f'String.IsEmpty({W("text")})') + label(242, 56, 900, 78, f'$INFO[{W("text")}]|', 'aska_head', vis=on('text')))
-    keys = (f'<control type="panel" id="700"><left>158</left><top>156</top><width>860</width><height>210</height>{moves(9000, 701, "noop", 710)}<orientation>vertical</orientation>'
+    keys = (f'<control type="panel" id="700"><left>158</left><top>156</top><width>860</width><height>210</height>{moves(9000, 701, 704, 710)}<orientation>vertical</orientation>'
             f'<itemlayout width="86" height="70">{key(False)}</itemlayout><focusedlayout width="86" height="70">{key(True)}</focusedlayout></control>')
     def special(id, y, inner, up, down):
         foc = f'Control.HasFocus({id})'
@@ -392,19 +425,37 @@ def build_search():
                      f'<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>' + moves(700, [(on('recent'), 720), 700], up, down) + '</control>' + inner(foc), 1026, y, 142, 62)
     ic = lambda name: lambda foc: img(56, 16, 30, 30, name, 'aska_bg', vis=foc) + img(56, 16, 30, 30, name, 'aska_text', vis='!' + foc)
     tx = lambda foc: label(0, 0, 142, 62, f'$INFO[{W("switch")}]', 'aska_button', 'aska_bg', 'center', vis=foc) + label(0, 0, 142, 62, f'$INFO[{W("switch")}]', 'aska_button', 'aska_text', 'center', vis='!' + foc)
-    keys += special(701, 156, ic('aska/icons/space.png'), 'noop', 702) + special(702, 226, ic('aska/icons/delete.png'), 701, 703) + special(703, 296, tx, 702, 710)
+    go_ = 'Control.HasFocus(704)'
+    keys += group(f'<control type="button" id="704"><left>0</left><top>0</top><width>210</width><height>78</height><label></label><texturefocus colordiffuse="FFFFFFFF" border="39,0,39,0">aska/pill78.png</texturefocus>'
+                  f'<texturenofocus colordiffuse="aska_violet" border="39,0,39,0">aska/pill78.png</texturenofocus>' + moves(701, [(on('recent'), 720), 'noop'], 'noop', 701) + '</control>'
+                  + label(0, 0, 210, 78, 'Suchen', 'aska_button', 'aska_bg', 'center', vis=go_) + label(0, 0, 210, 78, 'Suchen', 'aska_button', 'aska_text', 'center', vis='!' + go_), 1184, 56, 210, 78)
+    keys += special(701, 156, ic('aska/icons/space.png'), 704, 702) + special(702, 226, ic('aska/icons/delete.png'), 701, 703) + special(703, 296, tx, 702, 710)
     def rec(f): return group(rec_(True), vis='Control.HasFocus(720)') + group(rec_(False), vis='!Control.HasFocus(720)') if f else rec_(False)
     def rec_(f): return (img(0, 0, 560, 52, 'aska/r12.png', 'FFFFFFFF', '14') if f else '') + img(16, 13, 26, 26, 'aska/icons/history.png', 'aska_bg' if f else 'aska_dim') + label(58, 0, 490, 52, '$INFO[ListItem.Label]', 'aska_body', 'aska_bg' if f else 'aska_text')
     recent = group(label(1248, 156, 500, 40, 'Zuletzt gesucht', 'aska_info', 'aska_dim') + f'<control type="list" id="720"><left>1232</left><top>202</top><width>560</width><height>156</height>{moves(701, 700, "noop", 710)}<orientation>vertical</orientation>'
                    f'<itemlayout width="560" height="52">{rec(False)}</itemlayout><focusedlayout width="560" height="52">{rec(True)}</focusedlayout></control>', vis=on('recent'))
     body = ''
-    for id, text in ((711, 'Filme'), (712, 'Serien'), (713, 'Anime-Serien'), (714, 'Anime-Filme')):
+    ring = (img(1420, 77, 36, 36, 'aska/icons/refresh-cw.png', 'aska_violet_light', vis=on('searching'), extra='<animation effect="rotate" start="0" end="-360" center="1438,95" time="1200" loop="true" condition="true">Conditional</animation>')
+            + label(1420, 56, 470, 78, f'$INFO[{W("hint")}]', 'aska_info', 'aska_soft', wrap=True, vis=f'!{on("searching")}') + label(1470, 56, 420, 78, f'$INFO[{W("hint")}]', 'aska_info', 'aska_soft', wrap=True, vis=on('searching')))
+    bar += ring
+    for id, text in ((715, 'Gefunden in deinen Add-ons'), (711, 'Filme'), (712, 'Serien'), (713, 'Anime-Serien'), (714, 'Anime-Filme')):
         body += row(id, f'{text}$INFO[{W("count%d" % id)},  [COLOR=aska_dim],[/COLOR]]', click='', show=on(f'count{id}'))
-    none = label(158, 440, 1200, 90, f'Kein Treffer für „$INFO[{W("text")}]“. Aska durchsucht die Titel, die deine Quellen geladen haben.', 'aska_body', 'aska_soft', kind='textbox', vis=on('none'))
+    none = label(158, 440, 1200, 90, f'Kein Treffer für „$INFO[{W("text")}]“. Mit „Suchen“ fragt Aska auch deine Such-Add-ons.', 'aska_body', 'aska_soft', kind='textbox', vis=on('none'))
     down = 'ControlGroup(710).HasFocus'
     slide = f'<animation effect="slide" end="0,-330" time="300" tween="cubic" easing="out" condition="{down}">Conditional</animation>'
     hide = f'<animation effect="fade" start="100" end="0" time="200" condition="{down}">Conditional</animation>'
     window('script-aska-search.xml', 700, shift(group(group(bar + keys + recent, extra=hide) + rows(710, body, 400, 1010, nav_=moves(9000, up=700, down=710)) + none, extra=slide)) + nav(700, 'search'))
+
+
+def build_letters():
+    def chip(focus):
+        return choice(900, focus, 72, 56, '$INFO[ListItem.Label]', 'aska_button', f'String.IsEqual(ListItem.Label,{W("letter")})')
+    inner = (label(158, 46, 900, 84, f'$INFO[{W("title")}]$INFO[{W("letter")},  [COLOR=aska_violet_light],[/COLOR]]', 'aska_title') + label(1300, 60, 480, 56, f'$INFO[{W("count")},, Titel]', 'aska_info', 'aska_dim', 'right')
+             + f'<control type="list" id="900"><left>158</left><top>150</top><width>1660</width><height>56</height>{moves(9000, "noop", "noop", 910)}<orientation>horizontal</orientation><scrolltime>200</scrolltime>'
+             f'<itemlayout width="82" height="56">{chip(False)}</itemlayout><focusedlayout width="82" height="56">{chip(True)}</focusedlayout></control>'
+             f'<control type="panel" id="910"><left>150</left><top>232</top><width>1700</width><height>848</height>{moves(9000, "noop", 900, "noop")}<orientation>vertical</orientation><scrolltime tween="cubic" easing="out">350</scrolltime><preloaditems>1</preloaditems>'
+             f'<itemlayout width="236" height="350">{poster(False)}</itemlayout><focusedlayout width="236" height="350">{poster(True, 910)}</focusedlayout></control>')
+    window('script-aska-letters.xml', 910, shift(inner) + nav(910, 'none'))
 
 
 def build_settings():
@@ -461,15 +512,12 @@ def build_player():
     title = (label(100, 716, 1500, 64, f'$INFO[{now("title")}]', 'aska_title', vis=known) + label(100, 716, 1500, 64, '$INFO[VideoPlayer.Title]', 'aska_title', vis='!' + known)
              + label(100, 784, 1500, 40, f'$INFO[{now("sub")}]', 'aska_meta', 'aska_soft', vis=known))
     X0, BAR = 100, 1720
-    def track(info, color, y, h, bg='00FFFFFF'):
-        return (f'<control type="progress"><left>{X0}</left><top>{y}</top><width>{BAR}</width><height>{h}</height><info>{info}</info>'
-                f'<texturebg colordiffuse="{bg}" border="4">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="{color}">aska/bar.png</midtexture><righttexture/><overlaytexture/></control>')
     def knob(size, color, vis):
         c = 854 - size // 2
         return (f'<control type="slider"><left>{X0 - size // 2}</left><top>{c}</top><width>{BAR + size}</width><height>{size}</height><texturesliderbar colordiffuse="00FFFFFF">aska/white.png</texturesliderbar>'
                 f'<textureslidernib colordiffuse="{color}">aska/knob.png</textureslidernib><textureslidernibfocus colordiffuse="{color}">aska/knob.png</textureslidernibfocus><info>Player.SeekBar</info><visible>{vis}</visible></control>')
     lit = 'Control.HasFocus(87)'
-    bar = track('Player.ProgressCache', '50FFFFFF', 850, 8, '38FFFFFF') + track('Player.SeekBar', 'aska_bar', 850, 8)
+    bar = line(X0, 851, BAR, 'Player.ProgressCache', '50FFFFFF', '38FFFFFF') + line(X0, 851, BAR, 'Player.SeekBar', 'aska_bar')
     jump = 'Player.Seeking | Player.HasPerformedSeek(1)'
     times = (label(X0, 872, 500, 36, '$INFO[Player.Time]$INFO[Player.Duration,  [COLOR=aska_dim]/ ,[/COLOR]]', 'aska_info', vis=f'![{jump}]')
              + label(X0, 872, 500, 36, '$INFO[Player.SeekTime]$INFO[Player.SeekOffset,   [COLOR=aska_violet_light],[/COLOR]]', 'aska_info', vis=jump)
@@ -477,9 +525,10 @@ def build_player():
     # Ohne geöffnete Bedienung (Pause, Spulen) derselbe Aufbau, nur ohne Knöpfe
     seek = group(shade() + group(title + bar + knob(20, 'FFFFFFFF', 'Player.SeekEnabled') + times, 0, 90), vis=f'{film} + !Window.IsVisible(videoosd)', extra=IN)
 
+    subs = 'VideoPlayer.HasSubtitles'
     can, live, more = 'Player.SeekEnabled', 'VideoPlayer.Content(livetv)', f'!String.IsEmpty({now("next")})'
     # Knöpfe von links nach rechts mit der Bedingung, unter der sie da sind
-    order = [(601, can), (602, 'Player.PauseEnabled'), (606, can), (603, ''), (611, more), (612, live), (613, ''), (614, ''), (615, '')]
+    order = [(601, can), (602, 'Player.PauseEnabled'), (606, can), (603, ''), (611, more), (612, live), (614, subs), (615, '')]
     def go(id):
         n = [i for i, _ in order].index(id)
         def first(rest):
@@ -504,7 +553,7 @@ def build_player():
     pill_ = lambda id, w, text, icon, click, vis='': button(id, 0, w, text, f'aska/icons/{icon}.png', go(id), click, vis, y=6)
     right = (pill_(611, 284, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
              + pill_(612, 180, 'Sender', 'tv', 'ActivateWindow(PVROSDChannels)', live)
-             + pill_(613, 146, 'Ton', 'audio-lines', 'ActivateWindow(osdaudiosettings)') + pill_(614, 222, 'Untertitel', 'captions', 'ActivateWindow(osdsubtitlesettings)')
+             + pill_(614, 222, 'Untertitel', 'captions', 'RunScript(plugin.video.aska,action=subtitles)', subs)
              + pill_(615, 150, 'Bild', 'sliders-horizontal', 'ActivateWindow(osdvideosettings)'))
     seekbutton = (f'<control type="button" id="87"><left>{X0}</left><top>836</top><width>{BAR}</width><height>36</height><label></label><texturefocus/><texturenofocus/>'
                   + moves('StepBack', 'StepForward', 'noop', 602) + f'<visible>{can}</visible></control>')
@@ -521,7 +570,7 @@ def build_player():
     return seek
 
 
-build_home(); build_detail(); build_source(); build_search(); build_settings(); build_power(); seek = build_player()
+build_home(); build_detail(); build_source(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Erzeugt von tools/make_xml.py -->\n<includes>\n\t<variable name="AskaFavIcon">\n'
              '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n\t<include name="AskaSeekBar">' + seek + '</include>\n</includes>\n')

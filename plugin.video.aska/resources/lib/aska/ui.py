@@ -1,11 +1,12 @@
 """Fenster von Aska. Das Aussehen liegt im Skin (script-aska-*.xml), hier steckt nur das Verhalten."""
+import collections
 import threading
 import time
 
 import xbmc
 import xbmcgui
 
-from . import items, lists, loader, store
+from . import finder, items, library, lists, loader, store
 from . import titles as T
 
 BACK = (9, 10, 92, 216, 247, 257, 275, 61467, 61448)
@@ -89,7 +90,7 @@ class Detail(Window):
         saved = store.progress(entry['key']) or {}
         names = [s['name'] for s in entry['src']]
         self.source = names.index(saved['source']) if saved.get('source') in names else 0
-        self.tabs, self.episodes, self.tab, self.job = [], [], 0, 0
+        self.tabs, self.episodes, self.links, self.tab, self.job = [], [], [], 0, 0
         return self
 
     # Aufbau ------------------------------------------------------------------------------
@@ -120,6 +121,58 @@ class Detail(Window):
         self.fill(500, rows)
         if self.is_series:
             self.load_source()
+        else:
+            self.vendors()
+
+    # Anbieter und Links bei Filmen -------------------------------------------------------
+    def vendors(self):
+        """Oben die Add-ons, die den Film haben, darunter die Links oder Server des gewählten Add-ons."""
+        names, rows = collections.Counter(), []
+        for own in self.entry['src']:
+            name = ' · '.join(x for x in (own['name'], own['quality']) if x)
+            names[name] += 1
+            rows.append(_item('%s %d' % (name, names[name]) if names[name] > 1 else name))
+        self.chips = [r.getLabel() for r in rows]
+        self.setProperty('film', '1')
+        self.setProperty('vendors', '1' if len(rows) > 1 else '')
+        self.fill(310, rows)
+        self.getControl(310).selectItem(self.source)
+        self.load_links()
+
+    def load_links(self):
+        own = self.entry['src'][self.source]
+        self.links = []
+        self.setProperty('links', '')
+        self.setProperty('empty', '')
+        self.setProperty('vendor', self.chips[self.source])
+        self.update_buttons()
+        if own['dir']:
+            self.background(self.read_links, own['path'])
+
+    def read_links(self, path):
+        return [r for r in loader.folder(path) or [] if not T.is_navigation(r.get('label', '')) and T.clean(r.get('label', ''))]
+
+    def show_links(self):
+        rows = []
+        for link in self.links:
+            data = loader.to_row(link)
+            rows.append(_item(T.clean(link['label']), info=' · '.join(x for x in (data['quality'], data['lang']) if x)))
+        self.setProperty('empty', '' if rows else '1')
+        self.setProperty('links', '1' if len(rows) > 1 else '')
+        if len(rows) > 1:
+            self.setProperty('vendors', '1')
+        self.fill(410, rows)
+
+    def play_film(self):
+        from . import play
+        if len(self.links) > 1:
+            link = play.choose_link(self.entry, self.links)
+            if link:
+                play.link(self.entry, self.entry['src'][self.source], link)
+        elif self.links:
+            play.link(self.entry, self.entry['src'][self.source], self.links[0])
+        else:
+            play.movie(self.entry, self.entry['src'][self.source])
 
     def update_buttons(self):
         saved = store.progress(self.entry['key']) or {}
@@ -153,7 +206,10 @@ class Detail(Window):
         threading.Thread(target=run, daemon=True).start()
 
     def loaded(self, work, result):
-        if work == self.read_tabs:
+        if work == self.read_links:
+            self.links = result or []
+            self.show_links()
+        elif work == self.read_tabs:
             self.tabs = result or []
             self.setProperty('empty', '' if self.tabs else '1')
             self.fill(300, [_item(t['label']) for t in self.tabs])
@@ -248,14 +304,15 @@ class Detail(Window):
             elif self.is_series:
                 if self.episodes:
                     self.play_episode(self.episodes[0], 0)
+            elif going:
+                play.movie(self.entry, resume=True)
             else:
-                play.movie(self.entry, resume=going)
+                self.play_film()
         elif control == 202:
             if self.is_series:
                 self.play_episode(saved.get('episode') or self.episodes[0], 0)
             else:
-                name = saved.get('source', '')
-                play.movie(self.entry, play.choose_source(self.entry, name))
+                self.play_film()
         elif control == 203:
             store.toggle_fav(self.entry)
             loader.bump_history()
@@ -265,10 +322,12 @@ class Detail(Window):
             if chosen:
                 self.source = self.entry['src'].index(chosen)
                 self.update_buttons()
-                if self.is_series:
-                    self.load_source()
-                else:
-                    play.movie(self.entry, chosen)
+                self.load_source()
+        elif control == 310:
+            self.source = self.getControl(310).getSelectedPosition()
+            self.load_links()
+        elif control == 410:
+            play.link(self.entry, self.entry['src'][self.source], self.links[self.getControl(410).getSelectedPosition()])
         elif control == 300:
             self.open_tab(self.getControl(300).getSelectedPosition())
         elif control == 400:
@@ -292,7 +351,7 @@ class Detail(Window):
 class Search(Window):
     LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß'
     DIGITS = '1234567890.,:!?&-+\'"()/#%*@_=;'
-    text, digits, ready, found = '', False, False, None
+    text, digits, ready, job = '', False, False, 0
 
     def onInit(self):
         if self.ready:
@@ -306,15 +365,17 @@ class Search(Window):
         self.fill(700, [_item(c) for c in (self.DIGITS if self.digits else self.LETTERS)])
         self.setProperty('switch', 'ABC' if self.digits else '123')
 
-    def show(self):
+    def show(self, deep=False):
         self.setProperty('text', self.text)
-        found = lists.search(self.text)
-        total = 0
+        found = lists.search(self.text, deep=deep)
+        total, self.shown = 0, set()
         for control, area in ((711, 'movies'), (712, 'series'), (713, 'anime_series'), (714, 'anime_movies')):
             rows = found.get(area, []) if self.text else lists.suggestions((area,), 20)
             total += len(rows)
             self.setProperty('count%d' % control, (str(len(rows)) if self.text else ' ') if rows else '')
+            self.shown.update(e['key'] for e in rows)
             self.fill(control, [items.title_item(e) for e in rows])
+        self.total = total
         self.setProperty('none', '1' if self.text and not total else '')
         recent = store.read('searches', [])
         self.setProperty('recent', '1' if recent else '')
@@ -322,7 +383,80 @@ class Search(Window):
 
     def type(self, text):
         self.text = text.lstrip()
+        self.job += 1   # Treffer einer laufenden Suche gehören zum alten Text
+        self.extra([], '')
         self.show()
+
+    # Suche in anderen Add-ons, im Hintergrund ---------------------------------------------
+    def extra(self, found, hint, busy=False):
+        rows = [e for e in found if e['key'] not in self.shown]
+        for name, value in (('hint', hint), ('searching', '1' if busy else ''), ('count715', str(len(rows)) if rows else '')):
+            self.setProperty(name, value)
+        self.fill(715, [items.title_item(e) for e in rows])
+        if found or busy:
+            self.setProperty('none', '')
+        elif self.text and not getattr(self, 'total', 1):
+            self.setProperty('none', '1')
+        return rows
+
+    def reach(self, control):
+        """Kodi zeigt eine Reihe erst einen Augenblick später. Vorher geht der Fokus ins Leere."""
+        for _ in range(8):
+            xbmc.sleep(150)
+            self.focus(control)
+            xbmc.sleep(50)
+            if self.getFocusId():
+                return
+        self.focus(704)
+
+    def remember(self, text):
+        store.write('searches', [text] + [t for t in store.read('searches', []) if t != text][:9])
+
+    def submit(self):
+        text = self.text.strip()
+        if not text:
+            return
+        self.remember(text)
+        self.job += 1
+        self.show(deep=True)
+        chosen = finder.finders()
+        if chosen:
+            self.extra([], 'Suche läuft …', True)
+            threading.Thread(target=self.ask, args=(self.job, text, chosen), daemon=True).start()
+        else:
+            self.extra([], 'Kein Such-Add-on verbunden. Das geht unter Einstellungen → Such-Add-ons.')
+            if self.total:
+                self.reach(710)
+
+    def ask(self, job, text, chosen):
+        results, silent, found = [], [], []
+        for n, one in enumerate(chosen):
+            if job != self.job:
+                return
+            self.setProperty('hint', '%s wird durchsucht …' % one['name'])
+            try:
+                rows = finder.run(one, text)
+            except Exception as error:
+                loader.log('Suche in %s: %r' % (one['name'], error), xbmc.LOGERROR)
+                rows = None
+            if job != self.job:
+                return
+            loader.log('Suche in %s: %s Treffer' % (one['name'], 'keine Antwort,' if rows is None else len(rows)))
+            if rows is None:
+                silent.append(one['name'])
+            else:
+                results.append((one, rows))
+            found = finder.collect(results)
+            more = n + 1 < len(chosen)
+            hint = '' if found or more else 'Kein weiterer Treffer in deinen Add-ons.'
+            if silent and not more:
+                hint = 'Keine Antwort: ' + ', '.join(silent)
+            try:
+                self.extra(found, hint, more)
+                if found and self.getFocusId() in (700, 701, 702, 703, 704):
+                    self.reach(715 if self.getProperty('count715') else 710)
+            except RuntimeError:
+                return  # Fenster ist schon zu
 
     def clicked(self, control):
         if control == 700:
@@ -337,13 +471,77 @@ class Search(Window):
             self.keys()
         elif control == 720:
             self.type(self.getControl(720).getSelectedItem().getLabel())
-        elif control in (711, 712, 713, 714):
+        elif control == 704:
+            self.submit()
+        elif control in (711, 712, 713, 714, 715):
             item = self.getControl(control).getSelectedItem()
-            name = item.getLabel()
+            key = item.getProperty('key')
             if self.text:
-                old = [t for t in store.read('searches', []) if t != name]
-                store.write('searches', [name] + old[:9])
-            self.target = detail(item.getProperty('key'))
+                self.remember(item.getLabel())
+            if control == 715:
+                entry = store.read('found', {}).get(key)
+                if entry and entry.get('unsure'):
+                    self.setProperty('hint', 'Titel wird geöffnet …')
+                    key = finder.settle(entry)
+                    item.setProperty('key', key)
+                    self.setProperty('hint', '')
+            self.target = detail(key)
+            if self.target:
+                self.close()
+
+
+def number(n):
+    return '{:,}'.format(n).replace(',', '.')
+
+
+class Letters(Window):
+    """Alle Titel eines Bereichs, Buchstabe für Buchstabe."""
+    PART = 210
+    ready = False
+
+    def setup(self, area, letter, genre):
+        self.area, self.letter, self.genre = area, letter, genre
+        return self
+
+    def onInit(self):
+        if self.ready:
+            return
+        self.ready = True
+        found = library.letters(self.area, self.genre)
+        self.setProperty('title', T.AREA_NAMES[self.area])
+        self.fill(900, [_item(name, count=n) for name, n in found])
+        names = [name for name, _ in found]
+        self.counts = dict(found)
+        self.letter = self.letter if self.letter in names else (names or [''])[0]
+        self.getControl(900).selectItem(names.index(self.letter) if self.letter in names else 0)
+        self.show()
+        self.focus(910)
+
+    def show(self):
+        self.setProperty('letter', self.letter)
+        self.loaded, self.total = 0, self.counts.get(self.letter, 0)
+        self.setProperty('count', number(self.total))
+        self.getControl(910).reset()
+        self.more()
+
+    def more(self):
+        """Hinter einem Buchstaben können Tausende Titel stecken: nachladen, sobald man sich dem Ende nähert."""
+        rows = library.page(self.area, self.genre, self.letter, 'name', self.PART, self.loaded)
+        self.loaded += self.PART
+        self.getControl(910).addItems([items.title_item(e) for e in rows])
+
+    def onAction(self, action):
+        super().onAction(action)
+        if self.getProperty('letter') and self.loaded < self.total and self.getFocusId() == 910:
+            if self.getControl(910).getSelectedPosition() > self.loaded - 5 * 7:
+                self.more()
+
+    def clicked(self, control):
+        if control == 900:
+            self.letter = self.getControl(900).getSelectedItem().getLabel()
+            self.show()
+        elif control == 910:
+            self.target = detail(self.getControl(910).getSelectedItem().getProperty('key'))
             if self.target:
                 self.close()
 
@@ -351,8 +549,12 @@ class Search(Window):
 class Settings(Window):
     ENTRIES = (
         ('sources', 'Quellen', 'layers', ''),
+        ('finders', 'Such-Add-ons', 'search',
+         'Hat ein Add-on eine eigene Suche, zum Beispiel eine „Global Search“, sucht Aska dort im Hintergrund mit. '
+         'Tippe in der Suche einen Titel ein und drücke auf „Suchen“.[CR][CR]Bei deinen Quellen verbindet Aska die Suche '
+         'von selbst. Drücke OK, um Such-Add-ons hinzuzufügen oder zu entfernen.'),
         ('reload', 'Inhalte neu laden', 'refresh-cw',
-         'Liest alle Quellen sofort neu ein. Aska macht das sonst beim Start und alle sechs Stunden.'),
+         'Liest alle Quellen komplett neu ein. Aska sieht sonst einmal am Tag nach Neuem und liest einmal im Monat alles.'),
         ('history', 'Verlauf löschen', 'history',
          'Leert „Weiterschauen“ und alle gemerkten Positionen. Favoriten bleiben erhalten.'),
         ('addons', 'Add-ons verwalten', 'puzzle',
@@ -369,6 +571,7 @@ class Settings(Window):
         if self.ready:
             return
         self.ready = True
+        self.setProperty('open', '1')
         version = __import__('xbmcaddon').Addon(store.ADDON_ID).getAddonInfo('version')
         about = ('Aska %s (Testversion)[CR][CR]Aska zeigt nur, was deine installierten Add-ons liefern, und enthält '
                  'selbst keine Filme oder Serien.[CR][CR]Der Skin basiert auf Estuary von phil65 und Ichabod Fletchman '
@@ -389,11 +592,13 @@ class Settings(Window):
             text += '[CR]Merkwerte %d-mal gelöscht, zuletzt %s: %s' % (losses['count'], losses['at'], ', '.join(losses['names']))
         if loader.home().getProperty('aska.progress'):
             text += '[CR]Liest gerade ' + loader.home().getProperty('aska.progress')
+        if loader.home().getProperty('aska.note'):
+            text += '[CR]' + loader.home().getProperty('aska.note')
         error = loader.home().getProperty('aska.error')
         return text + ('[CR]' + error if error else '')
 
     def rows(self):
-        self.groups = []
+        self.groups, known = [], library.sources()
         for source in store.sources():
             group = next((g for g in self.groups if g['addon'] == source['addon']), None)
             if not group:
@@ -403,13 +608,13 @@ class Settings(Window):
         rows = []
         for group in self.groups:
             areas = {s['area'] for s in group['sources']}
-            counts = [s.get('count') for s in group['sources']]
-            if None in counts:
-                info = 'Wird eingelesen …'
-            elif -1 in counts:
+            states = [known.get(s['id'], {'count': 0, 'busy': s.get('on', True), 'failed': False}) for s in group['sources']]
+            info = '%s Titel' % number(sum(s['count'] for s in states))
+            if any(s['busy'] for s in states):
+                info += ', liest weiter' if any(s['count'] for s in states) else ''
+                info = info if any(s['count'] for s in states) else 'Wird eingelesen …'
+            elif any(s['failed'] for s in states):
                 info = 'Antwortet nicht vollständig'
-            else:
-                info = '%d Titel' % sum(counts)
             rows.append(_item(group['name'], info=info, on='1' if any(s.get('on', True) for s in group['sources']) else '',
                               movies='1' if 'movies' in areas else '', series='1' if 'series' in areas else '',
                               anime='1' if areas & {'anime_movies', 'anime_series'} else ''))
@@ -433,12 +638,14 @@ class Settings(Window):
             key = self.getControl(800).getSelectedItem().getProperty('id')
             if key == 'sources':
                 self.focus(810)
+            elif key == 'finders':
+                setup.edit_finders()
             elif key == 'reload':
-                loader.request_refresh()
+                loader.request_refresh(True)
                 xbmcgui.Dialog().notification('Aska', 'Inhalte werden neu geladen …', xbmcgui.NOTIFICATION_INFO, 3000)
                 threading.Thread(target=self.follow, daemon=True).start()
             elif key == 'history':
-                if xbmcgui.Dialog().yesno('Verlauf löschen', 'Alle gemerkten Positionen löschen?'):
+                if xbmcgui.Dialog().yesno('Verlauf löschen', 'Alle gemerkten Positionen löschen?', nolabel='Nein', yeslabel='Ja'):
                     store.write('history', {})
                     loader.bump_history()
             elif key in ('addons', 'open', 'kodi'):
@@ -446,16 +653,23 @@ class Settings(Window):
                 self.close()
 
     def follow(self):
-        """Zähler aktualisieren, sobald der Dienst fertig gelesen hat."""
+        """Zähler aktualisieren, solange der Dienst liest."""
         xbmc.sleep(1500)
-        for _ in range(240):
-            if not loader.home().getProperty('aska.loading'):
-                break
-            xbmc.sleep(500)
-        try:
-            self.rows()
-        except RuntimeError:
-            pass  # Fenster ist schon zu
+        for _ in range(100):
+            busy = loader.home().getProperty('aska.loading')
+            try:
+                if self.target or not self.getProperty('open'):
+                    return
+                self.rows()
+            except RuntimeError:
+                return  # Fenster ist schon zu
+            if not busy:
+                return
+            xbmc.sleep(4000)
+
+    def close(self):
+        self.setProperty('open', '')
+        super().close()
 
 
 def _open(cls, xml):
@@ -481,6 +695,14 @@ def detail(key):
         else:
             trail.pop()
     return ''
+
+
+def letters(area, letter, genre=''):
+    window = _open(Letters, 'letters').setup(area, letter, genre)
+    window.doModal()
+    target = window.target
+    del window
+    return target
 
 
 def search():

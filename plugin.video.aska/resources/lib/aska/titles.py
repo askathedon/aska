@@ -17,9 +17,9 @@ _BACK = re.compile(r'^\W*(zur(ü|ue)ck|vorherige|previous|back|hauptmen(ü|ue)|m
 _MENU = re.compile(r'^\W*(suche|search|einstellungen|settings|genres?|a\s?[-–]\s?z|kategorien|categories|'
                    r'login|anmelden|abmelden|logout|favoriten|favou?rites|verlauf|history|filter|jahre?|years?|'
                    r'l(ä|ae)nder|countries|sprachen?|languages?|hilfe|help|info)\b', re.I)
-_LISTS = re.compile(r'\b(neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top)\b', re.I)
+_LISTS = re.compile(r'\b(neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top|meist\w*|zuletzt|charts|highlights?|empf(?:o|e)hl\w*)\b', re.I)
 
-_LIST_WORD = re.compile(r'^(?:neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top|rated|updated?|added|releases?|'
+_LIST_WORD = re.compile(r'^(?:neu\w*|new\w*|alle|all|beliebt\w*|popul\w+|aktuell\w*|latest|recent\w*|trend\w*|top|charts|imdb|tmdb|highlights?|empf(?:o|e)hl\w*|sachen|titel|inhalte|videos?|sendungen|rated|updated?|added|releases?|'
                         r'bewertet\w*|hinzugef\w+|gesehen\w*|meist\w*|most|watched|viewed|zuletzt|k(?:ü|ue)rzlich|episoden?|episodes?|folgen?|staffeln?|'
                         r'\w*filme?|movies?|kino|cinema|im|in|\w*serien?|series|tv|shows?|animes?|der|die|das|des|of|the|by|nach|und|and|'
                         r'woche|week|monats?|month|tages?|today|heute|now|jetzt|\d+)$', re.I)
@@ -33,6 +33,24 @@ _SKIP = re.compile(r'^\W*(?:suche\w*|search|einstellungen|settings|login|anmelde
                    r'(?:mein|my|meine)\b.*|merkliste|watch ?list|verlauf|history|filter|sprachen?|languages?|hilfe|help|info|'
                    r'downloads?|tools|update\w*|live\b.*|trailers?)\b', re.I)
 _SEASON = re.compile(r'^\W*(?:(?:staffel|season|folge|episode)\W*\d+|\d+\W*(?:staffel|season|folge|episode)|s\d+\W*e\d+|specials?)\b', re.I)
+
+_SEARCH = re.compile(r'\b(\w*suche|suchen|search)\b', re.I)
+_GLOBAL = re.compile(r'\b(global\w*|gesamt\w*|alle[ns]?|all|(?:ü|ue)berall|(?:ü|ue)bergreifend\w*|multi\w*|everywhere)\b', re.I)
+_SEARCH_WORD = re.compile(r'^(?:\w*suchen?|search|find(?:en)?|global\w*|gesamt\w*|alle[ns]?|all|(?:ü|ue)berall|(?:ü|ue)bergreifend\w*|multi\w*|everywhere|'
+                          r'neue?|new|in|nach|by|for|\w*mediathek(?:en)?|\w*filme?n?|movies?|\w*serien?|series|tv|shows?|animes?|titel|title|name|'
+                          r'schauspieler\w*|actors?|person\w*|sendern?|videos?)$', re.I)
+_NOSEARCH = re.compile(r'einstellung|setting|verlauf|histor|l(?:ö|oe)sch|delete|clear|letzte|last|recent', re.I)
+
+_SHELVES = [(name, re.compile(r'\b(?:%s)\b' % words, re.I)) for name, words in (
+    ('top', r'beliebt\w*|popul\w+|trend\w*|top|meist\w*|most|charts|imdb|highlights?|empf(?:o|e)hl\w*|rated|bewertet\w*'),
+    ('new', r'neu\w*|new\w*|aktuell\w*|latest|recent\w*|zuletzt|k(?:ü|ue)rzlich|added|hinzugef\w+|updated?|releases?'))]
+_GENRES = {other: name for name, others in {
+    'Komödie': 'comedy comedies komodie komoedie komoedien', 'Krimi': 'crime kriminalfilm krimis', 'Abenteuer': 'adventure',
+    'Science-Fiction': 'scifi sciencefiction sf', 'Dokumentation': 'documentary documentaries doku dokus dokumentarfilm dokumentationen dokumentarisch',
+    'Familie': 'family familienfilm', 'Romantik': 'romance liebe liebesfilm romanze romantisch romantic', 'Historie': 'history geschichte historisch historical historienfilm',
+    'Krieg': 'war kriegsfilm', 'Musik': 'music musikfilm', 'Mystery': 'mystery', 'Drama': 'drama dramen', 'Action': 'action actionfilm',
+    'Horror': 'horror horrorfilm', 'Fantasy': 'fantasy fantasie', 'Thriller': 'thriller', 'Animation': 'animation animationsfilm zeichentrick', 'Western': 'western',
+    'Kinder': 'kids children kinderfilm kinderserie', 'Biografie': 'biography biographie biographisch', 'Sport': 'sport sports'}.items() for other in others.split()}
 
 
 def clean(label):
@@ -73,6 +91,32 @@ def slug(text):
     return norm(text)[:40]
 
 
+def search_rank(label):
+    """0 keine Suche, 1 Suche, 2 „Neue Suche“, 3 Suche über alles („Global Search“, „Überall suchen“)"""
+    text = clean(label)
+    if not _SEARCH.search(text) or _NOSEARCH.search(text) or len(text.split()) > 5:
+        return 0
+    return 3 if _GLOBAL.search(text) else 2 if re.search(r'\b(neue?|new)\b', text, re.I) else 1
+
+
+def is_search(label):
+    """Ordner, die beim Öffnen eine Tastatur zeigen. Jedes Wort muss passen, damit kein Film „Die Suche“ verschwindet."""
+    words = re.findall(r'\w+', clean(label))
+    return any(re.match(r'\w*suchen?$|search$|find(?:en)?$', w, re.I) for w in words) and all(_SEARCH_WORD.match(w) for w in words)
+
+
+def shelf(label):
+    """„Neu“ und „Top“ heißen in jedem Add-on anders, gehören aber in dieselbe Reihe. -> 'new', 'top' oder ''"""
+    if not is_list_folder(label):
+        return ''
+    return next((name for name, words in _SHELVES if words.search(clean(label))), '')
+
+
+def genre_name(name):
+    """„Comedy“ und „Komödie“ sind dasselbe Genre."""
+    return _GENRES.get(norm(name), name)
+
+
 def is_next(label):
     return bool(_NEXT.match(clean(label)))
 
@@ -83,14 +127,14 @@ def is_navigation(label):
 
 
 def is_menu_entry(label):
-    return bool(_MENU.match(clean(label)))
+    return bool(_MENU.match(clean(label))) or is_search(label)
 
 
 def is_menu_entry_strict(item):
     """Menüpunkte wie 'Suche' aussortieren, aber keine Filme, die zufällig so anfangen."""
     label = clean(item.get('label', ''))
     has_info = item.get('year') or item.get('plot') or _YEAR.search(label)
-    return not has_info and len(label.split()) <= 2 and is_menu_entry(label)
+    return not has_info and (len(label.split()) <= 2 and is_menu_entry(label) or is_search(label))
 
 
 def is_list_folder(label):
@@ -155,7 +199,7 @@ def split_folder(items, kind=''):
     for i in items:
         if _is_title(i):
             titles.append(i)
-        elif not _SKIP.match(clean(i.get('label', ''))):
+        elif not _SKIP.match(clean(i.get('label', ''))) and not is_search(i.get('label', '')):
             folders.append(i)
     return folders, titles
 
@@ -227,7 +271,7 @@ def merge(area, batches):
             entry = _find(index, name, row['year'])
             if entry is None:
                 entry = {k: row[k] for k in ('title', 'year', 'plot', 'genre', 'rating', 'mpaa', 'runtime', 'art', 'cast')}
-                entry.update(area=area, src=[])
+                entry.update(area=area, src=[], shelf={})
                 index.setdefault(name, []).append(entry)
                 order.append(entry)
             else:
@@ -238,6 +282,8 @@ def merge(area, batches):
                         entry[k] = row[k]
                 for k, v in row['art'].items():
                     entry['art'].setdefault(k, v)
+            for shelf_, place in row.get('shelf', {}).items():
+                entry['shelf'][shelf_] = min(place, entry['shelf'].get(shelf_, place))
             if not any(s['path'] == row['path'] for s in entry['src']):
                 entry['src'].append({'name': source['name'], 'path': row['path'], 'dir': row['dir'],
                                      'quality': row['quality'], 'lang': row['lang']})

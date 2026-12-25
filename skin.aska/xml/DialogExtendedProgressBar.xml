@@ -5,6 +5,8 @@
 	<animation effect="fade" start="100" end="0" time="200">WindowClose</animation>
 	<controls>
 		<control type="group">
+		<visible>String.IsEmpty(Window(home).Property(aska.typing))</visible>
+		<control type="group">
 			<depth>DepthBars</depth>
 			<right>20</right>
 			<width>80</width>
@@ -71,6 +73,7 @@
 				<left>3000</left>
 				<height>15</height>
 			</control>
+		</control>
 		</control>
 	</controls>
 </window>

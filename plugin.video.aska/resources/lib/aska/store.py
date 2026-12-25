@@ -6,8 +6,12 @@ import time
 import xbmcaddon
 import xbmcvfs
 
+from . import library
+from . import titles as T
+
 ADDON_ID = 'plugin.video.aska'
 PATH = xbmcvfs.translatePath('special://profile/addon_data/%s/' % ADDON_ID)
+library.PATH = PATH
 _mem = {}
 
 
@@ -39,26 +43,26 @@ def addon_path():
     return xbmcvfs.translatePath(xbmcaddon.Addon(ADDON_ID).getAddonInfo('path'))
 
 
-# Quellen: [{id, addon, name, path, label, area, on, count}]
+# Quellen: [{id, addon, name, path, label, area, on}]
 def sources():
     return read('sources', [])
 
 
-def titles(area):
-    return read('titles_' + area, [])
-
-
 def title(key):
-    from .titles import area_of
-    area = area_of(key)
-    for entry in titles(area) if area else []:
-        if entry['key'] == key:
-            return entry
+    """Ein Titel mit allen Quellen, auch denen aus der letzten Suche."""
+    area = T.area_of(key)
+    entry = library.title(area, key) if area else None
+    extra = read('found', {}).get(key)
+    if entry and extra:
+        known = [s['path'] for s in entry['src']]
+        return dict(entry, src=entry['src'] + [s for s in extra['src'] if s['path'] not in known])
+    if entry or extra:
+        return entry or extra
     # Verlauf und Favoriten behalten eine Kopie, falls der Titel aus der Liste gerutscht ist
     for name in ('history', 'favs'):
-        entry = read(name, {}).get(key)
-        if entry:
-            return entry['title']
+        saved = read(name, {}).get(key)
+        if saved:
+            return saved['title']
     return None
 
 

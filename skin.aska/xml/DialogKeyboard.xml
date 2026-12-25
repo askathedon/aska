@@ -8,7 +8,7 @@
 			<bottom>0</bottom>
 			<centerleft>50%</centerleft>
 			<width>100%</width>
-			<visible>!Window.IsVisible(numericinput)</visible>
+			<visible>!Window.IsVisible(numericinput) + String.IsEmpty(Window(home).Property(aska.typing))</visible>
 			<include>Animation_DialogPopupVisible</include>
 			<control type="image">
 				<left>0</left>

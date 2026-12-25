@@ -29,8 +29,22 @@ def choose_source(entry, preferred=''):
     if len(sources) == 1:
         return sources[0]
     rows = [(s['name'], ' · '.join(x for x in (s['quality'], s['lang']) if x)) for s in sources]
-    index = ui.pick(entry, 'In %d Quellen verfügbar. Wo möchtest du schauen?' % len(sources), rows)
+    index = ui.pick(entry, 'Bei %d Anbietern verfügbar. Wo möchtest du schauen?' % len(sources), rows)
     return None if index < 0 else sources[index]
+
+
+def choose_link(entry, links):
+    """Mehrere Links, Server oder Fassungen: auswählen lassen."""
+    if len(links) == 1:
+        return links[0]
+    index = ui.pick(entry, 'Welchen Link möchtest du öffnen?', [(T.clean(c['label']), '') for c in links])
+    return None if index < 0 else links[index]
+
+
+def link(entry, source, child):
+    """Spielt einen Link des gewählten Anbieters. Steckt dahinter noch ein Ordner, geht die Auswahl dort weiter."""
+    path = resolve(entry, child['file'], child.get('filetype') == 'directory', 1)
+    return bool(path) and _start(entry, path, source['name'])
 
 
 def resolve(entry, path, is_dir, depth=0):
@@ -44,12 +58,9 @@ def resolve(entry, path, is_dir, depth=0):
     if not children:
         xbmcgui.Dialog().notification('Aska', 'Das Add-on liefert hier kein Video.', xbmcgui.NOTIFICATION_WARNING)
         return None
-    index = 0
-    if len(children) > 1:
-        index = ui.pick(entry, 'Was möchtest du abspielen?', [(T.clean(c['label']), '') for c in children])
-        if index < 0:
-            return None
-    child = children[index]
+    child = choose_link(entry, children)
+    if not child:
+        return None
     return resolve(entry, child['file'], child.get('filetype') == 'directory', depth + 1)
 
 

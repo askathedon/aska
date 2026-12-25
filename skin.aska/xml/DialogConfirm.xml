@@ -4,6 +4,8 @@
 	<depth>DepthDialog+</depth>
 	<controls>
 		<control type="group">
+		<visible>[String.IsEmpty(Window(home).Property(aska.typing)) | !Window.IsActive(progressdialog)]</visible>
+		<control type="group">
 			<height>400</height>
 			<centertop>50%</centertop>
 			<centerleft>50%</centerleft>
@@ -48,6 +50,7 @@
 					<param name="label" value="" />
 				</include>
 			</control>
+		</control>
 		</control>
 	</controls>
 </window>

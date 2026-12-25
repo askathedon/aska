@@ -11,7 +11,7 @@ if 'action=start' in sys.argv:   # vom Skin gerufen, wenn der Dienst nicht läuf
         start.run()
     sys.exit()
 
-from aska import loader, play, setup, store, switch, ui  # noqa: E402
+from aska import loader, play, setup, speech, store, switch, ui  # noqa: E402
 
 SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
 
@@ -41,6 +41,8 @@ def main():
         go(action)
     elif action == 'detail' and key:
         go(ui.detail(key))
+    elif action == 'letter':
+        go(ui.letters(args.get('area', 'movies'), '#' if args.get('letter') == 'num' else args.get('letter', ''), args.get('genre', '')))
     elif action == 'continue' and key:
         if not play.carry_on(key):
             go(ui.detail(key))
@@ -80,5 +82,7 @@ def guarded():
 
 if 'action=next' in sys.argv:   # hinter dem Player ist die Serienseite oft noch offen und hält die Sperre
     play.following()
+elif 'action=subtitles' in sys.argv:
+    speech.choose_subtitles()
 else:
     guarded()

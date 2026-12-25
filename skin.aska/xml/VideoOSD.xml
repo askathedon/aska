@@ -64,26 +64,26 @@
 				</control>
 				<control type="progress">
 					<left>100</left>
-					<top>850</top>
+					<top>851</top>
 					<width>1720</width>
-					<height>8</height>
+					<height>6</height>
 					<info>Player.ProgressCache</info>
-					<texturebg colordiffuse="38FFFFFF" border="4">aska/white.png</texturebg>
-					<lefttexture/>
-					<midtexture colordiffuse="50FFFFFF">aska/bar.png</midtexture>
-					<righttexture/>
+					<texturebg colordiffuse="38FFFFFF">aska/line1720.png</texturebg>
+					<lefttexture colordiffuse="50FFFFFF">aska/line_l.png</lefttexture>
+					<midtexture colordiffuse="50FFFFFF">aska/line_m.png</midtexture>
+					<righttexture colordiffuse="50FFFFFF">aska/line_r.png</righttexture>
 					<overlaytexture/>
 				</control>
 				<control type="progress">
 					<left>100</left>
-					<top>850</top>
+					<top>851</top>
 					<width>1720</width>
-					<height>8</height>
+					<height>6</height>
 					<info>Player.SeekBar</info>
-					<texturebg colordiffuse="00FFFFFF" border="4">aska/white.png</texturebg>
-					<lefttexture/>
-					<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
-					<righttexture/>
+					<texturebg colordiffuse="00FFFFFF">aska/line1720.png</texturebg>
+					<lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture>
+					<midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture>
+					<righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture>
 					<overlaytexture/>
 				</control>
 				<control type="slider">
@@ -320,7 +320,8 @@
 						<onleft condition="![Player.SeekEnabled] + ![Player.PauseEnabled] + [Player.SeekEnabled]">601</onleft>
 						<onright condition="[!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onright>
 						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + [VideoPlayer.Content(livetv)]">612</onright>
-						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)]">613</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
 						<ondown>noop</ondown>
 						<onclick>PlayerControl(Stop)</onclick>
@@ -372,7 +373,8 @@
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 						<onleft condition="true">603</onleft>
 						<onright condition="[VideoPlayer.Content(livetv)]">612</onright>
-						<onright condition="![VideoPlayer.Content(livetv)]">613</onright>
+						<onright condition="![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
+						<onright condition="![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
 						<ondown>noop</ondown>
 						<onclick>RunScript(plugin.video.aska,action=next)</onclick>
@@ -434,7 +436,8 @@
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 						<onleft condition="[!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
 						<onleft condition="![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
-						<onright condition="true">613</onright>
+						<onright condition="[VideoPlayer.HasSubtitles]">614</onright>
+						<onright condition="![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
 						<ondown>noop</ondown>
 						<onclick>ActivateWindow(PVROSDChannels)</onclick>
@@ -483,70 +486,9 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
-					<width>146</width>
-					<height>68</height>
-					<control type="button" id="613">
-						<left>0</left>
-						<top>0</top>
-						<width>146</width>
-						<height>68</height>
-						<label/>
-						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
-						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-						<onleft condition="[VideoPlayer.Content(livetv)]">612</onleft>
-						<onleft condition="![VideoPlayer.Content(livetv)] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
-						<onleft condition="![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
-						<onright condition="true">614</onright>
-						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
-						<onclick>ActivateWindow(osdaudiosettings)</onclick>
-					</control>
-					<control type="image">
-						<left>28</left>
-						<top>19</top>
-						<width>30</width>
-						<height>30</height>
-						<texture colordiffuse="aska_bg">aska/icons/audio-lines.png</texture>
-						<visible>Control.HasFocus(613)</visible>
-					</control>
-					<control type="image">
-						<left>28</left>
-						<top>19</top>
-						<width>30</width>
-						<height>30</height>
-						<texture colordiffuse="aska_text">aska/icons/audio-lines.png</texture>
-						<visible>!Control.HasFocus(613)</visible>
-					</control>
-					<control type="label">
-						<left>72</left>
-						<top>0</top>
-						<width>62</width>
-						<height>68</height>
-						<font>aska_button</font>
-						<textcolor>aska_bg</textcolor>
-						<align>left</align>
-						<aligny>center</aligny>
-						<label>Ton</label>
-						<visible>Control.HasFocus(613)</visible>
-					</control>
-					<control type="label">
-						<left>72</left>
-						<top>0</top>
-						<width>62</width>
-						<height>68</height>
-						<font>aska_button</font>
-						<textcolor>aska_text</textcolor>
-						<align>left</align>
-						<aligny>center</aligny>
-						<label>Ton</label>
-						<visible>!Control.HasFocus(613)</visible>
-					</control>
-				</control>
-				<control type="group">
-					<left>0</left>
-					<top>6</top>
 					<width>222</width>
 					<height>68</height>
+					<visible>VideoPlayer.HasSubtitles</visible>
 					<control type="button" id="614">
 						<left>0</left>
 						<top>0</top>
@@ -555,11 +497,13 @@
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-						<onleft condition="true">613</onleft>
+						<onleft condition="[VideoPlayer.Content(livetv)]">612</onleft>
+						<onleft condition="![VideoPlayer.Content(livetv)] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
+						<onleft condition="![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
 						<onright condition="true">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
 						<ondown>noop</ondown>
-						<onclick>ActivateWindow(osdsubtitlesettings)</onclick>
+						<onclick>RunScript(plugin.video.aska,action=subtitles)</onclick>
 					</control>
 					<control type="image">
 						<left>28</left>
@@ -615,7 +559,10 @@
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-						<onleft condition="true">614</onleft>
+						<onleft condition="[VideoPlayer.HasSubtitles]">614</onleft>
+						<onleft condition="![VideoPlayer.HasSubtitles] + [VideoPlayer.Content(livetv)]">612</onleft>
+						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
+						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
 						<onright>noop</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
 						<ondown>noop</ondown>

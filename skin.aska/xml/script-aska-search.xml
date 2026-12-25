@@ -77,6 +77,41 @@
 						<label>$INFO[Window.Property(text)]|</label>
 						<visible>!String.IsEmpty(Window.Property(text))</visible>
 					</control>
+					<control type="image">
+						<left>1420</left>
+						<top>77</top>
+						<width>36</width>
+						<height>36</height>
+						<texture colordiffuse="aska_violet_light">aska/icons/refresh-cw.png</texture>
+						<visible>!String.IsEmpty(Window.Property(searching))</visible>
+						<animation effect="rotate" start="0" end="-360" center="1438,95" time="1200" loop="true" condition="true">Conditional</animation>
+					</control>
+					<control type="label">
+						<left>1420</left>
+						<top>56</top>
+						<width>470</width>
+						<height>78</height>
+						<font>aska_info</font>
+						<textcolor>aska_soft</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hint)]</label>
+						<wrapmultiline>true</wrapmultiline>
+						<visible>!!String.IsEmpty(Window.Property(searching))</visible>
+					</control>
+					<control type="label">
+						<left>1470</left>
+						<top>56</top>
+						<width>420</width>
+						<height>78</height>
+						<font>aska_info</font>
+						<textcolor>aska_soft</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(hint)]</label>
+						<wrapmultiline>true</wrapmultiline>
+						<visible>!String.IsEmpty(Window.Property(searching))</visible>
+					</control>
 					<control type="panel" id="700">
 						<left>158</left>
 						<top>156</top>
@@ -84,7 +119,7 @@
 						<height>210</height>
 						<onleft>9000</onleft>
 						<onright>701</onright>
-						<onup>noop</onup>
+						<onup>704</onup>
 						<ondown>710</ondown>
 						<orientation>vertical</orientation>
 						<itemlayout width="86" height="70">
@@ -157,6 +192,50 @@
 						</focusedlayout>
 					</control>
 					<control type="group">
+						<left>1184</left>
+						<top>56</top>
+						<width>210</width>
+						<height>78</height>
+						<control type="button" id="704">
+							<left>0</left>
+							<top>0</top>
+							<width>210</width>
+							<height>78</height>
+							<label/>
+							<texturefocus colordiffuse="FFFFFFFF" border="39,0,39,0">aska/pill78.png</texturefocus>
+							<texturenofocus colordiffuse="aska_violet" border="39,0,39,0">aska/pill78.png</texturenofocus>
+							<onleft>701</onleft>
+							<onright condition="!String.IsEmpty(Window.Property(recent))">720</onright>
+							<onright>noop</onright>
+							<onup>noop</onup>
+							<ondown>701</ondown>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>210</width>
+							<height>78</height>
+							<font>aska_button</font>
+							<textcolor>aska_bg</textcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+							<label>Suchen</label>
+							<visible>Control.HasFocus(704)</visible>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>210</width>
+							<height>78</height>
+							<font>aska_button</font>
+							<textcolor>aska_text</textcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+							<label>Suchen</label>
+							<visible>!Control.HasFocus(704)</visible>
+						</control>
+					</control>
+					<control type="group">
 						<left>1026</left>
 						<top>156</top>
 						<width>142</width>
@@ -172,7 +251,7 @@
 							<onleft>700</onleft>
 							<onright condition="!String.IsEmpty(Window.Property(recent))">720</onright>
 							<onright>700</onright>
-							<onup>noop</onup>
+							<onup>704</onup>
 							<ondown>702</ondown>
 						</control>
 						<control type="image">
@@ -387,6 +466,159 @@
 					<onleft>9000</onleft>
 					<onup>700</onup>
 					<ondown>710</ondown>
+					<control type="label" id="7156">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Gefunden in deinen Add-ons$INFO[Window.Property(count715),  [COLOR=aska_dim],[/COLOR]]</label>
+						<visible>!String.IsEmpty(Window.Property(count715))</visible>
+					</control>
+					<control type="list" id="715">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft>9000</onleft>
+						<onback>9000</onback>
+						<visible>!String.IsEmpty(Window.Property(count715))</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="textbox">
+									<left>24</left>
+									<top>60</top>
+									<width>180</width>
+									<height>214</height>
+									<font>aska_button</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<label>$INFO[ListItem.Label]</label>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+									<aligny>center</aligny>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(715) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(715) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(715)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
 					<control type="label" id="7116">
 						<left>58</left>
 						<top>0</top>
@@ -1008,7 +1240,7 @@
 					<font>aska_body</font>
 					<textcolor>aska_soft</textcolor>
 					<align>left</align>
-					<label>Kein Treffer für „$INFO[Window.Property(text)]“. Aska durchsucht die Titel, die deine Quellen geladen haben.</label>
+					<label>Kein Treffer für „$INFO[Window.Property(text)]“. Mit „Suchen“ fragt Aska auch deine Such-Add-ons.</label>
 					<visible>!String.IsEmpty(Window.Property(none))</visible>
 				</control>
 			</control>

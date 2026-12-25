@@ -5,10 +5,9 @@ import time
 
 import xbmc
 
-from . import lists, loader, store, switch
+from . import crawler, lists, loader, speech, store, switch
 
-EVERY = 12 * 3600    # Quellen alle zwölf Stunden neu lesen
-VERSION = 2          # erhöhen, wenn nach einem Update alles neu gelesen werden soll
+LOOK = 600           # so oft nachsehen, ob wieder etwas zu lesen ist
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
 FINISHED = 0.93
 
@@ -33,12 +32,36 @@ class Player(xbmc.Player):
             return
         self.play_info, self.position, self.duration = info, 0, 0
         self.announce(info)
+        self.german()
+        threading.Thread(target=self.watch, args=(info,), daemon=True).start()
         if info.get('resume', 0) > 5:
             try:
                 self.seekTime(info['resume'])
                 self.position = info['resume']
             except RuntimeError:
                 pass
+
+    def watch(self, info):
+        """„Zurück“ im Player beendet das Video und merkt sich die Stelle. Kodi ließe es sonst im Hintergrund weiterlaufen."""
+        shown = gone = 0
+        while self.play_info is info and not xbmc.Monitor().abortRequested():
+            if xbmc.getCondVisibility('VideoPlayer.IsFullscreen'):
+                shown, gone = 1, 0
+            elif shown and not loader.home().getProperty('aska.play') and not xbmc.getCondVisibility('System.ScreenSaverActive'):
+                gone += 1
+                if gone > 1:
+                    self.stop()
+                    return
+            xbmc.sleep(150)
+
+    def german(self):
+        """Hat das Video mehrere Tonspuren, läuft die deutsche."""
+        try:
+            index = speech.german(self.getAvailableAudioStreams())
+            if index is not None and index != speech.current('audiostream'):
+                self.setAudioStream(index)
+        except RuntimeError:
+            pass
 
     @staticmethod
     def announce(info=None):
@@ -89,11 +112,11 @@ class Player(xbmc.Player):
 
 
 class Monitor(xbmc.Monitor):
-    wanted = True
+    wanted = 'refresh'   # beim Start weiterlesen, wo es aufgehört hat
 
     def onNotification(self, sender, method, data):
-        if sender == store.ADDON_ID and method.endswith('refresh'):
-            self.wanted = True
+        if sender == store.ADDON_ID and method.endswith(('refresh', 'reload')):
+            self.wanted = 'reload' if method.endswith('reload') or self.wanted == 'reload' else 'refresh'
 
 
 SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
@@ -121,11 +144,10 @@ def announce(window, section='start'):
     window.setProperty('aska.ready', '1')
 
 
-def read(window, monitor, me):
-    """Liest alle Quellen. Bricht ab, wenn sich die Quellen geändert haben; dann beginnt die Schleife von vorn."""
+def read(window, monitor, me, everything):
+    """Liest, was zu lesen ist. Bricht ab, wenn sich die Quellen geändert haben; die Schleife startet dann neu."""
     try:
-        if loader.refresh(lambda: monitor.abortRequested() or monitor.wanted or window.getProperty('aska.alive') not in ('', me)):
-            store.write('scan', {'at': time.time(), 'version': VERSION})
+        crawler.Crawler(lambda: monitor.abortRequested() or monitor.wanted or window.getProperty('aska.alive') not in ('', me)).run(everything)
     except Exception as error:  # der Dienst muss weiterlaufen
         loader.log('Einlesen fehlgeschlagen: %r' % error, xbmc.LOGERROR)
 
@@ -139,10 +161,6 @@ def main(window):
     threading.Thread(target=switch.check, daemon=True).start()
     last = time.time()
     section, losses, reader = 'start', 0, None
-    # Nicht bei jedem Start alles neu lesen, nur nach einem Update oder wenn es zu lange her ist
-    scan = store.read('scan', {})
-    if scan.get('version') == VERSION and 0 <= time.time() - scan.get('at', 0) < EVERY:
-        monitor.wanted, last = False, scan['at']
     store.write('losses', {})
     ticked = noted = 0
     # Beim Lesen löschen Add-ons gern Merkwerte: dann öfter nachsehen, sonst flackert die Startseite
@@ -169,13 +187,15 @@ def main(window):
         if time.time() - ticked < .9:
             continue
         ticked = time.time()
+        typing = window.getProperty('aska.typing')
+        if typing.isdigit() and time.time() - int(typing) > 15:
+            window.clearProperty('aska.typing')  # Suche abgebrochen: Tastatur wieder sichtbar machen
         player.tick()
         if reader and reader.is_alive():
             continue
-        due = time.time() - last > EVERY and not player.isPlaying()
-        if monitor.wanted or due:
-            monitor.wanted, last = False, time.time()
+        if monitor.wanted or time.time() - last > LOOK and not player.isPlaying():
+            everything, monitor.wanted, last = monitor.wanted == 'reload', '', time.time()
             # Eigener Faden: Das Lesen dauert Minuten, so lange muss diese Schleife weiter aufpassen
-            reader = threading.Thread(target=read, args=(window, monitor, me), daemon=True)
+            reader = threading.Thread(target=read, args=(window, monitor, me, everything), daemon=True)
             reader.start()
     player.finish(False)

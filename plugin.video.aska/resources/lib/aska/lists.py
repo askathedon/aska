@@ -3,10 +3,10 @@ import collections
 import datetime
 import random
 
-from . import store
+from . import library, store
 from . import titles as T
 
-LIMIT = 60  # je Reihe; „Alle von A bis Z“ ist unbegrenzt
+LIMIT = 60  # je Reihe; alles andere steht unter „Alle von A bis Z“
 
 
 def runtime(seconds):
@@ -43,23 +43,7 @@ def progress_text(row):
 
 
 def genres(area):
-    names, count = {}, collections.Counter()
-    for entry in store.titles(area):
-        for name in entry['genre']:
-            gid = T.slug(name)
-            if gid:
-                names.setdefault(gid, name)
-                count[gid] += 1
-    return [(gid, names[gid]) for gid, n in count.most_common(12) if n >= 3]
-
-
-def _has(entry, gid):
-    return any(T.slug(g) == gid for g in entry['genre'])
-
-
-def _of(area, genre):
-    rows = store.titles(area)
-    return [e for e in rows if _has(e, genre)] if genre and genre != 'all' else rows
+    return library.genres(area)
 
 
 def suggestions(areas=T.AREAS, limit=LIMIT):
@@ -72,9 +56,15 @@ def suggestions(areas=T.AREAS, limit=LIMIT):
     dice = random.Random(datetime.date.today().toordinal())
     scored = []
     for area in areas:
-        for pos, entry in enumerate(store.titles(area)):
-            if entry['key'] in history or entry['key'] in favs:
+        # Nicht alle Titel bewerten, bei Tausenden dauert das: Neues, Gutes, Zufälliges und was zum Geschmack passt
+        pool = library.page(area, limit=80) + library.page(area, order='top', limit=80) + library.page(area, order='random', limit=40)
+        for gid, _ in taste.most_common(3):
+            pool += library.page(area, genre=gid, limit=60)
+        known = set()
+        for pos, entry in enumerate(pool):
+            if entry['key'] in history or entry['key'] in favs or entry['key'] in known:
                 continue
+            known.add(entry['key'])
             match = sum(taste[T.slug(g)] for g in entry['genre']) / float(len(entry['genre']) or 1)
             scored.append((match * 2 + entry['rating'] / 5.0 + 1.0 / (1 + pos / 10.0) + dice.random(), entry))
     scored.sort(key=lambda s: -s[0])
@@ -88,8 +78,19 @@ def featured():
 
 
 def rated(area):
-    """Lohnt sich die Reihe „Gut bewertet“? Viele Add-ons liefern keine Bewertungen."""
-    return sum(1 for e in store.titles(area) if e['rating']) > 2
+    """Lohnt sich die Reihe „Top“? Dafür braucht es einen Ordner wie „Beliebt“ oder Bewertungen."""
+    known = library.info().get(area, {})
+    return known.get('top', 0) > 2 or known.get('rated', 0) > 2
+
+
+def shelf(area, name, genre):
+    """„Neu“ und „Top“ aller Add-ons zusammen. Hat keines so einen Ordner: neueste Einträge oder beste Bewertungen."""
+    rows = library.shelf(area, name, genre, LIMIT)
+    if len(rows) < 3:
+        known = {e['key'] for e in rows}
+        rows += [e for e in library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT)
+                 if e['key'] not in known and (name == 'new' or e['rating'])]
+    return rows
 
 
 def get(name, area='', genre='', index=0):
@@ -102,17 +103,17 @@ def get(name, area='', genre='', index=0):
         rows = sorted(store.read('favs', {}).values(), key=lambda f: -f['at'])
         return 'Favoriten', [store.title(f['title']['key']) or f['title'] for f in rows]
     if name == 'new':
-        return '', _of(area, genre)[:LIMIT]
+        return '', shelf(area, 'new', genre)
     if name == 'top':
-        return 'Gut bewertet', sorted(_of(area, genre), key=lambda e: -e['rating'])[:LIMIT]
+        return 'Top', shelf(area, 'top', genre)
     if name == 'all':
-        return 'Alle von A bis Z', sorted(_of(area, genre), key=lambda e: T.norm(e['title']))
+        return 'Alle von A bis Z', library.page(area, genre, order='name', limit=500)
     if name == 'genre':
         found = genres(area)
         if genre not in ('', 'all') or index >= len(found):
             return '', []
         gid, label = found[index]
-        return label, _of(area, gid)[:LIMIT]
+        return label, library.page(area, gid, limit=LIMIT)
     return '', []
 
 
@@ -124,31 +125,9 @@ def continue_rows(areas=None):
 
 
 def similar(entry, limit=15):
-    wanted = {T.slug(g) for g in entry['genre']}
-    scored = []
-    for other in store.titles(entry['area']):
-        hits = len(wanted & {T.slug(g) for g in other['genre']})
-        if hits and other['key'] != entry['key']:
-            scored.append((hits + other['rating'] / 20.0, other))
-    scored.sort(key=lambda s: -s[0])
-    return [e for _, e in scored[:limit]]
+    return library.similar(entry['area'], {T.slug(g) for g in entry['genre']}, entry['key'], limit)
 
 
-def search(text, limit=40):
-    """Treffer am Wortanfang zuerst, dann irgendwo im Titel."""
+def search(text, limit=60, deep=False):
     query = T.norm(text)
-    if not query:
-        return {}
-    out = {}
-    for area in T.AREAS:
-        first, words, rest = [], [], []
-        for entry in store.titles(area):
-            name = T.norm(entry['title'])
-            if name.startswith(query):
-                first.append(entry)
-            elif any(T.norm(w).startswith(query) for w in entry['title'].split()):
-                words.append(entry)
-            elif len(query) > 2 and query in name:
-                rest.append(entry)
-        out[area] = (first + words + rest)[:limit]
-    return out
+    return {area: library.search(area, query, limit, deep) for area in T.AREAS} if query else {}
