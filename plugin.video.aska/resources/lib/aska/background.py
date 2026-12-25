@@ -74,13 +74,25 @@ class Monitor(xbmc.Monitor):
             self.wanted = True
 
 
+SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
+NEEDED = ('alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'anime')
+
+
+def lost(window):
+    """Welche Merkwerte fehlen? Manche Add-ons löschen alles auf der Startseite, auch Fremdes."""
+    gone = [name for name in NEEDED if not window.getProperty('aska.' + name)]
+    if 'section' not in gone and window.getProperty('aska.section') not in SECTIONS:
+        gone.append('section=' + window.getProperty('aska.section'))
+    return gone
+
+
 def announce(window, section='start'):
     """Setzt alles, was der Skin vom Helfer wissen muss."""
     for name in ('movies', 'series', 'anime'):
         window.setProperty('aska.genre.' + name, 'all')
     if not window.getProperty('aska.anime'):
         window.setProperty('aska.anime', 'anime_series')
-    if not window.getProperty('aska.section'):
+    if window.getProperty('aska.section') not in SECTIONS:
         window.setProperty('aska.section', section)
     loader.publish()
     loader.bump_history()
@@ -95,17 +107,21 @@ def main(window):
     announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
     last = time.time()
-    section = 'start'
+    section, losses = 'start', 0
+    store.write('losses', {})
     while not monitor.waitForAbort(1):
         alive = window.getProperty('aska.alive')
         if alive and alive != me:
             break
-        if not alive or not window.getProperty('aska.ready'):
-            # Manche Add-ons löschen alle Merkwerte der Startseite, auch fremde
-            loader.log('Merkwerte waren gelöscht und werden neu gesetzt')
+        gone = lost(window)
+        if gone:
+            loader.log('Merkwerte fehlten und werden neu gesetzt: ' + ' '.join(gone))
+            losses += 1
+            store.write('losses', {'count': losses, 'at': time.strftime('%H:%M:%S'), 'names': gone})
             window.setProperty('aska.alive', me)
             announce(window, section)
         section = window.getProperty('aska.section') or section
+        window.setProperty('aska.beat', str(int(time.time())))
         player.tick()
         due = time.time() - last > EVERY and not player.isPlaying()
         if monitor.wanted or due:

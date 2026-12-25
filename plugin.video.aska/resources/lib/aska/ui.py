@@ -1,5 +1,6 @@
 """Fenster von Aska. Das Aussehen liegt im Skin (script-aska-*.xml), hier steckt nur das Verhalten."""
 import threading
+import time
 
 import xbmc
 import xbmcgui
@@ -371,10 +372,23 @@ class Settings(Window):
         version = __import__('xbmcaddon').Addon(store.ADDON_ID).getAddonInfo('version')
         about = ('Aska %s (Testversion)[CR][CR]Aska zeigt nur, was deine installierten Add-ons liefern, und enthält '
                  'selbst keine Filme oder Serien.[CR][CR]Der Skin basiert auf Estuary von phil65 und Ichabod Fletchman '
-                 '(CC BY-SA 4.0). Schrift: Inter (OFL). Symbole: Lucide (ISC).' % version)
+                 '(CC BY-SA 4.0). Schrift: Inter (OFL). Symbole: Lucide (ISC).[CR][CR]%s' % (version, self.status()))
         self.fill(800, [_item(label, id=key, icon='aska/icons/%s.png' % icon, text=text or about)
                         for key, label, icon, text in self.ENTRIES])
         self.focus(810 if not store.sources() else 800)
+
+    @staticmethod
+    def status():
+        """Technischer Stand für die Fehlersuche per Foto."""
+        value = lambda name: loader.home().getProperty('aska.' + name) or 'leer'
+        beat, losses = value('beat'), store.read('losses', {})
+        text = 'Skin %s, Bereich %s, Quellen %s, Titel %s, bereit %s, Dienst %s' % (
+            xbmc.getInfoLabel('System.AddonVersion(skin.aska)'), value('section'), value('sources'), value('titles'), value('ready'),
+            'vor %d s' % (time.time() - int(beat)) if beat.isdigit() else 'läuft nicht')
+        if losses.get('count'):
+            text += '[CR]Merkwerte %d-mal gelöscht, zuletzt %s: %s' % (losses['count'], losses['at'], ', '.join(losses['names']))
+        error = loader.home().getProperty('aska.error')
+        return text + ('[CR]' + error if error else '')
 
     def rows(self):
         self.groups = []

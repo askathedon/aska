@@ -6,7 +6,7 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import loader, store
+from . import loader, renew, store
 
 SKIN = 'skin.aska'
 NORMAL = 'skin.estuary'
@@ -64,6 +64,31 @@ def turn_on():
     return True
 
 
+def renew_skin(ask=True):
+    """Bringt den Skin auf den Stand, der dem Helfer beiliegt."""
+    if not renew.pending():
+        return
+    if ask and not xbmcgui.Dialog().yesno('Neuer Aska-Skin', 'Jetzt erneuern? Danach schließt sich Kodi.[CR]'
+                                          'Öffne es dann einfach wieder.', nolabel='Später', yeslabel='Erneuern'):
+        return
+    bar = xbmcgui.DialogProgressBG()
+    bar.create('Aska', 'Skin wird erneuert …')
+    error = ''
+    try:
+        loader.log('Skin erneuert, %d Dateien geschrieben' % renew.run(bar.update))
+    except Exception as problem:  # Kodi soll weiterlaufen, der alte Skin tut es ja noch
+        error = '%s: %s' % (type(problem).__name__, problem)
+        loader.log('Skin nicht erneuert: ' + error, xbmc.LOGERROR)
+    finally:
+        bar.close()
+    if not ask:
+        return
+    if error:
+        xbmcgui.Dialog().ok('Skin nicht erneuert', 'Bitte schick ein Foto davon:[CR]' + error.replace('[', '(').replace(']', ')'))
+    else:
+        xbmc.executebuiltin('Quit')
+
+
 def report():
     """Kurzer Auszug aus Kodis Protokoll, der auf ein Foto passt."""
     lines = []
@@ -96,15 +121,19 @@ def check():
     now = state()
     if xbmc.getSkinDir() == SKIN:
         if now.get('seen'):
+            renew_skin()
             return
         # „Nein“ ist vorausgewählt: Wer nichts sieht, kommt durch Warten oder blindes OK zurück
         if xbmcgui.Dialog().yesno('Aska', 'Siehst du dieses Fenster?[CR]Ohne Antwort stellt sich Kodi in einer Minute zurück.',
                                   nolabel='Nein', yeslabel='Ja', autoclose=SEE_SECONDS * 1000):
             state(seen=True, failed=False)
+            renew_skin()
         elif not xbmc.Monitor().abortRequested():
             state(failed=True)
             _set(NORMAL)
-    elif now.get('failed') and not now.get('reported'):
+        return
+    renew_skin(ask=False)
+    if now.get('failed') and not now.get('reported'):
         state(reported=True)
         show_report()
     elif installed() and not now.get('asked'):
