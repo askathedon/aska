@@ -64,11 +64,10 @@ xml = '<?xml version="1.0" encoding="UTF-8"?>\n<addons>\n' + '\n'.join(parts) + 
 E.fromstring(xml)
 with open(os.path.join(OUT, 'repo', 'addons.xml'), 'w', encoding='utf-8') as fh: fh.write(xml)
 with open(os.path.join(OUT, 'repo', 'addons.xml.md5'), 'w') as fh: fh.write(hashlib.md5(xml.encode()).hexdigest())
-# Der Helfer liegt auch einzeln bereit, damit man ihn ohne Warten auf Kodis Update-Prüfung erneuern kann
-helper = E.fromstring(parts[0]).get('version')
-links = [(REPO, f'{REPO}-{VERSION}.zip'), ('plugin.video.aska', f'plugin.video.aska-{helper}.zip')]
+# Helfer und Skin liegen auch einzeln bereit, damit man sie ohne Warten auf Kodis Update-Prüfung erneuern kann
+links = [(REPO, f'{REPO}-{VERSION}.zip')] + [(a, f'{a}-{E.fromstring(x).get("version")}.zip') for a, x in zip(('plugin.video.aska', 'skin.aska'), parts)]
 for old in os.listdir(OUT):
-    if re.fullmatch(r'plugin\.video\.aska-[\d.]+\.zip', old): os.remove(os.path.join(OUT, old))
+    if re.fullmatch(r'(plugin\.video|skin)\.aska-[\d.]+\.zip', old): os.remove(os.path.join(OUT, old))
 for addon, name in links: shutil.copy(os.path.join(OUT, 'repo', addon, name), os.path.join(OUT, name))
 rows = '\n'.join(f'<p><a href="{name}">{name}</a></p>' for _, name in links)
 # Kodi liest diese Seite wie einen Ordner: der Linktext muss dem Dateinamen entsprechen

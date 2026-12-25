@@ -4,6 +4,8 @@
 	<defaultcontrol always="true">9002</defaultcontrol>
 	<backgroundcolor>aska_bg</backgroundcolor>
 	<onload>ClearProperty(aska.busy,home)</onload>
+	<onload condition="String.IsEmpty(Window(home).Property(aska.section))">SetProperty(aska.section,start,home)</onload>
+	<onload condition="String.IsEmpty(Window(home).Property(aska.ready))">AlarmClock(askastart,RunScript(plugin.video.aska,action=start),00:20,silent)</onload>
 	<controls>
 		<control type="videowindow">
 			<left>0</left>
@@ -4988,8 +4990,8 @@
 				<font>aska_body</font>
 				<textcolor>aska_soft</textcolor>
 				<align>left</align>
-				<label>Hier ist noch nichts. Ordne diesem Bereich unter Einstellungen → Quellen einen Ordner zu.</label>
-				<visible>String.IsEqual(Window(home).Property(aska.section),movies) + ![Integer.IsGreater(Container(6100).NumItems,0) | Container(6100).IsUpdating | Integer.IsGreater(Container(6200).NumItems,0) | Container(6200).IsUpdating | Integer.IsGreater(Container(6700).NumItems,0) | Container(6700).IsUpdating]</visible>
+				<label>Hier ist noch nichts. Füge unter Einstellungen → Quellen ein Add-on oder einen Ordner für diesen Bereich hinzu.</label>
+				<visible>String.IsEqual(Window(home).Property(aska.section),movies) + !String.IsEmpty(Window(home).Property(aska.ready)) + [String.IsEqual(Window(home).Property(aska.count.movies),0)]</visible>
 			</control>
 			<control type="textbox">
 				<left>158</left>
@@ -4999,8 +5001,8 @@
 				<font>aska_body</font>
 				<textcolor>aska_soft</textcolor>
 				<align>left</align>
-				<label>Hier ist noch nichts. Ordne diesem Bereich unter Einstellungen → Quellen einen Ordner zu.</label>
-				<visible>String.IsEqual(Window(home).Property(aska.section),series) + ![Integer.IsGreater(Container(7100).NumItems,0) | Container(7100).IsUpdating | Integer.IsGreater(Container(7200).NumItems,0) | Container(7200).IsUpdating | Integer.IsGreater(Container(7700).NumItems,0) | Container(7700).IsUpdating]</visible>
+				<label>Hier ist noch nichts. Füge unter Einstellungen → Quellen ein Add-on oder einen Ordner für diesen Bereich hinzu.</label>
+				<visible>String.IsEqual(Window(home).Property(aska.section),series) + !String.IsEmpty(Window(home).Property(aska.ready)) + [String.IsEqual(Window(home).Property(aska.count.series),0)]</visible>
 			</control>
 			<control type="textbox">
 				<left>158</left>
@@ -5010,8 +5012,8 @@
 				<font>aska_body</font>
 				<textcolor>aska_soft</textcolor>
 				<align>left</align>
-				<label>Hier ist noch nichts. Ordne diesem Bereich unter Einstellungen → Quellen einen Ordner zu.</label>
-				<visible>String.IsEqual(Window(home).Property(aska.section),anime) + ![Integer.IsGreater(Container(8100).NumItems,0) | Container(8100).IsUpdating | Integer.IsGreater(Container(8200).NumItems,0) | Container(8200).IsUpdating | Integer.IsGreater(Container(8700).NumItems,0) | Container(8700).IsUpdating]</visible>
+				<label>Hier ist noch nichts. Füge unter Einstellungen → Quellen ein Add-on oder einen Ordner für diesen Bereich hinzu.</label>
+				<visible>String.IsEqual(Window(home).Property(aska.section),anime) + !String.IsEmpty(Window(home).Property(aska.ready)) + [[String.IsEqual(Window(home).Property(aska.anime),anime_series) + String.IsEqual(Window(home).Property(aska.count.anime_series),0)] | [String.IsEqual(Window(home).Property(aska.anime),anime_movies) + String.IsEqual(Window(home).Property(aska.count.anime_movies),0)]]</visible>
 			</control>
 			<control type="group" id="5700">
 				<left>0</left>
@@ -5276,6 +5278,251 @@
 					</control>
 				</control>
 			</control>
+			<control type="group" id="5760">
+				<left>0</left>
+				<top>0</top>
+				<visible>System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready))</visible>
+				<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>
+				<control type="label">
+					<left>158</left>
+					<top>250</top>
+					<width>1200</width>
+					<height>104</height>
+					<font>aska_hero</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Aska startet …</label>
+					<visible>String.IsEmpty(Window(home).Property(aska.error))</visible>
+				</control>
+				<control type="label">
+					<left>158</left>
+					<top>250</top>
+					<width>1500</width>
+					<height>104</height>
+					<font>aska_hero</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Der Aska Helfer hat ein Problem</label>
+					<visible>!String.IsEmpty(Window(home).Property(aska.error))</visible>
+				</control>
+				<control type="textbox">
+					<left>158</left>
+					<top>376</top>
+					<width>1200</width>
+					<height>80</height>
+					<font>aska_body</font>
+					<textcolor>aska_soft</textcolor>
+					<align>left</align>
+					<label>Das kann nach dem Einschalten eine Minute dauern. Hilft Warten nicht, schicke ein Foto dieser Seite.</label>
+				</control>
+				<control type="label">
+					<left>158</left>
+					<top>470</top>
+					<width>1500</width>
+					<height>36</height>
+					<font>aska_info</font>
+					<textcolor>aska_dim</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Skin $INFO[System.AddonVersion(skin.aska)]   Helfer $INFO[System.AddonVersion(plugin.video.aska)]   Stand: $INFO[Window(home).Property(aska.step)]</label>
+				</control>
+				<control type="textbox">
+					<left>158</left>
+					<top>506</top>
+					<width>1500</width>
+					<height>90</height>
+					<font>aska_info</font>
+					<textcolor>aska_star</textcolor>
+					<align>left</align>
+					<label>$INFO[Window(home).Property(aska.error)]</label>
+				</control>
+				<control type="group">
+					<left>158</left>
+					<top>620</top>
+					<width>330</width>
+					<height>68</height>
+					<control type="button" id="5761">
+						<left>0</left>
+						<top>0</top>
+						<width>330</width>
+						<height>68</height>
+						<label/>
+						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),movies)">9003</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),series)">9004</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),anime)">9005</onleft>
+						<onleft condition="String.IsEqual(Window(home).Property(aska.section),favs)">9006</onleft>
+						<onleft>9002</onleft>
+						<onright>5762</onright>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<onclick>RunScript(plugin.video.aska,action=start)</onclick>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_bg">aska/icons/rotate-ccw.png</texture>
+						<visible>Control.HasFocus(5761)</visible>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_text">aska/icons/rotate-ccw.png</texture>
+						<visible>!Control.HasFocus(5761)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>246</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Erneut starten</label>
+						<visible>Control.HasFocus(5761)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>246</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Erneut starten</label>
+						<visible>!Control.HasFocus(5761)</visible>
+					</control>
+				</control>
+				<control type="group">
+					<left>504</left>
+					<top>620</top>
+					<width>340</width>
+					<height>68</height>
+					<control type="button" id="5762">
+						<left>0</left>
+						<top>0</top>
+						<width>340</width>
+						<height>68</height>
+						<label/>
+						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+						<onleft>5761</onleft>
+						<onright>5763</onright>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<onclick>ActivateWindow(addonbrowser)</onclick>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_bg">aska/icons/puzzle.png</texture>
+						<visible>Control.HasFocus(5762)</visible>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_text">aska/icons/puzzle.png</texture>
+						<visible>!Control.HasFocus(5762)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>256</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Add-ons verwalten</label>
+						<visible>Control.HasFocus(5762)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>256</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Add-ons verwalten</label>
+						<visible>!Control.HasFocus(5762)</visible>
+					</control>
+				</control>
+				<control type="group">
+					<left>860</left>
+					<top>620</top>
+					<width>370</width>
+					<height>68</height>
+					<control type="button" id="5763">
+						<left>0</left>
+						<top>0</top>
+						<width>370</width>
+						<height>68</height>
+						<label/>
+						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+						<onleft>5762</onleft>
+						<onright>noop</onright>
+						<onup>noop</onup>
+						<ondown>noop</ondown>
+						<onclick>ActivateWindow(settings)</onclick>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_bg">aska/icons/settings.png</texture>
+						<visible>Control.HasFocus(5763)</visible>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_text">aska/icons/settings.png</texture>
+						<visible>!Control.HasFocus(5763)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>286</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Kodi-Einstellungen</label>
+						<visible>Control.HasFocus(5763)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>286</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Kodi-Einstellungen</label>
+						<visible>!Control.HasFocus(5763)</visible>
+					</control>
+				</control>
+			</control>
 		</control>
 		<control type="group">
 			<left>1640</left>
@@ -5364,6 +5611,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5456,6 +5704,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5548,6 +5797,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5640,6 +5890,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5732,6 +5983,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5824,6 +6076,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -5916,6 +6169,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -6008,6 +6262,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start) + String.IsEqual(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),start)">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>

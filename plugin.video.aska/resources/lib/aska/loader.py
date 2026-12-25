@@ -149,6 +149,8 @@ def publish():
     window = home()
     window.setProperty('aska.sources', str(len([s for s in store.sources() if s.get('on', True)])))
     window.setProperty('aska.titles', str(sum(len(store.titles(a)) for a in T.AREAS)))
+    for area in T.AREAS:
+        window.setProperty('aska.count.' + area, str(len(store.titles(area))))
     window.setProperty('aska.rev', str(int(time.time() * 10)))
 
 

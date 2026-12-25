@@ -240,6 +240,18 @@ def build_home():
         + label(158, 376, 900, 170, 'Installiere die Datei plugin.video.aska und starte Kodi neu. Ohne sie kann Aska keine Inhalte anzeigen.', 'aska_body', 'aska_soft', kind='textbox')
         + button(5751, 158, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(9000, 'noop', 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=570),
         id=5750, vis=f'!{helper}')
+    status = HOME % 'aska.step'
+    error = HOME % 'aska.error'
+    waiting = group(
+        label(158, 250, 1200, 104, 'Aska startet …', 'aska_hero', vis=f'String.IsEmpty({error})')
+        + label(158, 250, 1500, 104, 'Der Aska Helfer hat ein Problem', 'aska_hero', vis=f'!String.IsEmpty({error})')
+        + label(158, 376, 1200, 80, 'Das kann nach dem Einschalten eine Minute dauern. Hilft Warten nicht, schicke ein Foto dieser Seite.', 'aska_body', 'aska_soft', kind='textbox')
+        + label(158, 470, 1500, 36, f'Skin $INFO[System.AddonVersion(skin.aska)]   Helfer $INFO[System.AddonVersion(plugin.video.aska)]   Stand: $INFO[{status}]', 'aska_info', 'aska_dim')
+        + label(158, 506, 1500, 90, f'$INFO[{error}]', 'aska_info', 'aska_star', kind='textbox')
+        + button(5761, 158, 330, 'Erneut starten', 'aska/icons/rotate-ccw.png', moves(9000, 5762, 'noop', 'noop'), 'RunScript(plugin.video.aska,action=start)', y=620)
+        + button(5762, 504, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(5761, 5763, 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=620)
+        + button(5763, 860, 370, 'Kodi-Einstellungen', 'aska/icons/settings.png', moves(5762, 'noop', 'noop', 'noop'), 'ActivateWindow(settings)', y=620),
+        id=5760, vis=f'{helper} + !{ready}', extra='<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>')
     home = group(backdrop(f'$INFO[{f}.Art(fanart)]', deep)
                  + items('poster', 5900, -3000, 0, 300, '', content=f'{P}list=featured{REV}')
                  + rows(5000, body, 0, 1080, vis=f'!{none}') , id=5999, vis=start, extra=IN)
@@ -261,21 +273,26 @@ def build_home():
                  + label(158, 170, 1100, 100, 'Noch keine Favoriten. Öffne einen Titel und wähle „Favorit“.', 'aska_body', 'aska_soft', kind='textbox', vis='Integer.IsEqual(Container(4100).NumItems,0) + !Container(4100).IsUpdating'),
                  id=4999, vis=f'String.IsEqual({HOME % "aska.section"},favs)', extra=IN)
     is_ = lambda s: f'String.IsEqual({HOME % "aska.section"},{s})'
-    right = [(f'!{helper}', 5750), (f'{is_("start")} + {none}', 5700), (is_('start'), 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
+    right = [(f'!{helper}', 5750), (f'!{ready}', 5760), (f'{is_("start")} + {none}', 5700), (is_('start'), 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
     def nothing(sec, text):
-        return label(158, 170, 1200, 100, text, 'aska_body', 'aska_soft', kind='textbox', vis=f'{is_(sec)} + ![{" | ".join(f"Integer.IsGreater(Container({p}{n}00).NumItems,0) | Container({p}{n}00).IsUpdating" for p in [dict(movies=6, series=7, anime=8)[sec]] for n in (1, 2, 7))}]')
-    hint = 'Hier ist noch nichts. Ordne diesem Bereich unter Einstellungen → Quellen einen Ordner zu.'
+        empty = lambda area: f'String.IsEqual({HOME % ("aska.count." + area)},0)'
+        vis = empty(sec) if sec != 'anime' else ' | '.join(f'[String.IsEqual({HOME % "aska.anime"},{a}) + {empty(a)}]' for a in ('anime_series', 'anime_movies'))
+        return label(158, 170, 1200, 100, text, 'aska_body', 'aska_soft', kind='textbox', vis=f'{is_(sec)} + {ready} + [{vis}]')
+    hint = 'Hier ist noch nichts. Füge unter Einstellungen → Quellen ein Add-on oder einen Ordner für diesen Bereich hinzu.'
     busy = group(img(0, 0, 36, 36, 'aska/icons/refresh-cw.png', 'aska_dim', extra='<animation effect="rotate" start="0" end="-360" center="18,18" time="1200" loop="true" condition="true">Conditional</animation>')
                  + label(50, 0, 260, 36, 'Wird aktualisiert', 'aska_small', 'aska_dim'), 1640, 40, 300, 36, vis=loading)
     content = shift(home + section('6', 'movies', 'Filme', 'movies') + section('7', 'series', 'Serien', 'series')
            + section('8', 'anime', 'Anime', '$INFO[' + HOME % 'aska.anime' + ']', tabs) + favs + nothing('movies', hint) + nothing('series', hint) + nothing('anime', hint)
-           + welcome + missing)
+           + welcome + missing + waiting)
     # Links und Zurück führen zum Menüpunkt des Bereichs, in dem man gerade ist
     for tag in ('onleft', 'onback'):
         here = ''.join(f'<{tag} condition="String.IsEqual({HOME % "aska.section"},{key})">{id}</{tag}>' for id, key, *_ in NAV if key in ('movies', 'series', 'anime', 'favs'))
         content = content.replace(f'<{tag}>9000</{tag}>', here + f'<{tag}>9002</{tag}>')
     window('Home.xml', 5001, content + busy + nav(right),
-           head='<onload>ClearProperty(aska.busy,home)</onload>', always=9002)
+           head='<onload>ClearProperty(aska.busy,home)</onload>'
+                f'<onload condition="String.IsEmpty({HOME % "aska.section"})">SetProperty(aska.section,start,home)</onload>'
+                # Springt ein, falls Kodi den Dienst nicht selbst gestartet hat
+                f'<onload condition="String.IsEmpty({HOME % "aska.ready"})">AlarmClock(askastart,RunScript(plugin.video.aska,action=start),00:20,silent)</onload>', always=9002)
 
 
 def shift(inner):
@@ -401,7 +418,7 @@ def build_settings():
 
 
 def build_power():
-    entries = [('Kodi beenden', 'log-out', 'Quit()', 'System.ShowExitButton'), ('Energie sparen', 'moon', 'Suspend()', 'System.CanSuspend'), ('Ruhezustand', 'moon', 'Hibernate()', 'System.CanHibernate'),
+    entries = [('Kodi-Einstellungen', 'settings', 'ActivateWindow(settings)', ''), ('Kodi beenden', 'log-out', 'Quit()', 'System.ShowExitButton'), ('Energie sparen', 'moon', 'Suspend()', 'System.CanSuspend'), ('Ruhezustand', 'moon', 'Hibernate()', 'System.CanHibernate'),
                ('Gerät ausschalten', 'power', 'Powerdown()', 'System.CanPowerDown'), ('Neu starten', 'rotate-ccw', 'Reset()', 'System.CanReboot'), ('Abbrechen', 'x', 'noop', '')]
     rows_ = ''
     for n, (text, icon, act, vis) in enumerate(entries):

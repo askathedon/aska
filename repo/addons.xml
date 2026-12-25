@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
-<addon id="plugin.video.aska" name="Aska Helfer" version="0.1.1" provider-name="Aska">
+<addon id="plugin.video.aska" name="Aska Helfer" version="0.1.2" provider-name="Aska">
 	<requires>
 		<import addon="xbmc.python" version="3.0.1"/>
 	</requires>
@@ -19,7 +19,7 @@
 		<assets><icon>resources/icon.png</icon></assets>
 	</extension>
 </addon>
-<addon id="skin.aska" version="0.1.0" name="Aska" provider-name="Aska">
+<addon id="skin.aska" version="0.1.1" name="Aska" provider-name="Aska">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="plugin.video.aska" version="0.1.0"/>

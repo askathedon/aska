@@ -84,7 +84,12 @@ def show_report():
 
 
 def check():
-    """Läuft beim Start des Dienstes."""
+    """Läuft einmal nach jedem Start von Kodi oder einem Update des Helfers."""
+    window = loader.home()
+    version = xbmc.getInfoLabel('System.AddonVersion(%s)' % store.ADDON_ID)
+    if window.getProperty('aska.checked') == version + xbmc.getSkinDir():
+        return
+    window.setProperty('aska.checked', version + xbmc.getSkinDir())
     free = 'Window.IsVisible(home)' if xbmc.getSkinDir() == SKIN else '!System.HasModalDialog + !Player.HasVideo'
     if not _wait(lambda: xbmc.getCondVisibility(free), 300):
         return

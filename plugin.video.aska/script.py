@@ -5,6 +5,12 @@ import xbmc
 import xbmcgui
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
+if 'action=start' in sys.argv:   # vom Skin gerufen, wenn der Dienst nicht läuft: so wenig wie möglich laden
+    from aska import start
+    if not xbmcgui.Window(10000).getProperty('aska.ready'):
+        start.run()
+    sys.exit()
+
 from aska import loader, play, setup, store, switch, ui  # noqa: E402
 
 SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
@@ -60,11 +66,16 @@ def main():
             loader.request_refresh()
 
 
-# Doppelklicks sollen kein zweites Fenster öffnen
-window = loader.home()
-if not window.getProperty('aska.busy'):
+def guarded():
+    """Doppelklicks sollen kein zweites Fenster öffnen."""
+    window = loader.home()
+    if window.getProperty('aska.busy'):
+        return
     window.setProperty('aska.busy', '1')
     try:
         main()
     finally:
         window.clearProperty('aska.busy')
+
+
+guarded()

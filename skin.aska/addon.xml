@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<addon id="skin.aska" version="0.1.0" name="Aska" provider-name="Aska">
+<addon id="skin.aska" version="0.1.1" name="Aska" provider-name="Aska">
 	<requires>
 		<import addon="xbmc.gui" version="5.17.0"/>
 		<import addon="plugin.video.aska" version="0.1.0"/>

@@ -92,6 +92,12 @@
 				</focusedlayout>
 				<content>
 					<item>
+						<label>Kodi-Einstellungen</label>
+						<icon>aska/icons/settings.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>ActivateWindow(settings)</onclick>
+					</item>
+					<item>
 						<label>Kodi beenden</label>
 						<icon>aska/icons/log-out.png</icon>
 						<onclick>Dialog.Close(shutdownmenu)</onclick>
