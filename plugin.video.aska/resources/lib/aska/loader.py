@@ -1,4 +1,5 @@
 """Liest Ordner anderer Add-ons über die JSON-RPC-Schnittstelle von Kodi."""
+import collections
 import heapq
 import json
 import time
@@ -41,7 +42,7 @@ def home():
 
 AREAS3 = ('movies', 'series', 'anime')
 VALUES = (['alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'anime', 'going', 'suggest', 'checked', 'step', 'error',
-           'loading', 'progress', 'beat', 'busy', 'play'] + ['genre.' + a for a in AREAS3] + ['going.' + a for a in AREAS3]
+           'loading', 'progress', 'beat', 'busy', 'play', 'now.title', 'now.sub', 'now.next'] + ['genre.' + a for a in AREAS3] + ['going.' + a for a in AREAS3]
           + [kind + '.' + a for kind in ('count', 'top', 'genres') for a in T.AREAS])
 
 
@@ -181,9 +182,16 @@ def read_source(source, stop=lambda: False, show=lambda rows: None):
 
 
 def _split(rows):
-    split = {}
+    split, used = {}, collections.defaultdict(set)
     for area, item in rows:
-        split.setdefault(T.area_for(area, item), []).append(to_row(item))
+        row = to_row(item)
+        split.setdefault(T.area_for(area, item), []).append(row)
+        for url in row['art'].values():
+            used[url].add(T.norm(row['title']))
+    # Dasselbe Bild bei vielen Titeln ist ein Platzhalter oder das Logo des Add-ons, kein Cover
+    for part in split.values():
+        for row in part:
+            row['art'] = {k: v for k, v in row['art'].items() if len(used[v]) < 4}
     return split
 
 

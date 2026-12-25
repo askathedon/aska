@@ -84,7 +84,7 @@ def suggestions(areas=T.AREAS, limit=LIMIT):
 def featured():
     rows = suggestions(limit=60)
     good = [e for e in rows if e['art'].get('fanart') and e['plot']]
-    return (good or [e for e in rows if e['art'].get('fanart')] or rows)[:1]
+    return (good or [e for e in rows if e['art'].get('fanart')] or [e for e in rows if e['art'].get('poster')] or rows)[:1]
 
 
 def rated(area):

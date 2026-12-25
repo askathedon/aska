@@ -69,6 +69,15 @@ def episode(entry, item, queue, source, resume=0):
     return bool(path) and _start(entry, path, source, item, queue, resume)
 
 
+def following():
+    """„Nächste Folge“ im Player."""
+    info = store.read('now', {})
+    entry = store.title(info.get('key', ''))
+    if not entry or not info.get('queue'):
+        return False
+    return episode(entry, info['queue'][0], info['queue'][1:], info.get('source', ''))
+
+
 def carry_on(key):
     """Weiterschauen direkt aus der Reihe."""
     saved = store.progress(key)

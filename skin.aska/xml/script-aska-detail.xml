@@ -674,18 +674,33 @@
 								<height>318</height>
 								<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
 							</control>
-							<control type="label">
-								<left>20</left>
-								<top>120</top>
-								<width>188</width>
-								<height>100</height>
-								<font>aska_info</font>
-								<textcolor>aska_dim</textcolor>
-								<align>center</align>
-								<aligny>center</aligny>
-								<label>$INFO[ListItem.Label]</label>
-								<wrapmultiline>true</wrapmultiline>
+							<control type="image">
+								<left>8</left>
+								<top>8</top>
+								<width>212</width>
+								<height>318</height>
+								<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
 								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="image">
+								<left>8</left>
+								<top>8</top>
+								<width>212</width>
+								<height>318</height>
+								<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="textbox">
+								<left>24</left>
+								<top>60</top>
+								<width>180</width>
+								<height>214</height>
+								<font>aska_button</font>
+								<textcolor>aska_text</textcolor>
+								<align>center</align>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								<aligny>center</aligny>
 							</control>
 							<control type="image">
 								<left>8</left>
@@ -705,18 +720,33 @@
 								<height>318</height>
 								<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
 							</control>
-							<control type="label">
-								<left>20</left>
-								<top>120</top>
-								<width>188</width>
-								<height>100</height>
-								<font>aska_info</font>
-								<textcolor>aska_dim</textcolor>
-								<align>center</align>
-								<aligny>center</aligny>
-								<label>$INFO[ListItem.Label]</label>
-								<wrapmultiline>true</wrapmultiline>
+							<control type="image">
+								<left>8</left>
+								<top>8</top>
+								<width>212</width>
+								<height>318</height>
+								<texture colordiffuse="$INFO[ListItem.Property(aska.tint)]">aska/mask_poster.png</texture>
 								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="image">
+								<left>8</left>
+								<top>8</top>
+								<width>212</width>
+								<height>318</height>
+								<texture colordiffuse="C005060F">aska/poster_shade.png</texture>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+							</control>
+							<control type="textbox">
+								<left>24</left>
+								<top>60</top>
+								<width>180</width>
+								<height>214</height>
+								<font>aska_button</font>
+								<textcolor>aska_text</textcolor>
+								<align>center</align>
+								<label>$INFO[ListItem.Label]</label>
+								<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								<aligny>center</aligny>
 							</control>
 							<control type="image">
 								<left>8</left>

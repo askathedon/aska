@@ -88,7 +88,9 @@ def nav(right, current=None):
 # Reihen ---------------------------------------------------------------------------------
 def poster(focus, id=0):
     art = '$INFO[ListItem.Art(poster)]'
-    out = img(8, 8, 212, 318, 'aska/mask_poster.png', 'aska_field') + label(20, 120, 188, 100, '$INFO[ListItem.Label]', 'aska_info', 'aska_dim', 'center', wrap=True, vis='String.IsEmpty(ListItem.Art(poster))')
+    none = 'String.IsEmpty(ListItem.Art(poster))'
+    out = (img(8, 8, 212, 318, 'aska/mask_poster.png', 'aska_field') + img(8, 8, 212, 318, 'aska/mask_poster.png', '$INFO[ListItem.Property(aska.tint)]', vis=none) + img(8, 8, 212, 318, 'aska/poster_shade.png', 'C005060F', vis=none)
+           + label(24, 60, 180, 214, '$INFO[ListItem.Label]', 'aska_button', align='center', kind='textbox', vis=none, extra='<aligny>center</aligny>'))
     out += img(8, 8, 212, 318, art, diffuse='aska/mask_poster.png', aspect='scale', fade=200)
     if focus:
         foc = f'Control.HasFocus({id}) + !String.IsEmpty(ListItem.Art(poster))'
@@ -220,9 +222,13 @@ def build_home():
     has_row = lambda i: f'Integer.IsGreater(Container({i}).NumItems,0)'
     down = [(has_row(i), i) for i in (5100, 5200, 5300, 5400, 5500, 5600)]
     down = [(' + '.join(['!' + has_row(j) for j in (5100, 5200, 5300, 5400, 5500, 5600) if j < i] + [c]), i) for c, i in down]
+    poor = f'String.IsEmpty({f}.Property(aska.plot))'
+    # Ohne Beschreibung rückt der Titel nach unten, damit über den Knöpfen kein Loch bleibt
+    low = f'<animation effect="slide" end="0,124" time="0" condition="{poor}">Conditional</animation>'
     hero = group(
+        group(img(1330, 70, 340, 510, f'$INFO[{f}.Art(poster)]', diffuse='aska/mask_big.png', aspect='scale', fade=300), vis=f'String.IsEmpty({f}.Art(fanart))') + group(
         label(58, 86, 800, 30, 'EMPFEHLUNG FÜR DICH', 'aska_tag', 'aska_violet_light')
-        + label(56, 122, 1100, 104, f'$INFO[{f}.Label]', 'aska_hero', scroll=True) + label(58, 236, 1100, 40, meta, 'aska_meta', 'aska_soft')
+        + label(56, 122, 1100, 104, f'$INFO[{f}.Label]', 'aska_hero', scroll=True) + label(58, 236, 1100, 40, meta, 'aska_meta', 'aska_soft'), extra=low)
         + label(58, 292, 790, 124, f'$INFO[{f}.Property(aska.plot)]', 'aska_body', 'aska_soft', kind='textbox')
         + button(5001, 58, 232, 'Abspielen', 'aska/icons/play-fill.png', moves(9000, 5002, 'noop', down, 9000), run('play'), y=444)
         + button(5002, 306, 240, 'Mehr Infos', 'aska/icons/info.png', moves(5001, 5003, 'noop', down, 9000), run('detail'), y=444)
@@ -446,8 +452,77 @@ def build_power():
     window('DialogButtonMenu.xml', 9000, img(-40, -40, 2000, 1160, 'aska/white.png', 'CC05060F') + group(box, 660, 275, 600, 530), dialog=True)
 
 
-build_home(); build_detail(); build_source(); build_search(); build_settings(); build_power()
+def build_player():
+    """Bedienung während der Wiedergabe: Titel, violetter Streifen mit Zeiten, darunter die Knöpfe."""
+    now = lambda n: HOME % f'aska.now.{n}'
+    film = 'Window.IsActive(fullscreenvideo) + !VideoPlayer.Content(livetv) + !Player.HasGame'
+    known = f'!String.IsEmpty({now("title")})'
+    shade = lambda flip='': img(-40, 520, 2000, 600, 'aska/fade_bottom.png', 'F0040409')
+    title = (label(100, 716, 1500, 64, f'$INFO[{now("title")}]', 'aska_title', vis=known) + label(100, 716, 1500, 64, '$INFO[VideoPlayer.Title]', 'aska_title', vis='!' + known)
+             + label(100, 784, 1500, 40, f'$INFO[{now("sub")}]', 'aska_meta', 'aska_soft', vis=known))
+    X0, BAR = 100, 1720
+    def track(info, color, y, h, bg='00FFFFFF'):
+        return (f'<control type="progress"><left>{X0}</left><top>{y}</top><width>{BAR}</width><height>{h}</height><info>{info}</info>'
+                f'<texturebg colordiffuse="{bg}" border="4">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="{color}">aska/white.png</midtexture><righttexture/><overlaytexture/></control>')
+    def knob(size, color, vis):
+        c = 854 - size // 2
+        return (f'<control type="slider"><left>{X0 - size // 2}</left><top>{c}</top><width>{BAR + size}</width><height>{size}</height><texturesliderbar colordiffuse="00FFFFFF">aska/white.png</texturesliderbar>'
+                f'<textureslidernib colordiffuse="{color}">aska/knob.png</textureslidernib><textureslidernibfocus colordiffuse="{color}">aska/knob.png</textureslidernibfocus><info>Player.SeekBar</info><visible>{vis}</visible></control>')
+    lit = 'Control.HasFocus(87)'
+    bar = track('Player.ProgressCache', '50FFFFFF', 850, 8, '38FFFFFF') + track('Player.SeekBar', 'aska_bar', 850, 8)
+    jump = 'Player.Seeking | Player.HasPerformedSeek(1)'
+    times = (label(X0, 872, 500, 36, '$INFO[Player.Time]$INFO[Player.Duration,  [COLOR=aska_dim]/ ,[/COLOR]]', 'aska_info', vis=f'![{jump}]')
+             + label(X0, 872, 500, 36, '$INFO[Player.SeekTime]$INFO[Player.SeekOffset,   [COLOR=aska_violet_light],[/COLOR]]', 'aska_info', vis=jump)
+             + label(X0 + BAR - 700, 872, 700, 36, '$INFO[Player.TimeRemaining,noch ]$INFO[Player.FinishTime,  [COLOR=aska_dim]·  endet um ,[/COLOR]]', 'aska_info', align='right'))
+    # Ohne geöffnete Bedienung (Pause, Spulen) derselbe Aufbau, nur ohne Knöpfe
+    seek = group(shade() + group(title + bar + knob(20, 'FFFFFFFF', 'Player.SeekEnabled') + times, 0, 90), vis=f'{film} + !Window.IsVisible(videoosd)', extra=IN)
+
+    can, live, more = 'Player.SeekEnabled', 'VideoPlayer.Content(livetv)', f'!String.IsEmpty({now("next")})'
+    # Knöpfe von links nach rechts mit der Bedingung, unter der sie da sind
+    order = [(601, can), (602, 'Player.PauseEnabled'), (606, can), (603, ''), (611, more), (612, live), (613, ''), (614, ''), (615, '')]
+    def go(id):
+        n = [i for i, _ in order].index(id)
+        def first(rest):
+            out, before = [], []
+            for i, vis in rest:
+                out.append((' + '.join(before + [f'[{vis}]'] if vis else before) or 'true', i)); before.append(f'![{vis}]')
+                if not vis: break
+            return out or 'noop'
+        return moves(first(order[:n][::-1]), first(order[n + 1:]), (can, 87), 'noop')
+
+    def round_(id, icon, click, vis=''):
+        foc = f'Control.HasFocus({id})'
+        both = lambda tex, v='': img(24, 24, 32, 32, tex, 'aska_bg', vis=foc + v) + img(24, 24, 32, 32, tex, 'aska_text', vis='!' + foc + v)
+        pics = both('aska/icons/play-fill.png', ' + Player.Paused') + both('aska/icons/pause.png', ' + !Player.Paused') if icon == 'toggle' else both(f'aska/icons/{icon}.png')
+        return group(f'<control type="button" id="{id}"><left>0</left><top>0</top><width>80</width><height>80</height><label></label><texturefocus colordiffuse="FFFFFFFF">aska/pill.png</texturefocus>'
+                     f'<texturenofocus colordiffuse="aska_button">aska/pill.png</texturenofocus>{go(id)}<onclick>{click}</onclick></control>' + pics, 0, 0, 80, 80, vis=vis)
+    def lst(id, x, w, inner, nav_, align='left'):
+        return (f'<control type="grouplist" id="{id}"><left>{x}</left><top>934</top><width>{w}</width><height>80</height><orientation>horizontal</orientation><align>{align}</align><itemgap>16</itemgap>'
+                f'<usecontrolcoords>true</usecontrolcoords>{nav_}{inner}</control>')
+    left = (round_(601, 'rewind', 'StepBack', can) + round_(602, 'toggle', 'PlayerControl(Play)', 'Player.PauseEnabled') + round_(606, 'fast-forward', 'StepForward', can)
+            + round_(603, 'square', 'PlayerControl(Stop)'))
+    pill_ = lambda id, w, text, icon, click, vis='': button(id, 0, w, text, f'aska/icons/{icon}.png', go(id), click, vis, y=6)
+    right = (pill_(611, 270, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
+             + pill_(612, 180, 'Sender', 'tv', 'ActivateWindow(PVROSDChannels)', live)
+             + pill_(613, 140, 'Ton', 'audio-lines', 'ActivateWindow(osdaudiosettings)') + pill_(614, 200, 'Untertitel', 'captions', 'ActivateWindow(osdsubtitlesettings)')
+             + pill_(615, 140, 'Bild', 'sliders-horizontal', 'ActivateWindow(osdvideosettings)'))
+    seekbutton = (f'<control type="button" id="87"><left>{X0}</left><top>836</top><width>{BAR}</width><height>36</height><label></label><texturefocus/><texturenofocus/>'
+                  + moves('StepBack', 'StepForward', 'noop', 602) + f'<visible>{can}</visible></control>')
+    hide = ' | '.join(f'Window.IsVisible({w})' for w in ('sliderdialog', 'osdaudiosettings', 'osdvideosettings', 'osdsubtitlesettings', 'subtitlesearch', 'videobookmarks', 'PVROSDChannels', 'pvrchannelguide', '1110'))
+    osd = group(group(shade() + title + bar + knob(20, 'FFFFFFFF', f'{can} + !{lit}') + knob(34, 'FFFFFFFF', f'{can} + {lit}') + times, vis='!' + live)
+                + seekbutton + lst(210, X0, 420, left, moves('noop', 220, (can, 87), 'noop')) + lst(220, 560, 1260, right, moves(210, 'noop', (can, 87), 'noop'), 'right'), vis=f'![{hide}]',
+                extra='<animation type="WindowOpen"><effect type="fade" start="0" end="100" time="200"/><effect type="slide" start="0,40" end="0,0" time="250" tween="cubic" easing="out"/></animation>'
+                      '<animation type="WindowClose"><effect type="fade" start="100" end="0" time="180"/></animation>')
+    window('VideoOSD.xml', 602, osd, head='<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>', always=602, dialog=True)
+    ring = img(900, 480, 120, 120, 'aska/ring.png', 'aska_bar', extra='<animation effect="rotate" start="0" end="-360" center="960,540" time="900" loop="true" condition="true">Conditional</animation>'
+               '<animation effect="fade" start="0" end="100" delay="300" time="200">Visible</animation>', vis='Player.Caching')
+    lines = ''.join(label(45, y, 1770, 40, '', 'font12', id=i, extra='<shadowcolor>black</shadowcolor>') for i, y in ((10, 15), (11, 45), (12, 75)))
+    window('VideoFullScreen.xml', '', group(lines) + ring, dialog=True)
+    return seek
+
+
+build_home(); build_detail(); build_source(); build_search(); build_settings(); build_power(); seek = build_player()
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Erzeugt von tools/make_xml.py -->\n<includes>\n\t<variable name="AskaFavIcon">\n'
-             '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n</includes>\n')
+             '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n\t<include name="AskaSeekBar">' + seek + '</include>\n</includes>\n')
 print('ok')

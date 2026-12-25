@@ -78,4 +78,7 @@ def guarded():
         window.clearProperty('aska.busy')
 
 
-guarded()
+if 'action=next' in sys.argv:   # hinter dem Player ist die Serienseite oft noch offen und hält die Sperre
+    play.following()
+else:
+    guarded()

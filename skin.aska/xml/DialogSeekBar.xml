@@ -8,6 +8,9 @@
 	<zorder>0</zorder>
 	<controls>
 		<include>PVRChannelNumberInput</include>
+		<include>AskaSeekBar</include>
+		<control type="group">
+			<visible>[!Window.IsActive(fullscreenvideo) | VideoPlayer.Content(livetv) | Player.HasGame]</visible>
 		<control type="group">
 			<animation effect="slide" start="0,200" end="0,0" time="300" tween="cubic" easing="out">VisibleChange</animation>
 			<visible>Player.ShowInfo | Window.IsActive(fullscreeninfo) | Player.ShowTime | Window.IsActive(videoosd) | Window.IsActive(musicosd) | Window.IsActive(playerprocessinfo) | Window.IsActive(pvrosdchannels) | Window.IsActive(pvrchannelguide) | ![!String.IsEmpty(Player.SeekNumeric) | Player.Seeking | Player.HasPerformedSeek(3) | Player.Forwarding | Player.Rewinding | Player.Paused] | !String.IsEmpty(PVR.ChannelNumberInput)</visible>
@@ -428,6 +431,7 @@
 					<visible>Integer.IsLess(Playlist.Position(video), Playlist.Length(video))</visible>
 				</control>
 			</control>
+		</control>
 		</control>
 	</controls>
 </window>

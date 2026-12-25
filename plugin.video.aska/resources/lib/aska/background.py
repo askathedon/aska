@@ -5,7 +5,7 @@ import time
 
 import xbmc
 
-from . import loader, store, switch
+from . import lists, loader, store, switch
 
 EVERY = 12 * 3600    # Quellen alle zwölf Stunden neu lesen
 VERSION = 2          # erhöhen, wenn nach einem Update alles neu gelesen werden soll
@@ -32,6 +32,7 @@ class Player(xbmc.Player):
         if time.time() - info['at'] > START_WINDOW:
             return
         self.play_info, self.position, self.duration = info, 0, 0
+        self.announce(info)
         if info.get('resume', 0) > 5:
             try:
                 self.seekTime(info['resume'])
@@ -39,19 +40,39 @@ class Player(xbmc.Player):
             except RuntimeError:
                 pass
 
+    @staticmethod
+    def announce(info=None):
+        """Titel, Folge und „Nächste Folge“ für die Bedienung im Player. Ohne info: alles leeren."""
+        title = sub = follow = ''
+        entry = info and (store.title(info['key']) or {})
+        if entry:
+            title, part = entry['title'], info.get('episode')
+            code = lists.episode_code(part)
+            sub = ' · '.join(dict.fromkeys(x for x in (code, (part or {}).get('title', '')) if x)) if part else str(entry['year'] or '')
+            follow = '1' if info.get('queue') else ''
+            store.write('now', info)
+        for name, value in (('title', title), ('sub', sub), ('next', follow)):
+            loader.home().setProperty('aska.now.' + name, value)
+
     def tick(self):
-        if self.play_info:
+        # Startet gleich etwas anderes, gehören die Zeiten womöglich schon zum neuen Video
+        if self.play_info and not loader.home().getProperty('aska.play'):
             try:
-                if self.isPlayingVideo():
+                if self.isPlayingVideo() and self.getTotalTime() > 0:
                     self.position, self.duration = self.getTime(), self.getTotalTime()
             except RuntimeError:
                 pass
 
     def finish(self, ended):
         info, self.play_info = self.play_info, None
+        if info:
+            self.announce()
         if not info or not self.duration:
             return
         entry = store.title(info['key'])
+        # Startet gerade die nächste Folge („Nächste Folge“ im Player), gilt diese als gesehen
+        coming = json.loads(loader.home().getProperty('aska.play') or '{}').get('episode') or {}
+        ended = ended or bool(info.get('queue')) and coming.get('id') == info['queue'][0]['id']
         ended = ended or self.position / self.duration >= FINISHED
         if entry and (ended or self.position > 30):
             store.save_progress(entry, info, self.position, self.duration, ended)
