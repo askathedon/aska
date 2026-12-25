@@ -104,7 +104,7 @@ def wide(focus, id=0, sub='$INFO[ListItem.Property(aska.sub)]', percent='ListIte
     out += img(8, 8, 340, 191, '$INFO[ListItem.Art(landscape)]', diffuse='aska/mask_wide.png', aspect='scale', fade=200)
     vis = f'!String.IsEmpty({percent})'
     out += (f'<control type="progress"><left>22</left><top>181</top><width>312</width><height>7</height><info>{percent}</info>'
-            '<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="aska_bar">aska/white.png</midtexture><righttexture/><overlaytexture/>'
+            '<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="aska_bar">aska/bar.png</midtexture><righttexture/><overlaytexture/>'
             f'<visible>{vis}</visible></control>')
     if focus:
         foc = f'Control.HasFocus({id})'
@@ -463,7 +463,7 @@ def build_player():
     X0, BAR = 100, 1720
     def track(info, color, y, h, bg='00FFFFFF'):
         return (f'<control type="progress"><left>{X0}</left><top>{y}</top><width>{BAR}</width><height>{h}</height><info>{info}</info>'
-                f'<texturebg colordiffuse="{bg}" border="4">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="{color}">aska/white.png</midtexture><righttexture/><overlaytexture/></control>')
+                f'<texturebg colordiffuse="{bg}" border="4">aska/white.png</texturebg><lefttexture/><midtexture colordiffuse="{color}">aska/bar.png</midtexture><righttexture/><overlaytexture/></control>')
     def knob(size, color, vis):
         c = 854 - size // 2
         return (f'<control type="slider"><left>{X0 - size // 2}</left><top>{c}</top><width>{BAR + size}</width><height>{size}</height><texturesliderbar colordiffuse="00FFFFFF">aska/white.png</texturesliderbar>'
@@ -502,10 +502,10 @@ def build_player():
     left = (round_(601, 'rewind', 'StepBack', can) + round_(602, 'toggle', 'PlayerControl(Play)', 'Player.PauseEnabled') + round_(606, 'fast-forward', 'StepForward', can)
             + round_(603, 'square', 'PlayerControl(Stop)'))
     pill_ = lambda id, w, text, icon, click, vis='': button(id, 0, w, text, f'aska/icons/{icon}.png', go(id), click, vis, y=6)
-    right = (pill_(611, 270, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
+    right = (pill_(611, 284, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
              + pill_(612, 180, 'Sender', 'tv', 'ActivateWindow(PVROSDChannels)', live)
-             + pill_(613, 140, 'Ton', 'audio-lines', 'ActivateWindow(osdaudiosettings)') + pill_(614, 200, 'Untertitel', 'captions', 'ActivateWindow(osdsubtitlesettings)')
-             + pill_(615, 140, 'Bild', 'sliders-horizontal', 'ActivateWindow(osdvideosettings)'))
+             + pill_(613, 146, 'Ton', 'audio-lines', 'ActivateWindow(osdaudiosettings)') + pill_(614, 222, 'Untertitel', 'captions', 'ActivateWindow(osdsubtitlesettings)')
+             + pill_(615, 150, 'Bild', 'sliders-horizontal', 'ActivateWindow(osdvideosettings)'))
     seekbutton = (f'<control type="button" id="87"><left>{X0}</left><top>836</top><width>{BAR}</width><height>36</height><label></label><texturefocus/><texturenofocus/>'
                   + moves('StepBack', 'StepForward', 'noop', 602) + f'<visible>{can}</visible></control>')
     hide = ' | '.join(f'Window.IsVisible({w})' for w in ('sliderdialog', 'osdaudiosettings', 'osdvideosettings', 'osdsubtitlesettings', 'subtitlesearch', 'videobookmarks', 'PVROSDChannels', 'pvrchannelguide', '1110'))

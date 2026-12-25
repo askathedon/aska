@@ -507,7 +507,7 @@
 							<info>ListItem.Property(percent)</info>
 							<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
 							<lefttexture/>
-							<midtexture colordiffuse="aska_bar">aska/white.png</midtexture>
+							<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
 							<righttexture/>
 							<overlaytexture/>
 							<visible>!String.IsEmpty(ListItem.Property(percent))</visible>
@@ -560,7 +560,7 @@
 							<info>ListItem.Property(percent)</info>
 							<texturebg colordiffuse="70FFFFFF" border="3">aska/white.png</texturebg>
 							<lefttexture/>
-							<midtexture colordiffuse="aska_bar">aska/white.png</midtexture>
+							<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
 							<righttexture/>
 							<overlaytexture/>
 							<visible>!String.IsEmpty(ListItem.Property(percent))</visible>

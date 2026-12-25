@@ -70,7 +70,7 @@
 					<info>Player.ProgressCache</info>
 					<texturebg colordiffuse="38FFFFFF" border="4">aska/white.png</texturebg>
 					<lefttexture/>
-					<midtexture colordiffuse="50FFFFFF">aska/white.png</midtexture>
+					<midtexture colordiffuse="50FFFFFF">aska/bar.png</midtexture>
 					<righttexture/>
 					<overlaytexture/>
 				</control>
@@ -82,7 +82,7 @@
 					<info>Player.SeekBar</info>
 					<texturebg colordiffuse="00FFFFFF" border="4">aska/white.png</texturebg>
 					<lefttexture/>
-					<midtexture colordiffuse="aska_bar">aska/white.png</midtexture>
+					<midtexture colordiffuse="aska_bar">aska/bar.png</midtexture>
 					<righttexture/>
 					<overlaytexture/>
 				</control>
@@ -359,13 +359,13 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
-					<width>270</width>
+					<width>284</width>
 					<height>68</height>
 					<visible>!String.IsEmpty(Window(home).Property(aska.now.next))</visible>
 					<control type="button" id="611">
 						<left>0</left>
 						<top>0</top>
-						<width>270</width>
+						<width>284</width>
 						<height>68</height>
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
@@ -396,7 +396,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>186</width>
+						<width>200</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_bg</textcolor>
@@ -408,7 +408,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>186</width>
+						<width>200</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_text</textcolor>
@@ -483,12 +483,12 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
-					<width>140</width>
+					<width>146</width>
 					<height>68</height>
 					<control type="button" id="613">
 						<left>0</left>
 						<top>0</top>
-						<width>140</width>
+						<width>146</width>
 						<height>68</height>
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
@@ -520,7 +520,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>56</width>
+						<width>62</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_bg</textcolor>
@@ -532,7 +532,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>56</width>
+						<width>62</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_text</textcolor>
@@ -545,12 +545,12 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
-					<width>200</width>
+					<width>222</width>
 					<height>68</height>
 					<control type="button" id="614">
 						<left>0</left>
 						<top>0</top>
-						<width>200</width>
+						<width>222</width>
 						<height>68</height>
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
@@ -580,7 +580,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>116</width>
+						<width>138</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_bg</textcolor>
@@ -592,7 +592,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>116</width>
+						<width>138</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_text</textcolor>
@@ -605,12 +605,12 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
-					<width>140</width>
+					<width>150</width>
 					<height>68</height>
 					<control type="button" id="615">
 						<left>0</left>
 						<top>0</top>
-						<width>140</width>
+						<width>150</width>
 						<height>68</height>
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
@@ -640,7 +640,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>56</width>
+						<width>66</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_bg</textcolor>
@@ -652,7 +652,7 @@
 					<control type="label">
 						<left>72</left>
 						<top>0</top>
-						<width>56</width>
+						<width>66</width>
 						<height>68</height>
 						<font>aska_button</font>
 						<textcolor>aska_text</textcolor>
