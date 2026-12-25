@@ -1,0 +1,1608 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erzeugt von tools/make_xml.py -->
+<window>
+	<defaultcontrol always="false">700</defaultcontrol>
+	<backgroundcolor>aska_bg</backgroundcolor>
+	<controls>
+		<control type="videowindow">
+			<left>0</left>
+			<top>0</top>
+			<width>1920</width>
+			<height>1080</height>
+			<visible>Player.HasVideo</visible>
+		</control>
+		<control type="image">
+			<left>-40</left>
+			<top>-40</top>
+			<width>2000</width>
+			<height>1160</height>
+			<texture colordiffuse="D00A0B1A">aska/white.png</texture>
+			<visible>Player.HasVideo</visible>
+		</control>
+		<control type="image">
+			<left>-40</left>
+			<top>-40</top>
+			<width>2000</width>
+			<height>1160</height>
+			<texture colordiffuse="aska_bg">aska/white.png</texture>
+			<visible>!Player.HasVideo</visible>
+		</control>
+		<control type="group">
+			<left>0</left>
+			<top>0</top>
+			<animation effect="slide" end="212,0" time="220" tween="cubic" easing="out" condition="ControlGroup(9000).HasFocus">Conditional</animation>
+			<control type="group">
+				<left>0</left>
+				<top>0</top>
+				<animation effect="slide" end="0,-330" time="300" tween="cubic" easing="out" condition="ControlGroup(710).HasFocus">Conditional</animation>
+				<control type="group">
+					<left>0</left>
+					<top>0</top>
+					<animation effect="fade" start="100" end="0" time="200" condition="ControlGroup(710).HasFocus">Conditional</animation>
+					<control type="image">
+						<left>158</left>
+						<top>56</top>
+						<width>1010</width>
+						<height>78</height>
+						<texture colordiffuse="aska_field" border="39,0,39,0">aska/pill78.png</texture>
+					</control>
+					<control type="image">
+						<left>188</left>
+						<top>78</top>
+						<width>34</width>
+						<height>34</height>
+						<texture colordiffuse="aska_dim">aska/icons/search.png</texture>
+					</control>
+					<control type="label">
+						<left>242</left>
+						<top>56</top>
+						<width>900</width>
+						<height>78</height>
+						<font>aska_body</font>
+						<textcolor>aska_dim</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Titel suchen</label>
+						<visible>String.IsEmpty(Window.Property(text))</visible>
+					</control>
+					<control type="label">
+						<left>242</left>
+						<top>56</top>
+						<width>900</width>
+						<height>78</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[Window.Property(text)]|</label>
+						<visible>!String.IsEmpty(Window.Property(text))</visible>
+					</control>
+					<control type="panel" id="700">
+						<left>158</left>
+						<top>156</top>
+						<width>860</width>
+						<height>210</height>
+						<onleft>9000</onleft>
+						<onright>701</onright>
+						<onup>noop</onup>
+						<ondown>710</ondown>
+						<orientation>vertical</orientation>
+						<itemlayout width="86" height="70">
+							<control type="image">
+								<left>0</left>
+								<top>0</top>
+								<width>78</width>
+								<height>62</height>
+								<texture colordiffuse="aska_key" border="14">aska/r12.png</texture>
+							</control>
+							<control type="label">
+								<left>0</left>
+								<top>0</top>
+								<width>78</width>
+								<height>62</height>
+								<font>aska_head</font>
+								<textcolor>aska_text</textcolor>
+								<align>center</align>
+								<aligny>center</aligny>
+								<label>$INFO[ListItem.Label]</label>
+							</control>
+						</itemlayout>
+						<focusedlayout width="86" height="70">
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<visible>Control.HasFocus(700)</visible>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>78</width>
+									<height>62</height>
+									<texture colordiffuse="FFFFFFFF" border="14">aska/r12.png</texture>
+								</control>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>78</width>
+									<height>62</height>
+									<font>aska_head</font>
+									<textcolor>aska_bg</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+								</control>
+							</control>
+							<control type="group">
+								<left>0</left>
+								<top>0</top>
+								<visible>!Control.HasFocus(700)</visible>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>78</width>
+									<height>62</height>
+									<texture colordiffuse="aska_key" border="14">aska/r12.png</texture>
+								</control>
+								<control type="label">
+									<left>0</left>
+									<top>0</top>
+									<width>78</width>
+									<height>62</height>
+									<font>aska_head</font>
+									<textcolor>aska_text</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
+					<control type="group">
+						<left>1026</left>
+						<top>156</top>
+						<width>142</width>
+						<height>62</height>
+						<control type="button" id="701">
+							<left>0</left>
+							<top>0</top>
+							<width>142</width>
+							<height>62</height>
+							<label/>
+							<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+							<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+							<onleft>700</onleft>
+							<onright condition="!String.IsEmpty(Window.Property(recent))">720</onright>
+							<onright>700</onright>
+							<onup>noop</onup>
+							<ondown>702</ondown>
+						</control>
+						<control type="image">
+							<left>56</left>
+							<top>16</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_bg">aska/icons/space.png</texture>
+							<visible>Control.HasFocus(701)</visible>
+						</control>
+						<control type="image">
+							<left>56</left>
+							<top>16</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_text">aska/icons/space.png</texture>
+							<visible>!Control.HasFocus(701)</visible>
+						</control>
+					</control>
+					<control type="group">
+						<left>1026</left>
+						<top>226</top>
+						<width>142</width>
+						<height>62</height>
+						<control type="button" id="702">
+							<left>0</left>
+							<top>0</top>
+							<width>142</width>
+							<height>62</height>
+							<label/>
+							<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+							<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+							<onleft>700</onleft>
+							<onright condition="!String.IsEmpty(Window.Property(recent))">720</onright>
+							<onright>700</onright>
+							<onup>701</onup>
+							<ondown>703</ondown>
+						</control>
+						<control type="image">
+							<left>56</left>
+							<top>16</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_bg">aska/icons/delete.png</texture>
+							<visible>Control.HasFocus(702)</visible>
+						</control>
+						<control type="image">
+							<left>56</left>
+							<top>16</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_text">aska/icons/delete.png</texture>
+							<visible>!Control.HasFocus(702)</visible>
+						</control>
+					</control>
+					<control type="group">
+						<left>1026</left>
+						<top>296</top>
+						<width>142</width>
+						<height>62</height>
+						<control type="button" id="703">
+							<left>0</left>
+							<top>0</top>
+							<width>142</width>
+							<height>62</height>
+							<label/>
+							<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+							<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+							<onleft>700</onleft>
+							<onright condition="!String.IsEmpty(Window.Property(recent))">720</onright>
+							<onright>700</onright>
+							<onup>702</onup>
+							<ondown>710</ondown>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>142</width>
+							<height>62</height>
+							<font>aska_button</font>
+							<textcolor>aska_bg</textcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(switch)]</label>
+							<visible>Control.HasFocus(703)</visible>
+						</control>
+						<control type="label">
+							<left>0</left>
+							<top>0</top>
+							<width>142</width>
+							<height>62</height>
+							<font>aska_button</font>
+							<textcolor>aska_text</textcolor>
+							<align>center</align>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(switch)]</label>
+							<visible>!Control.HasFocus(703)</visible>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<visible>!String.IsEmpty(Window.Property(recent))</visible>
+						<control type="label">
+							<left>1248</left>
+							<top>156</top>
+							<width>500</width>
+							<height>40</height>
+							<font>aska_info</font>
+							<textcolor>aska_dim</textcolor>
+							<align>left</align>
+							<aligny>center</aligny>
+							<label>Zuletzt gesucht</label>
+						</control>
+						<control type="list" id="720">
+							<left>1232</left>
+							<top>202</top>
+							<width>560</width>
+							<height>156</height>
+							<onleft>701</onleft>
+							<onright>700</onright>
+							<onup>noop</onup>
+							<ondown>710</ondown>
+							<orientation>vertical</orientation>
+							<itemlayout width="560" height="52">
+								<control type="image">
+									<left>16</left>
+									<top>13</top>
+									<width>26</width>
+									<height>26</height>
+									<texture colordiffuse="aska_dim">aska/icons/history.png</texture>
+								</control>
+								<control type="label">
+									<left>58</left>
+									<top>0</top>
+									<width>490</width>
+									<height>52</height>
+									<font>aska_body</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+								</control>
+							</itemlayout>
+							<focusedlayout width="560" height="52">
+								<control type="group">
+									<left>0</left>
+									<top>0</top>
+									<visible>Control.HasFocus(720)</visible>
+									<control type="image">
+										<left>0</left>
+										<top>0</top>
+										<width>560</width>
+										<height>52</height>
+										<texture colordiffuse="FFFFFFFF" border="14">aska/r12.png</texture>
+									</control>
+									<control type="image">
+										<left>16</left>
+										<top>13</top>
+										<width>26</width>
+										<height>26</height>
+										<texture colordiffuse="aska_bg">aska/icons/history.png</texture>
+									</control>
+									<control type="label">
+										<left>58</left>
+										<top>0</top>
+										<width>490</width>
+										<height>52</height>
+										<font>aska_body</font>
+										<textcolor>aska_bg</textcolor>
+										<align>left</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+								</control>
+								<control type="group">
+									<left>0</left>
+									<top>0</top>
+									<visible>!Control.HasFocus(720)</visible>
+									<control type="image">
+										<left>16</left>
+										<top>13</top>
+										<width>26</width>
+										<height>26</height>
+										<texture colordiffuse="aska_dim">aska/icons/history.png</texture>
+									</control>
+									<control type="label">
+										<left>58</left>
+										<top>0</top>
+										<width>490</width>
+										<height>52</height>
+										<font>aska_body</font>
+										<textcolor>aska_text</textcolor>
+										<align>left</align>
+										<aligny>center</aligny>
+										<label>$INFO[ListItem.Label]</label>
+									</control>
+								</control>
+							</focusedlayout>
+						</control>
+					</control>
+				</control>
+				<control type="grouplist" id="710">
+					<left>100</left>
+					<top>400</top>
+					<width>1820</width>
+					<height>1010</height>
+					<orientation>vertical</orientation>
+					<itemgap>-50</itemgap>
+					<usecontrolcoords>true</usecontrolcoords>
+					<scrolltime tween="cubic" easing="out">400</scrolltime>
+					<onleft>9000</onleft>
+					<onup>700</onup>
+					<ondown>710</ondown>
+					<control type="label" id="7116">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Filme$INFO[Window.Property(count711),  [COLOR=aska_dim],[/COLOR]]</label>
+						<visible>!String.IsEmpty(Window.Property(count711))</visible>
+					</control>
+					<control type="list" id="711">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft>9000</onleft>
+						<onback>9000</onback>
+						<visible>!String.IsEmpty(Window.Property(count711))</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(711) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(711) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(711)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
+					<control type="label" id="7126">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Serien$INFO[Window.Property(count712),  [COLOR=aska_dim],[/COLOR]]</label>
+						<visible>!String.IsEmpty(Window.Property(count712))</visible>
+					</control>
+					<control type="list" id="712">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft>9000</onleft>
+						<onback>9000</onback>
+						<visible>!String.IsEmpty(Window.Property(count712))</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(712) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(712) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(712)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
+					<control type="label" id="7136">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Anime-Serien$INFO[Window.Property(count713),  [COLOR=aska_dim],[/COLOR]]</label>
+						<visible>!String.IsEmpty(Window.Property(count713))</visible>
+					</control>
+					<control type="list" id="713">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft>9000</onleft>
+						<onback>9000</onback>
+						<visible>!String.IsEmpty(Window.Property(count713))</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(713) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(713) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(713)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
+					<control type="label" id="7146">
+						<left>58</left>
+						<top>0</top>
+						<width>1000</width>
+						<height>50</height>
+						<font>aska_head</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Anime-Filme$INFO[Window.Property(count714),  [COLOR=aska_dim],[/COLOR]]</label>
+						<visible>!String.IsEmpty(Window.Property(count714))</visible>
+					</control>
+					<control type="list" id="714">
+						<left>50</left>
+						<top>0</top>
+						<width>1770</width>
+						<height>454</height>
+						<onleft>9000</onleft>
+						<onback>9000</onback>
+						<visible>!String.IsEmpty(Window.Property(count714))</visible>
+						<orientation>horizontal</orientation>
+						<scrolltime tween="cubic" easing="out">350</scrolltime>
+						<preloaditems>2</preloaditems>
+						<itemlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+							</control>
+						</itemlayout>
+						<focusedlayout width="236" height="454">
+							<control type="group">
+								<left>0</left>
+								<top>50</top>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="aska_field">aska/mask_poster.png</texture>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>120</top>
+									<width>188</width>
+									<height>100</height>
+									<font>aska_info</font>
+									<textcolor>aska_dim</textcolor>
+									<align>center</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<wrapmultiline>true</wrapmultiline>
+									<visible>String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<aspectratio>scale</aspectratio>
+									<fadetime>200</fadetime>
+									<texture diffuse="aska/mask_poster.png" background="true">$INFO[ListItem.Art(poster)]</texture>
+								</control>
+								<control type="image">
+									<left>8</left>
+									<top>8</top>
+									<width>212</width>
+									<height>318</height>
+									<texture colordiffuse="E605060F">aska/poster_shade.png</texture>
+									<visible>Control.HasFocus(714) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="label">
+									<left>20</left>
+									<top>270</top>
+									<width>188</width>
+									<height>48</height>
+									<font>aska_info</font>
+									<textcolor>aska_text</textcolor>
+									<align>left</align>
+									<aligny>center</aligny>
+									<label>$INFO[ListItem.Label]</label>
+									<scroll>true</scroll>
+									<visible>Control.HasFocus(714) + !String.IsEmpty(ListItem.Art(poster))</visible>
+								</control>
+								<control type="image">
+									<left>0</left>
+									<top>0</top>
+									<width>228</width>
+									<height>334</height>
+									<texture colordiffuse="FFFFFFFF" border="24">aska/focus.png</texture>
+									<visible>Control.HasFocus(714)</visible>
+								</control>
+							</control>
+						</focusedlayout>
+					</control>
+				</control>
+				<control type="textbox">
+					<left>158</left>
+					<top>440</top>
+					<width>1200</width>
+					<height>90</height>
+					<font>aska_body</font>
+					<textcolor>aska_soft</textcolor>
+					<align>left</align>
+					<label>Kein Treffer für „$INFO[Window.Property(text)]“. Aska durchsucht die Titel, die deine Quellen geladen haben.</label>
+					<visible>!String.IsEmpty(Window.Property(none))</visible>
+				</control>
+			</control>
+		</control>
+		<control type="label">
+			<left>45</left>
+			<top>40</top>
+			<width>200</width>
+			<height>72</height>
+			<font>aska_dialog</font>
+			<textcolor>aska_text</textcolor>
+			<align>left</align>
+			<aligny>center</aligny>
+			<label>A</label>
+			<visible>!ControlGroup(9000).HasFocus</visible>
+		</control>
+		<control type="label">
+			<left>45</left>
+			<top>40</top>
+			<width>260</width>
+			<height>72</height>
+			<font>aska_dialog</font>
+			<textcolor>aska_text</textcolor>
+			<align>left</align>
+			<aligny>center</aligny>
+			<label>ASKA</label>
+			<visible>ControlGroup(9000).HasFocus</visible>
+			<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+			<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+		</control>
+		<control type="group" id="9000">
+			<left>0</left>
+			<top>0</top>
+			<defaultcontrol>9001</defaultcontrol>
+			<control type="group">
+				<left>28</left>
+				<top>146</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>true + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>true + ControlGroup(9000).HasFocus + !Control.HasFocus(9001)</visible>
+				</control>
+				<control type="button" id="9001">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9008</onup>
+					<ondown>9002</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/search.png</texture>
+					<visible>Control.HasFocus(9001)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/search.png</texture>
+					<visible>!Control.HasFocus(9001) + true</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/search.png</texture>
+					<visible>!Control.HasFocus(9001) + !true</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Suche</label>
+					<visible>Control.HasFocus(9001)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Suche</label>
+					<visible>!Control.HasFocus(9001) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>224</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9002)</visible>
+				</control>
+				<control type="button" id="9002">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9001</onup>
+					<ondown>9003</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/house.png</texture>
+					<visible>Control.HasFocus(9002)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/house.png</texture>
+					<visible>!Control.HasFocus(9002) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/house.png</texture>
+					<visible>!Control.HasFocus(9002) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Start</label>
+					<visible>Control.HasFocus(9002)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Start</label>
+					<visible>!Control.HasFocus(9002) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>302</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9003)</visible>
+				</control>
+				<control type="button" id="9003">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9002</onup>
+					<ondown>9004</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/clapperboard.png</texture>
+					<visible>Control.HasFocus(9003)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/clapperboard.png</texture>
+					<visible>!Control.HasFocus(9003) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/clapperboard.png</texture>
+					<visible>!Control.HasFocus(9003) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Filme</label>
+					<visible>Control.HasFocus(9003)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Filme</label>
+					<visible>!Control.HasFocus(9003) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>380</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9004)</visible>
+				</control>
+				<control type="button" id="9004">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9003</onup>
+					<ondown>9005</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/tv.png</texture>
+					<visible>Control.HasFocus(9004)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/tv.png</texture>
+					<visible>!Control.HasFocus(9004) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/tv.png</texture>
+					<visible>!Control.HasFocus(9004) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Serien</label>
+					<visible>Control.HasFocus(9004)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Serien</label>
+					<visible>!Control.HasFocus(9004) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>458</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9005)</visible>
+				</control>
+				<control type="button" id="9005">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9004</onup>
+					<ondown>9006</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/sparkles.png</texture>
+					<visible>Control.HasFocus(9005)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/sparkles.png</texture>
+					<visible>!Control.HasFocus(9005) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/sparkles.png</texture>
+					<visible>!Control.HasFocus(9005) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Anime</label>
+					<visible>Control.HasFocus(9005)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Anime</label>
+					<visible>!Control.HasFocus(9005) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>536</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9006)</visible>
+				</control>
+				<control type="button" id="9006">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9005</onup>
+					<ondown>9007</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/heart.png</texture>
+					<visible>Control.HasFocus(9006)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/heart.png</texture>
+					<visible>!Control.HasFocus(9006) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/heart.png</texture>
+					<visible>!Control.HasFocus(9006) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Favoriten</label>
+					<visible>Control.HasFocus(9006)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Favoriten</label>
+					<visible>!Control.HasFocus(9006) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>898</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9007)</visible>
+				</control>
+				<control type="button" id="9007">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9006</onup>
+					<ondown>9008</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/settings.png</texture>
+					<visible>Control.HasFocus(9007)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/settings.png</texture>
+					<visible>!Control.HasFocus(9007) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/settings.png</texture>
+					<visible>!Control.HasFocus(9007) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Einstellungen</label>
+					<visible>Control.HasFocus(9007)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Einstellungen</label>
+					<visible>!Control.HasFocus(9007) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+			<control type="group">
+				<left>28</left>
+				<top>976</top>
+				<width>282</width>
+				<height>64</height>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>64</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet">aska/pill.png</texture>
+					<visible>false + !ControlGroup(9000).HasFocus</visible>
+				</control>
+				<control type="image">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<texture colordiffuse="aska_violet" border="32,0,32,0">aska/pill64.png</texture>
+					<visible>false + ControlGroup(9000).HasFocus + !Control.HasFocus(9008)</visible>
+				</control>
+				<control type="button" id="9008">
+					<left>0</left>
+					<top>0</top>
+					<width>282</width>
+					<height>64</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
+					<texturenofocus/>
+					<onleft>noop</onleft>
+					<onright>700</onright>
+					<onup>9007</onup>
+					<ondown>9001</ondown>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_bg">aska/icons/power.png</texture>
+					<visible>Control.HasFocus(9008)</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_text">aska/icons/power.png</texture>
+					<visible>!Control.HasFocus(9008) + false</visible>
+				</control>
+				<control type="image">
+					<left>16</left>
+					<top>16</top>
+					<width>32</width>
+					<height>32</height>
+					<texture colordiffuse="aska_dim">aska/icons/power.png</texture>
+					<visible>!Control.HasFocus(9008) + !false</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Ausschalten</label>
+					<visible>Control.HasFocus(9008)</visible>
+				</control>
+				<control type="label">
+					<left>70</left>
+					<top>0</top>
+					<width>205</width>
+					<height>64</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Ausschalten</label>
+					<visible>!Control.HasFocus(9008) + ControlGroup(9000).HasFocus</visible>
+					<animation effect="fade" start="0" end="100" time="180">Visible</animation>
+					<animation effect="fade" start="100" end="0" time="120">Hidden</animation>
+				</control>
+			</control>
+		</control>
+	</controls>
+</window>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<addon id="skin.aska" version="0.1.0" name="Aska" provider-name="Aska">
+	<requires>
+		<import addon="xbmc.gui" version="5.17.0"/>
+		<import addon="plugin.video.aska" version="0.1.0"/>
+	</requires>
+	<extension point="xbmc.gui.skin" debugging="false">
+		<res width="1920" height="1080" aspect="16:9" default="true" folder="xml" />
+	</extension>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>CC BY-SA 4.0, GNU GENERAL PUBLIC LICENSE Version 2.0</license>
+		<source></source>
+		<assets><icon>resources/icon.png</icon></assets>
+		<summary lang="de_DE">Übersichtlicher Skin, der Filme, Serien und Anime aus deinen Add-ons zusammenführt</summary>
+		<summary lang="en_GB">Clean skin that merges movies, series and anime from your add-ons</summary>
+		<description lang="de_DE">Aska zeigt Filme, Serien und Anime aus den Add-ons, die du auswählst, gemeinsam an. Basiert auf Estuary von phil65 und Ichabod Fletchman.</description>
+		<description lang="en_GB">Aska shows movies, series and anime from the add-ons you choose in one place. Based on Estuary by phil65 and Ichabod Fletchman.</description>
+	</extension>
+</addon>

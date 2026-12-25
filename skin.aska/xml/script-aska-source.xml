@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erzeugt von tools/make_xml.py -->
+<window>
+	<defaultcontrol always="false">600</defaultcontrol>
+	<controls>
+		<control type="image">
+			<left>-40</left>
+			<top>-40</top>
+			<width>2000</width>
+			<height>1160</height>
+			<texture colordiffuse="CC05060F">aska/white.png</texture>
+		</control>
+		<control type="group">
+			<left>340</left>
+			<top>260</top>
+			<width>1240</width>
+			<height>560</height>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>1240</width>
+				<height>560</height>
+				<texture colordiffuse="aska_dialog" border="26">aska/r24.png</texture>
+			</control>
+			<control type="image">
+				<left>44</left>
+				<top>55</top>
+				<width>300</width>
+				<height>450</height>
+				<texture colordiffuse="aska_field">aska/mask_big.png</texture>
+			</control>
+			<control type="image">
+				<left>44</left>
+				<top>55</top>
+				<width>300</width>
+				<height>450</height>
+				<aspectratio>scale</aspectratio>
+				<texture diffuse="aska/mask_big.png" background="true">$INFO[Window.Property(poster)]</texture>
+			</control>
+			<control type="label">
+				<left>392</left>
+				<top>46</top>
+				<width>804</width>
+				<height>56</height>
+				<font>aska_dialog</font>
+				<textcolor>aska_text</textcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<label>$INFO[Window.Property(title)]</label>
+				<scroll>true</scroll>
+			</control>
+			<control type="label">
+				<left>392</left>
+				<top>104</top>
+				<width>804</width>
+				<height>36</height>
+				<font>aska_info</font>
+				<textcolor>aska_dim</textcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<label>$INFO[Window.Property(text)]</label>
+			</control>
+			<control type="list" id="600">
+				<left>392</left>
+				<top>158</top>
+				<width>804</width>
+				<height>360</height>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onup>600</onup>
+				<ondown>600</ondown>
+				<orientation>vertical</orientation>
+				<scrolltime>200</scrolltime>
+				<itemlayout width="804" height="72">
+					<control type="image">
+						<left>28</left>
+						<top>23</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="aska_text">aska/icons/play-fill.png</texture>
+					</control>
+					<control type="label">
+						<left>76</left>
+						<top>0</top>
+						<width>430</width>
+						<height>72</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+					<control type="label">
+						<left>400</left>
+						<top>0</top>
+						<width>378</width>
+						<height>72</height>
+						<font>aska_info</font>
+						<textcolor>aska_dim</textcolor>
+						<align>right</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Property(info)]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="804" height="72">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>804</width>
+						<height>72</height>
+						<texture colordiffuse="FFFFFFFF" border="14">aska/r12.png</texture>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>23</top>
+						<width>26</width>
+						<height>26</height>
+						<texture colordiffuse="aska_bg">aska/icons/play-fill.png</texture>
+					</control>
+					<control type="label">
+						<left>76</left>
+						<top>0</top>
+						<width>430</width>
+						<height>72</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+						<scroll>true</scroll>
+					</control>
+					<control type="label">
+						<left>400</left>
+						<top>0</top>
+						<width>378</width>
+						<height>72</height>
+						<font>aska_info</font>
+						<textcolor>FF44476B</textcolor>
+						<align>right</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Property(info)]</label>
+					</control>
+				</focusedlayout>
+			</control>
+		</control>
+	</controls>
+</window>

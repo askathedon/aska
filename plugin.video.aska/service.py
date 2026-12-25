@@ -1,0 +1,102 @@
+import json
+import os
+import sys
+import time
+
+import xbmc
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
+from aska import loader, store  # noqa: E402
+
+EVERY = 6 * 3600     # Quellen alle sechs Stunden neu lesen
+START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
+FINISHED = 0.93
+
+
+class Player(xbmc.Player):
+    """Merkt sich die Position aller Titel, die über Aska gestartet wurden."""
+
+    def __init__(self):
+        super().__init__()
+        self.play_info = None
+        self.position = self.duration = 0
+
+    def onAVStarted(self):
+        self.finish(False)
+        window = loader.home()
+        raw = window.getProperty('aska.play')
+        window.clearProperty('aska.play')
+        if not raw:
+            return
+        info = json.loads(raw)
+        if time.time() - info['at'] > START_WINDOW:
+            return
+        self.play_info, self.position, self.duration = info, 0, 0
+        if info.get('resume', 0) > 5:
+            try:
+                self.seekTime(info['resume'])
+                self.position = info['resume']
+            except RuntimeError:
+                pass
+
+    def tick(self):
+        if self.play_info:
+            try:
+                if self.isPlayingVideo():
+                    self.position, self.duration = self.getTime(), self.getTotalTime()
+            except RuntimeError:
+                pass
+
+    def finish(self, ended):
+        info, self.play_info = self.play_info, None
+        if not info or not self.duration:
+            return
+        entry = store.title(info['key'])
+        ended = ended or self.position / self.duration >= FINISHED
+        if entry and (ended or self.position > 30):
+            store.save_progress(entry, info, self.position, self.duration, ended)
+            loader.bump_history()
+
+    def onPlayBackStopped(self):
+        self.finish(False)
+
+    def onPlayBackEnded(self):
+        self.finish(True)
+
+    def onPlayBackError(self):
+        self.finish(False)
+
+
+class Monitor(xbmc.Monitor):
+    wanted = True
+
+    def onNotification(self, sender, method, data):
+        if sender == store.ADDON_ID and method.endswith('refresh'):
+            self.wanted = True
+
+
+def main():
+    monitor, player = Monitor(), Player()
+    window = loader.home()
+    for name in ('movies', 'series', 'anime'):
+        window.setProperty('aska.genre.' + name, 'all')
+    window.setProperty('aska.anime', 'anime_series')
+    if not window.getProperty('aska.section'):
+        window.setProperty('aska.section', 'start')
+    loader.publish()
+    loader.bump_history()
+    window.setProperty('aska.ready', '1')
+    last = time.time()
+    while not monitor.waitForAbort(1):
+        player.tick()
+        due = time.time() - last > EVERY and not player.isPlaying()
+        if monitor.wanted or due:
+            monitor.wanted, last = False, time.time()
+            try:
+                loader.refresh(monitor.abortRequested)
+            except Exception as error:  # der Dienst muss weiterlaufen
+                loader.log('Einlesen fehlgeschlagen: %r' % error, xbmc.LOGERROR)
+    player.finish(False)
+
+
+main()

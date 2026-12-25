@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erzeugt von tools/make_xml.py -->
+<includes>
+	<variable name="AskaFavIcon">
+		<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>
+		<value>aska/icons/heart.png</value>
+	</variable>
+</includes>

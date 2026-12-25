@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<colors>
+	<color name="primary_background">FF0A0B1A</color>
+	<color name="secondary_background">00FFFFFF</color>
+	<color name="dialog_tint">FF181A33</color>
+	<color name="background">FF0A0B1A</color>
+	<color name="bg_image">FF909090</color>
+	<color name="bg_overlay">20FFFFFF</color>
+	<color name="black">FF000000</color>
+	<color name="white">FFF3F3FA</color>
+	<color name="grey">FFA9ABC6</color>
+	<color name="blue">FFB9AEFF</color>
+	<color name="red">FFCE4421</color>
+	<color name="button_focus">FF5A3DF0</color>
+	<color name="button_alt_focus">805A3DF0</color>
+	<color name="text_shadow">22000000</color>
+	<color name="border_alpha">60FFFFFF</color>
+	<color name="disabled">40FFFFFF</color>
+	<color name="selected">FFB9AEFF</color>
+	<color name="invalid">FFFF0000</color>
+	<!-- Aska -->
+	<color name="aska_bg">FF0A0B1A</color>
+	<color name="aska_panel">FF15172E</color>
+	<color name="aska_field">FF22243F</color>
+	<color name="aska_dialog">FF181A33</color>
+	<color name="aska_violet">FF5A3DF0</color>
+	<color name="aska_violet_light">FFB9AEFF</color>
+	<color name="aska_bar">FF7C62FF</color>
+	<color name="aska_text">FFF3F3FA</color>
+	<color name="aska_soft">FFD5D6E6</color>
+	<color name="aska_dim">FFA9ABC6</color>
+	<color name="aska_key">12FFFFFF</color>
+	<color name="aska_button">24FFFFFF</color>
+	<color name="aska_line">FF44476B</color>
+	<color name="aska_star">FFFFCC57</color>
+</colors>

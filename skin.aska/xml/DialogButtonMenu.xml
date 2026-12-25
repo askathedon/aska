@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Erzeugt von tools/make_xml.py -->
+<window>
+	<defaultcontrol always="false">9000</defaultcontrol>
+	<controls>
+		<control type="image">
+			<left>-40</left>
+			<top>-40</top>
+			<width>2000</width>
+			<height>1160</height>
+			<texture colordiffuse="CC05060F">aska/white.png</texture>
+		</control>
+		<control type="group">
+			<left>660</left>
+			<top>275</top>
+			<width>600</width>
+			<height>530</height>
+			<control type="image">
+				<left>0</left>
+				<top>0</top>
+				<width>600</width>
+				<height>530</height>
+				<texture colordiffuse="aska_dialog" border="26">aska/r24.png</texture>
+			</control>
+			<control type="label">
+				<left>44</left>
+				<top>34</top>
+				<width>500</width>
+				<height>60</height>
+				<font>aska_dialog</font>
+				<textcolor>aska_text</textcolor>
+				<align>left</align>
+				<aligny>center</aligny>
+				<label>Ausschalten</label>
+			</control>
+			<control type="list" id="9000">
+				<left>44</left>
+				<top>112</top>
+				<width>512</width>
+				<height>390</height>
+				<onleft>noop</onleft>
+				<onright>noop</onright>
+				<onup>9000</onup>
+				<ondown>9000</ondown>
+				<orientation>vertical</orientation>
+				<itemlayout width="512" height="78">
+					<control type="image">
+						<left>26</left>
+						<top>24</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_text" background="true">$INFO[ListItem.Icon]</texture>
+					</control>
+					<control type="label">
+						<left>80</left>
+						<top>0</top>
+						<width>420</width>
+						<height>78</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</itemlayout>
+				<focusedlayout width="512" height="78">
+					<control type="image">
+						<left>0</left>
+						<top>0</top>
+						<width>512</width>
+						<height>78</height>
+						<texture colordiffuse="FFFFFFFF" border="14">aska/r12.png</texture>
+					</control>
+					<control type="image">
+						<left>26</left>
+						<top>24</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_bg" background="true">$INFO[ListItem.Icon]</texture>
+					</control>
+					<control type="label">
+						<left>80</left>
+						<top>0</top>
+						<width>420</width>
+						<height>78</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>$INFO[ListItem.Label]</label>
+					</control>
+				</focusedlayout>
+				<content>
+					<item>
+						<label>Kodi beenden</label>
+						<icon>aska/icons/log-out.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Quit()</onclick>
+						<visible>System.ShowExitButton</visible>
+					</item>
+					<item>
+						<label>Energie sparen</label>
+						<icon>aska/icons/moon.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Suspend()</onclick>
+						<visible>System.CanSuspend</visible>
+					</item>
+					<item>
+						<label>Ruhezustand</label>
+						<icon>aska/icons/moon.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Hibernate()</onclick>
+						<visible>System.CanHibernate</visible>
+					</item>
+					<item>
+						<label>Gerät ausschalten</label>
+						<icon>aska/icons/power.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Powerdown()</onclick>
+						<visible>System.CanPowerDown</visible>
+					</item>
+					<item>
+						<label>Neu starten</label>
+						<icon>aska/icons/rotate-ccw.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+						<onclick>Reset()</onclick>
+						<visible>System.CanReboot</visible>
+					</item>
+					<item>
+						<label>Abbrechen</label>
+						<icon>aska/icons/x.png</icon>
+						<onclick>Dialog.Close(shutdownmenu)</onclick>
+					</item>
+				</content>
+			</control>
+		</control>
+	</controls>
+</window>

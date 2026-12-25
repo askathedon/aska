@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<addon id="plugin.video.aska" name="Aska Helfer" version="0.1.0" provider-name="Aska">
+	<requires>
+		<import addon="xbmc.python" version="3.0.1"/>
+	</requires>
+	<extension point="xbmc.python.pluginsource" library="plugin.py">
+		<provides>video</provides>
+	</extension>
+	<extension point="xbmc.python.script" library="script.py"/>
+	<extension point="xbmc.service" library="service.py"/>
+	<extension point="xbmc.addon.metadata">
+		<platform>all</platform>
+		<license>GPL-2.0-or-later</license>
+		<summary lang="de_DE">Führt Inhalte aus Video-Add-ons für den Aska-Skin zusammen</summary>
+		<summary lang="en_GB">Merges content from video add-ons for the Aska skin</summary>
+		<description lang="de_DE">Liest die Ordner, die du in Aska auswählst, fasst gleiche Titel zusammen und merkt sich, wo du aufgehört hast. Enthält selbst keine Inhalte.</description>
+		<description lang="en_GB">Reads the folders you pick in Aska, merges identical titles and remembers where you stopped. Contains no content itself.</description>
+		<assets><icon>resources/icon.png</icon></assets>
+	</extension>
+</addon>
