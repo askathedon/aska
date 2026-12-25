@@ -76,77 +76,98 @@ def suggest(addon):
     return found
 
 
-def add_folders(addon, name):
-    with Busy():
-        found = suggest(addon)
-    if found:
-        chosen, more = pick(name, found)
-        if chosen is None:
-            return False
-        changed = _save([_source(addon, name, row['file'], row['label'], area) for row, area in chosen]) if chosen else False
-        return manual(addon, name) or changed if more else changed
-    return manual(addon, name)
+def add_folders(addon, name, search=True):
+    found = []
+    if search:
+        with Busy():
+            found = suggest(addon)
+    chosen = pick(addon, name, found)
+    return _save([_source(addon, name, row['file'], row['label'], area) for row, area in chosen]) if chosen else False
 
 
-def pick(name, found):
-    """Jede Zeile reagiert sofort auf OK, damit man nicht erst zu Kodis Knopf am Rand muss.
-    -> (gewählte Ordner oder None, noch einen Ordner selbst suchen?)"""
-    on, line = [True] * len(found), 0
+def _line(label, text, icon):
+    item = xbmcgui.ListItem(label, text)
+    icon = 'special://home/addons/skin.aska/media/aska/icons/%s.png' % icon
+    item.setArt({'icon': icon, 'thumb': icon})
+    return item
+
+
+def pick(addon, name, found):
+    """Sammelliste: vorgeschlagene und selbst gesuchte Ordner, am Ende alle zusammen übernehmen.
+    Jede Zeile reagiert sofort auf OK, damit man nicht erst zu Kodis Knopf am Rand muss."""
+    found, trail = list(found), [('plugin://%s/' % addon, name)]
+    on, line, own = [True] * len(found), 0, False
+    if not found:
+        line = 1  # nichts vorgeschlagen: gleich suchen lassen
     while True:
-        rows = [('Fertig: %d Ordner übernehmen' % sum(on) if sum(on) != 1 else 'Fertig: 1 Ordner übernehmen',
-                 'Danach lädt Aska die Titel', 'check')]
-        rows += [('%s  →  %s' % (T.clean(row['label']), T.AREA_NAMES[area]),
-                  'Ausgewählt. OK wählt den Ordner ab.' if on[i] else 'Nicht ausgewählt. OK wählt den Ordner aus.',
-                  'circle-check' if on[i] else 'x') for i, (row, area) in enumerate(found)]
-        rows.append(('Anderen Ordner selbst auswählen …', 'Durch die Ordner des Add-ons blättern', 'folder'))
-        items = []
-        for label, text, icon in rows:
-            item = xbmcgui.ListItem(label, text)
-            icon = 'special://home/addons/skin.aska/media/aska/icons/%s.png' % icon
-            item.setArt({'icon': icon, 'thumb': icon})
-            items.append(item)
+        if line == len(found) + 1:
+            extra = manual(trail)
+            if extra:
+                own = True
+                same = [i for i, (row, area) in enumerate(found) if (row['file'], area) == (extra[0]['file'], extra[1])]
+                if same:
+                    on[same[0]] = True
+                else:
+                    found.append(extra)
+                    on.append(True)
+            elif not found:
+                return []
+            line = len(found) + 1
+        count = sum(on)
+        items = [_line('Fertig: 1 Ordner übernehmen' if count == 1 else 'Fertig: %d Ordner übernehmen' % count,
+                       'Danach lädt Aska die Titel', 'check')]
+        items += [_line('%s  →  %s' % (T.clean(row['label']), T.AREA_NAMES[area]),
+                        'Ausgewählt. OK wählt den Ordner ab.' if on[i] else 'Nicht ausgewählt. OK wählt den Ordner aus.',
+                        'circle-check' if on[i] else 'x') for i, (row, area) in enumerate(found)]
+        items.append(_line('Weiteren Ordner suchen …', 'Beliebig oft: Jeder Ordner kommt hier in die Liste', 'plus'))
         line = xbmcgui.Dialog().select('%s: Was soll in Aska erscheinen?' % name, items, preselect=line, useDetails=True)
-        if line < 0:
-            return None, False
-        if line in (0, len(rows) - 1):
-            return [f for f, wanted in zip(found, on) if wanted], line > 0
-        on[line - 1] = not on[line - 1]
+        if line < 0 and not (own and xbmcgui.Dialog().yesno('Aska', 'Ausgewählte Ordner übernehmen?')):
+            return []
+        if line <= 0:
+            return [f for f, wanted in zip(found, on) if wanted]
+        if line <= len(found):
+            on[line - 1] = not on[line - 1]
 
 
-def manual(addon, name, area=''):
-    if not area:
-        index = xbmcgui.Dialog().select('In welchen Bereich gehört der Ordner?', [T.AREA_NAMES[a] for a in ORDER])
-        if index < 0:
-            return False
-        area = ORDER[index]
-    folder = browse('plugin://%s/' % addon, name, area)
+def manual(trail):
+    """-> (Ordner, Bereich) oder None. trail merkt sich die Stelle, damit der Nachbarordner nicht weit weg ist."""
+    folder = browse(trail)
     if not folder:
-        return False
-    return _save([_source(addon, name, folder[0], folder[1], area)])
+        return None
+    path, label = folder
+    guess = T.guess_area(label)
+    index = xbmcgui.Dialog().select('Wohin gehört „%s“?' % label, [T.AREA_NAMES[a] for a in ORDER],
+                                    preselect=ORDER.index(guess) if guess in ORDER else 0)
+    return ({'file': path, 'label': label}, ORDER[index]) if index >= 0 else None
 
 
-def browse(path, name, area):
-    trail = [(path, name)]
-    while trail:
+def browse(trail):
+    while True:
         path, label = trail[-1]
         with Busy():
             rows = loader.folder(path)
         if rows is None:
             xbmcgui.Dialog().ok('Aska', 'Das Add-on hat nicht geantwortet. Öffne es einmal normal und prüfe, '
                                         'ob es funktioniert oder eine Anmeldung braucht.')
+            if len(trail) == 1:
+                return None
             trail.pop()
             continue
         folders = [r for r in rows if r.get('filetype') == 'directory']
-        options = ['[B]✓  Diesen Ordner für „%s“ nehmen (%d Einträge)[/B]' % (T.AREA_NAMES[area], len(rows))]
-        options += [T.clean(r['label']) for r in folders]
-        index = xbmcgui.Dialog().select(label, options)
+        items = [_line('Diesen Ordner nehmen', '%s, %d Einträge' % (label, len(rows)), 'check')]
+        items += [_line(T.clean(r['label']), 'Ordner öffnen', 'folder') for r in folders]
+        line = 1 if len(trail) == 1 and folders else 0  # im Hauptmenü will man fast immer weiter hinein
+        index = xbmcgui.Dialog().select(label, items, preselect=line, useDetails=True)
         if index < 0:
+            if len(trail) == 1:
+                return None
             trail.pop()
         elif index == 0:
+            if len(trail) > 1:
+                trail.pop()
             return path, label
         else:
             trail.append((folders[index - 1]['file'], T.clean(folders[index - 1]['label'])))
-    return None
 
 
 def edit(group):
@@ -164,7 +185,7 @@ def edit(group):
     if index == 0:
         sources = [dict(s, on=not active) if s['addon'] == group['addon'] else s for s in sources]
     elif choice == 'Ordner hinzufügen':
-        return manual(group['addon'], group['name'])
+        return add_folders(group['addon'], group['name'], search=False)
     elif index == len(options) - 1:
         if not xbmcgui.Dialog().yesno('Quelle entfernen', '%s aus Aska entfernen? Das Add-on selbst bleibt installiert.'
                                       % group['name']):
