@@ -6526,7 +6526,7 @@
 			<control type="group" id="5760">
 				<left>0</left>
 				<top>0</top>
-				<visible>System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready))</visible>
+				<visible>System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)</visible>
 				<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>
 				<control type="label">
 					<left>158</left>
@@ -6856,7 +6856,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -6949,7 +6949,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7042,7 +7042,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7135,7 +7135,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7228,7 +7228,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7321,7 +7321,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7414,7 +7414,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>
@@ -7507,7 +7507,7 @@
 					<texturenofocus/>
 					<onleft>noop</onleft>
 					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
-					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
+					<onright condition="System.AddonIsEnabled(plugin.video.aska) + !!String.IsEmpty(Window(home).Property(aska.ready)) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
 					<onright condition="String.IsEqual(Window(home).Property(aska.section),movies)">6000</onright>

@@ -280,6 +280,8 @@ def build_home():
         + label(158, 376, 900, 170, 'Installiere die Datei plugin.video.aska und starte Kodi neu. Ohne sie kann Aska keine Inhalte anzeigen.', 'aska_body', 'aska_soft', kind='textbox')
         + button(5751, 158, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(9000, 'noop', 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=570),
         id=5750, vis=f'!{helper}')
+    # Sind schon Titel da, zeigt die Startseite sie. Ein alter Helfer meldet sich nach gelöschten Merkwerten nicht wieder bereit
+    waits = f'{helper} + !{ready} + {none}'
     status = HOME % 'aska.step'
     error = HOME % 'aska.error'
     waiting = group(
@@ -291,7 +293,7 @@ def build_home():
         + button(5761, 158, 330, 'Erneut starten', 'aska/icons/rotate-ccw.png', moves(9000, 5762, 'noop', 'noop'), 'RunScript(plugin.video.aska,action=start)', y=620)
         + button(5762, 504, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(5761, 5763, 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=620)
         + button(5763, 860, 370, 'Kodi-Einstellungen', 'aska/icons/settings.png', moves(5762, 'noop', 'noop', 'noop'), 'ActivateWindow(settings)', y=620),
-        id=5760, vis=f'{helper} + !{ready}', extra='<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>')
+        id=5760, vis=waits, extra='<animation effect="fade" start="0" end="100" delay="2500" time="200">Visible</animation>')
     home = group(backdrop(f'$INFO[{f}.Art(fanart)]', deep)
                  + items('poster', 5900, -3000, 0, 300, '', content=f'{P}list=featured{REV}')
                  + rows(5000, body, 0, 1080, vis=f'Integer.IsGreater({HOME % "aska.titles"},0)'), id=5999, vis=start, extra=IN)
@@ -313,7 +315,7 @@ def build_home():
                  + label(158, 170, 1100, 100, 'Noch keine Favoriten. Öffne einen Titel und wähle „Favorit“.', 'aska_body', 'aska_soft', kind='textbox', vis='Integer.IsEqual(Container(4100).NumItems,0) + !Container(4100).IsUpdating'),
                  id=4999, vis=f'String.IsEqual({HOME % "aska.section"},favs)', extra=IN)
     is_ = lambda s: f'String.IsEqual({HOME % "aska.section"},{s})'
-    right = [(f'!{helper}', 5750), (f'!{ready}', 5760), (f'{start} + {none}', 5700), (start, 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
+    right = [(f'!{helper}', 5750), (waits, 5760), (f'{start} + {none}', 5700), (start, 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
     def nothing(sec, text):
         empty = lambda area: f'String.IsEqual({HOME % ("aska.count." + area)},0)'
         vis = empty(sec) if sec != 'anime' else ' | '.join(f'[String.IsEqual({HOME % "aska.anime"},{a}) + {empty(a)}]' for a in ('anime_series', 'anime_movies'))
