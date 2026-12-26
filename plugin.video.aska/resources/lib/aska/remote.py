@@ -27,6 +27,7 @@ from . import titles as T
 
 PORT = 8765
 PAGE = 60           # Titel je Nachladen
+CHOICES = 60        # so viele Zeilen einer Auswahl zeigt das Handy höchstens
 KEEP = 600          # so lange gelten gelesene Staffeln und Folgen
 IMAGES = 4          # so viele Bilder gleichzeitig, der Fernseher soll flüssig bleiben
 FILES = {'': ('index.html', 'text/html; charset=utf-8'), 'app.webmanifest': ('app.webmanifest', 'application/manifest+json'),
@@ -261,6 +262,31 @@ class Pages:
 KEYS = {'up': 'Up', 'down': 'Down', 'left': 'Left', 'right': 'Right', 'ok': 'Select', 'back': 'Back'}
 
 
+def choice():
+    """Fragt ein Add-on beim Starten auf dem Fernseher etwas ab, zum Beispiel den Anbieter? -> Titel, Nummer der Liste und ihre Zeilen"""
+    if not xbmc.getCondVisibility('Window.IsActive(selectdialog)'):
+        return None
+    box = next((n for n in (3, 6) if xbmc.getCondVisibility('Control.IsVisible(%d)' % n)), 0)
+    count = xbmc.getInfoLabel('Container(%d).NumItems' % box)
+    row = lambda n, what: T.clean(xbmc.getInfoLabel('Container(%d).ListItemAbsolute(%d).%s' % (box, n, what)))
+    rows = [(row(n, 'Label'), row(n, 'Label2')) for n in range(min(int(count), CHOICES))] if box and count.isdigit() else []
+    return {'title': T.clean(xbmc.getInfoLabel('Control.GetLabel(1)')), 'box': box, 'rows': rows}
+
+
+def choose(index, label):
+    """Drückt auf dem Fernseher genau diese Zeile. Steht dort inzwischen etwas anderes, passiert nichts."""
+    found = choice()
+    if not found or not 0 <= index < len(found['rows']) or found['rows'][index][0] != label:
+        return False
+    xbmc.executebuiltin('SetFocus(%d,%d,absolute)' % (found['box'], index))
+    for _ in range(20):
+        xbmc.sleep(50)
+        if xbmc.getInfoLabel('Container(%d).CurrentItem' % found['box']) == str(index + 1):
+            loader.rpc('Input.Select')
+            return True
+    return False
+
+
 class Control:
     """Was das Handy auslöst. player: der Player des Dienstes, er weiß, was gerade läuft."""
 
@@ -409,6 +435,9 @@ class Control:
         elif what in ('louder', 'softer'):
             now = (loader.rpc('Application.GetProperties', properties=['volume']) or {}).get('volume', 100)
             loader.rpc('Application.SetVolume', volume=max(0, min(100, now + (5 if what == 'louder' else -5))))
+        elif what == 'choose':
+            if not choose(int(value), args.get('label', '')):
+                self.say('Das hat nicht geklappt.')
         elif what == 'fav':
             entry = store.title(args.get('key', ''))
             if entry:
@@ -418,6 +447,8 @@ class Control:
             can = xbmc.getCondVisibility
             xbmc.executebuiltin('Powerdown' if can('System.CanPowerDown') else 'Suspend' if can('System.CanSuspend') else 'Quit')
         elif what == 'stop':
+            if (self.wish or loader.home().getProperty('aska.play')) and xbmc.getCondVisibility('Window.IsActive(selectdialog)'):
+                loader.rpc('Input.Back')   # die Frage nach dem Anbieter bliebe sonst offen
             self.job += 1   # auch, was gerade erst gesucht wird
             self.wish = None
             loader.home().clearProperty('aska.play')
@@ -453,7 +484,7 @@ class Control:
                 info = json.loads(raw)
                 entry = store.title(info['key'])
                 wish = {'title': entry['title'], 'sub': lists.episode_code(info.get('episode')), 'image': wide(entry)} if entry else {'title': '', 'sub': '', 'image': ''}
-            return dict(out, loading=True, ask=bool(xbmc.getCondVisibility('Window.IsActive(selectdialog)')), title=wish['title'], sub=wish['sub'], image=wish['image'])
+            return dict(out, loading=True, ask=choice(), title=wish['title'], sub=wish['sub'], image=wish['image'])
         try:
             if not player.isPlayingVideo():
                 return out

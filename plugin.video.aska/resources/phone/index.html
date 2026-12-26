@@ -165,6 +165,8 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:v
 #spuren .leiste{padding:10px 0 4px;font-size:18px}
 #spuren h2{font-size:15px;color:var(--dim);margin:16px 0 4px;font-weight:600}
 .wahl{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;font-size:17px;border-top:1px solid #ffffff14}
+.wahl>span{padding:8px 0;text-align:left;overflow-wrap:anywhere}
+.wahl small{display:block;font-size:14px;color:var(--dim)}
 .wahl svg{color:var(--light)}
 .steuer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 #seite,.reihe,.chips{-webkit-overflow-scrolling:touch}
@@ -374,12 +376,26 @@ async function poll(){
       const was=film
       film=s.playing||s.loading?s:null
       if(film&&target!=null)film.pos=target
+      asked()
       if(!film){if(was){sheet('#fern',false);sheet('#spuren',false);refresh()}mini()}
-      else if(!was||['title','sub','loading','ask','paused','intro','next','image'].some(k=>was[k]!=film[k])){remote();mini();if(was&&was.sub!=film.sub)refresh()}
+      else if(!was||['title','sub','loading','paused','intro','next','image'].some(k=>was[k]!=film[k])||!was.ask!=!film.ask){remote();mini();if(was&&was.sub!=film.sub)refresh()}
       else stand()
     }
   }catch{}
   look(film?.loading?600:1000)}
+// Fragt ein Add-on nach dem Anbieter, kommt die Auswahl aufs Handy
+let question=''
+function asked(){
+  const a=film?.loading&&film.ask,now=a?.rows?.length?JSON.stringify(a):''
+  if(now==question)return
+  if(question&&!now&&$('#spuren [data-choose]'))sheet('#spuren',false)
+  question=now
+  if(now)options()}
+function options(){
+  const a=film?.ask;if(!a?.rows?.length)return
+  $('#spuren').innerHTML=`<div><div class="leiste"><span>${esc(a.title)||'Bitte wählen'}</span><button class="rund" data-shut="#spuren" aria-label="Schließen">${icon('x')}</button></div>
+    ${a.rows.map(([n,m],i)=>`<button class="wahl" data-choose="${i}"><span>${esc(n)}${m?`<small>${esc(m)}</small>`:''}</span></button>`).join('')}</div>`
+  $('#spuren>div').scrollTop=0;sheet('#tvblatt',false);sheet('#spuren',true)}
 function refresh(){   // Gesehenes und „Weiterschauen“ nachziehen
   if(where=='start')views.start(turn).catch(()=>{})
   else if(where.startsWith('title/')&&shown?.series&&shown.tabs.length)episodes(turn)}
@@ -394,7 +410,7 @@ function remote(){
   if(!film)return
   const off=film.loading?'disabled':''
   $('#fern').innerHTML=`<div class="leiste"><button class="rund" data-close aria-label="Schließen">${icon('chevron-down')}</button><span>${film.loading?'Startet …':'Läuft auf dem Fernseher'}</span><button class="rund" data-tv aria-label="Dein Fernseher">${icon('tv')}</button></div>
-  <div class="szene">${pic(film.image,1)}${film.loading?'<span><i class="kreis"></i>'+(film.ask?'Bitte auf dem Fernseher wählen':'Wird auf dem Fernseher geladen')+'</span>':film.paused?`<span>${icon('pause',1)}Pause</span>`:''}</div>
+  <div class="szene">${pic(film.image,1)}${film.loading?'<span><i class="kreis"></i>'+(film.ask?film.ask.rows.length?'<button class="knopf" data-options>Auswahl öffnen</button>':'Bitte auf dem Fernseher wählen':'Wird auf dem Fernseher geladen')+'</span>':film.paused?`<span>${icon('pause',1)}Pause</span>`:''}</div>
   <div class="steuer"><div><h1>${esc(film.title)}</h1><span class="meta">${esc(film.sub)||'&nbsp;'}</span></div>
   <div><input type="range" id="stelle" min="0" max="${film.length||1}" value="${film.pos||0}" aria-label="Stelle im Video" ${off}><div class="zeit"><span id="jetzt"></span><span id="rest"></span></div></div>
   <div class="gross"><button data-jump="-10" aria-label="10 Sekunden zurück" ${off}>${icon('rotate-ccw')}<b>10</b></button><button class="mitte" data-pause aria-label="${film.paused?'Weiter':'Pause'}" ${off}>${icon(film.paused?'play':'pause',1)}</button><button data-jump="10" aria-label="10 Sekunden vor" ${off}>${icon('rotate-cw')}<b>10</b></button></div>
@@ -477,6 +493,8 @@ document.addEventListener('click',e=>{
   else if('shut'in d)sheet(d.shut,false)
   else if('do'in d)send({do:d.do})
   else if('siri'in d)siri()
+  else if('options'in d)options()
+  else if('choose'in d){sheet('#spuren',false);send({do:'choose',value:+d.choose,label:film?.ask?.rows[d.choose]?.[0]})}
   else if('copy'in d)copy(d.copy)
   else if('say'in d)say(word)
   else if(film){
