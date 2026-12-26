@@ -83,15 +83,22 @@ class Player(xbmc.Player):
             loader.home().clearProperty('aska.now.intro')
 
     def opening(self, info):
-        """„Intro überspringen“: Der Skin springt um so viele Sekunden, wie in aska.now.intro stehen."""
+        """„Intro überspringen“: Steht in aska.now.intro etwas, zeigt der Skin den Knopf."""
         window = loader.home()
         learner = self.learner
         if learner:
-            pressed = bool(window.getProperty('aska.now.skip'))
+            go = bool(window.getProperty('aska.now.go'))
+            pressed = go or bool(window.getProperty('aska.now.skip'))   # skip: der Skin bis 0.3.4 springt selbst
             if pressed:
+                window.clearProperty('aska.now.go')
                 window.clearProperty('aska.now.skip')
+            if go:
+                learner.restart()
+            learner.look(self.position, not xbmc.getCondVisibility('Player.Caching | Player.Seeking'))
             if learner.done(pressed):
-                loader.log('Intro dieser Serie: %d Sekunden' % intro.length(info['key']))
+                loader.log('Intro dieser Serie: %.1f Sekunden' % intro.length(info['key']))
+            if go:
+                self.leap(intro.length(info['key']))
             if learner.over:
                 self.over = (info['key'], info['episode'].get('id'))
         seconds = intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
@@ -99,11 +106,19 @@ class Player(xbmc.Player):
         if window.getProperty('aska.now.intro') != text:
             window.setProperty('aska.now.intro', text)
 
+    def leap(self, seconds):
+        """seekTime() trifft die Stelle genau, der Befehl Seek() landet erst am nächsten Einstiegspunkt des Videos."""
+        try:
+            if seconds:
+                self.seekTime(min(self.getTime() + seconds, self.getTotalTime() - 5))
+        except RuntimeError:
+            pass
+
     def onPlayBackSeek(self, at, offset):
         if self.own:
             self.own = 0
         elif self.learner and (at - offset) / 1000 < INTRO:
-            self.learner.jump(offset / 1000)
+            self.learner.jump((at - offset) / 1000, at / 1000)
 
     @staticmethod
     def works(info):

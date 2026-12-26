@@ -139,7 +139,7 @@ class Intro(unittest.TestCase):
         intro.tidy()                                      # nur einmal
         self.assertEqual(intro.length('a1'), 85)
         early = intro.Learner('s2')
-        early.jump(90)
+        early.jump(100, 190)
         self.assertFalse(early.done(False))
         self.assertTrue(early.done(False, True))         # sofort danach aufgehört
         self.assertEqual(intro.length('s2'), 90)
@@ -147,28 +147,73 @@ class Intro(unittest.TestCase):
         later = intro.Learner('s2')
         later.done(False)
         self.assertFalse(later.over)
-        later.jump(30)
+        later.jump(10, 40)
         later.done(False, True)
         self.assertFalse(later.over)                     # nur ein Stück vorgespult: Knopf bleibt
         later.done(True)
         self.assertTrue(later.over)
 
-        def skip(*jumps, button=False):
-            one = intro.Learner('s1')
-            for jump in jumps:
-                one.jump(jump)
-                self.assertFalse(one.done(button))
-                now[0] += 4
-            now[0] += intro.REST
+    def test_where_it_really_lands(self):
+        store.write('intros', {})
+
+        def watch(one, at, seconds, calm=True):
+            for _ in range(int(seconds * 5)):
+                one.look(at, calm)
+                self.assertFalse(one.done(False))
+                at, now[0] = at + .2, now[0] + .2
+            return at
+
+        def skip(*jumps, start=100.0, button=False, more=3, wait=0):
+            """jumps: (gewollt, wirklich)"""
+            one, at = intro.Learner('s1'), start
+            if button:
+                one.restart()
+            for wanted, real in jumps:
+                one.jump(at, at + wanted)
+                if wait:
+                    watch(one, at, wait, False)          # lädt noch
+                at = watch(one, at + real, more)
+            for _ in range(int(intro.REST * 5) + 5):
+                one.look(at, True)
+                at, now[0] = at + .2, now[0] + .2
             return one.done(False)
-        self.assertFalse(skip(600))                     # weit vorgespult: kein Intro
-        self.assertFalse(skip(-10))
-        self.assertTrue(skip(30, -10, button=True))
-        self.assertEqual(intro.length('s1'), 20)
-        self.assertFalse(skip(60))                      # Vorspulen ohne Knopf ändert nichts mehr
-        self.assertFalse(skip(20, button=True))         # passt schon
-        self.assertTrue(skip(20, 10, button=True))
-        self.assertEqual(intro.length('s1'), 30)
+
+        self.assertFalse(skip((600, 600)))               # weit vorgespult: kein Intro
+        self.assertFalse(skip((-10, -12)))
+        self.assertTrue(skip((30, 34), (30, 33)))        # Kodi landet weiter, dazwischen 3 s geschaut
+        self.assertAlmostEqual(intro.length('s1'), 34 + 3 + 33, delta=.3)
+        store.write('intros', {'s1': 80})
+        self.assertFalse(skip((60, 60)))                 # Vorspulen ohne Knopf ändert nichts mehr
+        self.assertFalse(skip((80, 80), button=True))    # passt schon
+        self.assertEqual(intro.length('s1'), 80)
+        self.assertTrue(skip((80, 80), (10, 14), button=True))
+        self.assertAlmostEqual(intro.length('s1'), 97, delta=.3)
+        self.assertTrue(skip((97, 97), (-10, -14), button=True, wait=4))
+        self.assertAlmostEqual(intro.length('s1'), 97 + 3 - 14, delta=.3)
+        store.write('intros', {'s1': 80})
+        self.assertFalse(skip((80, 80), (-10, 0), button=True, more=5))          # verschluckter Tastendruck zählt nicht
+        self.assertTrue(skip((80, 80), (-20, 0), (-20, -20), button=True, more=5))
+        self.assertAlmostEqual(intro.length('s1'), 80 + 5 + 5 - 20, delta=.3)
+        slow = intro.Learner('s1')                       # sechs Sekunden steht alles, dann kommt das Bild
+        slow.restart()
+        slow.jump(100, 180)
+        slow.done(False)
+        for at in [100] * 30 + [183 + n * .2 for n in range(10)]:
+            slow.look(at, True)
+            now[0] += .2
+        self.assertEqual((slow.end, slow.target), (183, None))
+        for real in (91, 99, 94.8):                      # meldet erst das Ziel, dann die echte Stelle
+            quick = intro.Learner('s1')
+            quick.jump(105 if real < 95 else 85, 95)
+            for at in [95, 95] + [real] * 8:             # Pause: die Zeit steht
+                now[0] += .15
+                quick.look(at, True)
+            self.assertEqual((quick.end, quick.target), (real, None))
+        one = intro.Learner('s1')                        # vor dem Knopf gespult: gehört nicht dazu
+        one.jump(10, 40)
+        one.restart()
+        one.jump(45, 125)
+        self.assertEqual(one.start, 45)
 
 
 class Ausblenden(unittest.TestCase):

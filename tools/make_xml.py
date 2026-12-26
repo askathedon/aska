@@ -567,7 +567,7 @@ def build_player():
     left = (round_(601, 'rewind', 'StepBack', can) + round_(602, 'toggle', 'PlayerControl(Play)', 'Player.PauseEnabled') + round_(606, 'fast-forward', 'StepForward', can)
             + round_(603, 'square', 'PlayerControl(Stop)'))
     pill_ = lambda id, w, text, icon, click, vis='': button(id, 0, w, text, f'aska/icons/{icon}.png', go(id), click, vis, y=6)
-    right = (pill_(610, 330, 'Intro überspringen', 'fast-forward', [f'Seek($INFO[{now("intro")}])', 'SetProperty(aska.now.skip,1,home)', 'Dialog.Close(videoosd)'], intro)
+    right = (pill_(610, 330, 'Intro überspringen', 'fast-forward', ['SetProperty(aska.now.go,1,home)', 'Dialog.Close(videoosd)'], intro)
              + pill_(611, 284, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
              + pill_(612, 180, 'Sender', 'tv', 'ActivateWindow(PVROSDChannels)', live)
              + pill_(614, 222, 'Untertitel', 'captions', 'RunScript(plugin.video.aska,action=subtitles)', subs)
