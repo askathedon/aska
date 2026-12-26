@@ -103,7 +103,7 @@ class Detail(Window):
         saved = store.progress(entry['key']) or {}
         names = [s['name'] for s in entry['src']]
         self.source = names.index(saved['source']) if saved.get('source') in names else 0
-        self.tabs, self.episodes, self.links, self.tab, self.job = [], [], [], 0, 0
+        self.tabs, self.episodes, self.links, self.tab, self.job, self.steps = [], [], [], 0, 0, 0
         return self
 
     # Aufbau ------------------------------------------------------------------------------
@@ -284,6 +284,26 @@ class Detail(Window):
             box.selectItem(current)
 
     # Bedienung ---------------------------------------------------------------------------
+    def onAction(self, action):
+        super().onAction(action)
+        if self.is_series:   # wer kurz auf einer Folge stehen bleibt, startet sie wohl gleich
+            self.steps += 1
+            timer = threading.Timer(1, self.warm, (self.steps,))
+            timer.daemon = True
+            timer.start()
+
+    def warm(self, step):
+        """Holt die Links der markierten Folge schon jetzt."""
+        from . import play
+        try:
+            if step != self.steps or self.getFocusId() != 400 or xbmc.getCondVisibility('Player.HasVideo'):
+                return
+            episode = self.episodes[self.getControl(400).getSelectedPosition()]
+            if episode['dir']:
+                play.links(episode['path'])
+        except (RuntimeError, IndexError):   # Fenster zu oder andere Staffel
+            pass
+
     def clicked(self, control):
         from . import play
         saved = store.progress(self.entry['key']) or {}

@@ -1,5 +1,6 @@
 """Hält die Titellisten aktuell und merkt sich, wo man aufgehört hat."""
 import json
+import os
 import threading
 import time
 
@@ -15,6 +16,7 @@ ALONE = 4 * 3600     # so lange keine Taste gedrückt: vermutlich schläft jeman
 INTRO = 600          # so lange nach Beginn einer Folge gibt es „Intro überspringen“
 WORKS = 60           # läuft ein Link so lange, funktioniert er
 QUIET = 3            # so lange passiert nach dem Start gar nichts: der Link geht nicht
+AHEAD = 180          # so lange vor dem Ende bereitet Aska die nächste Folge vor
 
 
 class Player(xbmc.Player):
@@ -26,6 +28,7 @@ class Player(xbmc.Player):
         self.position = self.duration = 0
         self.over = None   # Folge, deren Intro schon übersprungen ist
         self.learner, self.own = None, 0   # own: so viele Sprünge macht Aska gleich selbst
+        self.ahead = None   # die vorbereitete nächste Folge
         self.begun = 0   # Startzeit des letzten Versuchs, der ein Bild brachte
 
     def onAVStarted(self):
@@ -60,6 +63,7 @@ class Player(xbmc.Player):
         „Zurück“ im Player beendet es und merkt sich die Stelle, Kodi ließe es sonst im Hintergrund weiterlaufen."""
         shown, gone, learner = 0, 0, self.learner
         good, more = False, bool(info.get('queue')) or not info.get('episode')
+        prepared = not info.get('episode')
         while self.play_info is info and not xbmc.Monitor().abortRequested():
             if xbmc.getCondVisibility('VideoPlayer.IsFullscreen'):
                 shown, gone = 1, 0
@@ -76,6 +80,13 @@ class Player(xbmc.Player):
             if not more and self.position - info.get('resume', 0) > 20:
                 more = True
                 threading.Thread(target=self.look_ahead, args=(info,), daemon=True).start()
+            if not prepared and info.get('queue') and self.duration and self.duration - self.position < min(AHEAD, self.duration / 3):
+                prepared = True
+                if xbmc.getGlobalIdleTime() + AHEAD < ALONE:
+                    threading.Thread(target=self.prepare, args=(info,), daemon=True).start()
+            if self.ahead and self.duration and self.position > self.duration - 1 and xbmc.getGlobalIdleTime() < ALONE:
+                play.go_ahead(self.ahead)   # solange das Bild noch steht: So blitzt die Startseite nicht auf
+                self.ahead = None
             xbmc.sleep(150)
         if learner:   # gleich nach dem Überspringen aufgehört: trotzdem merken
             learner.done(False, True)
@@ -136,6 +147,46 @@ class Player(xbmc.Player):
             info['queue'] = queue
             self.announce(info)
 
+    def prepare(self, info):
+        """Kurz vor dem Ende: die nächste Folge samt Link holen. Klappt es nicht, geht es am Ende weiter wie immer."""
+        try:
+            entry, part, window, tried = store.title(info['key']), info['queue'][0], loader.home(), []
+            own = {'name': info['source'], 'path': info.get('own', ''), 'ids': info.get('ids')}
+            for _ in range(3):
+                target = entry and play.first(part['path'], part['dir'], tried, info.get('label', ''))
+                if not target or self.play_info is not info:
+                    return
+                tried.append(target['path'])
+                if self.fetch(target['path'], info.get('label', '')):
+                    if self.play_info is info:
+                        following = play.describe(entry, target, own, part, info['queue'][1:])
+                        self.ahead = dict(following, prepared=True)
+                        window.setProperty('aska.ahead.ready', json.dumps(self.ahead))
+                        loader.log('Nächste Folge ist vorbereitet')
+                    return
+        except Exception as error:
+            loader.log('Nächste Folge vorbereiten: %r' % error, xbmc.LOGERROR)
+
+    def fetch(self, path, like):
+        window, file, own = loader.home(), self.getPlayingFile(), str(time.time())
+        if not path.startswith('plugin://'):
+            queue = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+            queue.clear()
+            queue.add(path, xbmcgui.ListItem(path=path))
+            return True
+        window.clearProperty('aska.ahead.done')
+        window.setProperty('aska.ahead', json.dumps({'id': own, 'path': path, 'file': file, 'like': like}))
+        xbmc.executebuiltin('RunScript(%s)' % os.path.join(store.addon_path(), 'ahead.py'))
+        for _ in range(4 * 60):
+            xbmc.sleep(250)
+            done = window.getProperty('aska.ahead.done').split(' ')
+            if done[0] == own:
+                return done[1] == 'ja'
+            if not self.play_info:
+                break
+        window.clearProperty('aska.ahead')   # dauert zu lange: Das Ergebnis zählt nicht mehr
+        return False
+
     def german(self):
         """Hat das Video mehrere Tonspuren, läuft die deutsche."""
         try:
@@ -169,7 +220,9 @@ class Player(xbmc.Player):
                 pass
 
     def finish(self, ended):
-        info, self.play_info = self.play_info, None
+        info, self.play_info, self.ahead = self.play_info, None, None
+        for name in ('aska.ahead', 'aska.ahead.ready'):
+            loader.home().clearProperty(name)
         if info:
             self.announce()
         if not info or not self.duration:
@@ -187,7 +240,7 @@ class Player(xbmc.Player):
         self.finish(False)
 
     def onPlayBackEnded(self):
-        info, position, duration = self.play_info, self.position, self.duration
+        info, position, duration, ahead = self.play_info, self.position, self.duration, self.ahead
         if not info:
             return
         # Manche Anbieter zeigen statt des Videos einen kurzen Hinweis, andere brechen mittendrin ab
@@ -199,7 +252,9 @@ class Player(xbmc.Player):
             return
         if position <= WORKS:
             self.works(info)
-        if info.get('episode') and xbmc.getGlobalIdleTime() < ALONE:
+        if ahead and self.free() and xbmc.getGlobalIdleTime() < ALONE:   # früher zu Ende als angegeben
+            play.go_ahead(ahead)
+        elif info.get('episode') and xbmc.getGlobalIdleTime() < ALONE:
             threading.Thread(target=self.follow, args=(info,), daemon=True).start()
 
     def onPlayBackError(self):
@@ -232,6 +287,10 @@ class Player(xbmc.Player):
                 return
             if not crawler.online():
                 self.silent('Kein Internet.')
+                return
+            if info.get('prepared') and position <= WORKS:   # der vorbereitete Link gilt vielleicht nur kurz: denselben frisch holen
+                loader.log('Vorbereiteter Link geht nicht, noch einmal')
+                play.again(info, position)
                 return
             info = dict(info, resume=position if position > 30 else info.get('resume', 0))
             loader.log('Link geht nicht: %s, %s' % (info['source'], info.get('label') or info['key']))

@@ -1,5 +1,6 @@
 """Quelle wählen und Wiedergabe starten. Geht ein Link nicht, sucht other() den nächsten."""
 import json
+import threading
 import time
 
 import xbmc
@@ -8,15 +9,23 @@ import xbmcgui
 from . import health, loader, seasons, store
 from . import titles as T
 
+KEEP = 300  # Sekunden
 TRIES = 8   # so viele Links nacheinander, dann ist Schluss
 
 
-def _start(entry, target, own, episode=None, queue=None, resume=0, before=None):
-    """target: {path, folder, label}. before: gescheiterter Versuch, an den dieser anschließt."""
+def describe(entry, target, own, episode=None, queue=None, resume=0, before=None):
+    """Alles, was der Helfer über ein Video wissen muss. target: {path, folder, label}. before: gescheiterter Versuch, an den dieser anschließt."""
     before = before or {}
-    info = {'key': entry['key'], 'path': target['path'], 'dir': False, 'folder': target.get('folder', ''), 'label': target.get('label', ''),
+    return {'key': entry['key'], 'path': target['path'], 'dir': False, 'folder': target.get('folder', ''), 'label': target.get('label', ''),
             'source': own['name'], 'own': own.get('path', ''), 'ids': health.ids(own), 'episode': episode, 'queue': queue or [], 'resume': resume,
             'tried': before.get('tried', []) + ([before['path']] if before else []), 'at': time.time()}
+
+
+def _start(*args, **more):
+    return _launch(describe(*args, **more))
+
+
+def _launch(info):
     loader.home().setProperty('aska.play', json.dumps(info))
     # 'noresume': Aska springt selbst an die gemerkte Stelle, sonst fragt Kodi zusätzlich nach
     xbmc.executebuiltin('PlayMedia("%s",noresume)' % info['path'].replace('"', '%22'))
@@ -49,7 +58,23 @@ def choose_link(entry, links):
     return None if index < 0 else links[index]
 
 
+_kept, _lock = {}, threading.RLock()
+
+
 def links(path):
+    """Kurz gemerkt: So wartet niemand auf eine Liste, die Aska schon beim Markieren der Folge geholt hat."""
+    with _lock:
+        lock = _kept.setdefault(path, [threading.Lock(), 0, None])
+        for old in [p for p, k in _kept.items() if k[1] and time.time() - k[1] > KEEP]:
+            if old != path:
+                del _kept[old]
+    with lock[0]:   # wird sie gerade geholt, darauf warten statt noch einmal zu fragen
+        if not lock[2] or time.time() - lock[1] > KEEP:
+            lock[1:] = time.time(), _links(path)
+        return list(lock[2])
+
+
+def _links(path):
     return [c for c in loader.folder(path) or [] if not T.is_navigation(c.get('label', '')) and T.clean(c.get('label', ''))]
 
 
@@ -120,8 +145,25 @@ def follow(info, free=lambda: True):
     return free() and _start(entry, target, own, queue[0], queue[1:])
 
 
+def go_ahead(info):
+    """Startet die vorbereitete Folge. Sie wartet schon fertig in Kodis Wiedergabeliste."""
+    loader.home().clearProperty('aska.ahead.ready')
+    loader.home().setProperty('aska.play', json.dumps(dict(info, at=time.time())))
+    xbmc.Player().play(xbmc.PlayList(xbmc.PLAYLIST_VIDEO), startpos=0)   # wechselt, ohne das laufende Video vorher zu beenden
+    return True
+
+
+def again(info, position=0):
+    """Denselben Link noch einmal auf dem normalen Weg starten."""
+    info = {k: v for k, v in info.items() if k != 'prepared'}
+    return _launch(dict(info, at=time.time(), resume=position if position > 30 else info.get('resume', 0)))
+
+
 def following():
     """„Nächste Folge“ im Player."""
+    ready = json.loads(loader.home().getProperty('aska.ahead.ready') or '{}')
+    if ready:   # schon vorbereitet: ohne Umweg weiter
+        return go_ahead(ready)
     return follow(store.read('now', {}))
 
 
