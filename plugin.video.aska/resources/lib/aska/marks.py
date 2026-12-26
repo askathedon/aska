@@ -24,6 +24,8 @@ EARLY = (3, 6, 9, 12, 0)       # zur Auswahl in den Einstellungen, vorn der Stan
 SAME = 3                       # so nah beieinander ist es dieselbe Fassung
 SHIFT = 15                     # fehlt so wenig, wurde vermutlich vorn gekürzt
 OPENING = 90                   # so lang ist das Intro eines Anime
+STEP = 20                      # AniSkip nennt nur Fassungen, deren Länge höchstens etwa so weit abweicht
+LOG = 10                       # so viele Folgen stehen in der Übersicht
 PREVIEW = 35                   # was nach dem Abspann noch kommt, ist so kurz nur die Vorschau
 VERSION = 2          # ältere Einträge ohne Treffer werden neu gesucht
 _ADDED = re.compile(r'\s*[(\[]?\b(?:(?:19|20)\d\d(?=[)\]])|(?:ger(?:man)?|deutsch|eng(?:lisch)?|jap(?:anisch)?)?[\s.\-]*(?:dub(?:bed)?|sub(?:bed)?|omu)|uncut)\b[)\]]?\s*$', re.I)
@@ -215,6 +217,31 @@ def find(entry, part):
     return row
 
 
+def closer(entry, part, duration, row):
+    """AniSkip kennt oft mehrere Fassungen einer Folge, nennt aber nur eine. Welche passt, sagt erst die Länge des Videos.
+    -> row, ergänzt um die gleich lange Fassung. Gibt es keine, bleibt alles, wie es war"""
+    length = round(duration)
+    if not on() or not entry or not row.get('at') or length < 60 or length in row.get('asked', []) or any(
+            len(s) > 2 and abs(s[2] - duration) <= SAME for s in row.get('intro') or []):
+        return row
+    season, number = seasons._number(part.get('season', 0), part.get('tab') or '') or 1, part.get('number') or 0
+    mal = _ids(entry).get('mal')
+    if not mal or season != 1 or mal[1] and number > mal[1]:
+        return row
+    found, blind = list(row.get('intro') or []), lambda s: s[0] < 1 and abs(s[1] - OPENING) < 1
+    for wanted in (length, length - STEP, length + STEP):
+        span = from_aniskip(_get('https://api.aniskip.com/v2/skip-times/%d/%d?types[]=op&episodeLength=%d' % (mal[0], number, wanted))).get('intro')
+        if span and abs(span[2] - duration) <= SAME:
+            # „0 bis 90“ trägt mancher ein, ohne nachzusehen. Kennt jemand eine Stelle mitten in der Folge, zählt die
+            if not (blind(span) and any(s[0] > 30 for s in found)):
+                found.append(span)
+            break
+    row = dict(row, asked=row.get('asked', []) + [length], **({'intro': found} if found else {}))
+    store.write('marks', dict(store.read('marks', {}), **{'%s|%d|%d' % (entry['key'], season, number): row}))
+    loader.log('Folge %d, %d Sekunden lang: Intro %s' % (number, length, found), xbmc.LOGINFO)
+    return row
+
+
 def _here(span, duration):
     """Die Zeiten für dieses Video. None, wenn sie zu einer anderen Fassung gehören"""
     if len(span) < 3:   # wie lang das Video dort war, ist nicht bekannt
@@ -244,12 +271,18 @@ def _opening(span, duration):
     return [start, end]
 
 
+def pick(row, duration):
+    """-> (Intro von, bis) oder None und der Eintrag aus der Liste, aus dem es stammt"""
+    for span in sorted(row.get('intro') or [], key=lambda s: _trust(s, duration)):
+        here = _opening(span, duration)
+        if here and here[1] and SHORT <= here[1] - here[0] <= LONG and here[1] < duration * .7:
+            return tuple(here), span
+    return None, None
+
+
 def fit(row, duration):
     """-> (Intro von, bis) oder None, Sekunden Abspann vor dem Ende oder 0"""
-    usual, intro, rest = row.get('runtime', 0) * 60, None, 0
-    for span in filter(None, (_opening(s, duration) for s in sorted(row.get('intro') or [], key=lambda s: _trust(s, duration)))):
-        if not intro and span[1] and SHORT <= span[1] - span[0] <= LONG and span[1] < duration * .7:
-            intro = tuple(span)
+    usual, intro, rest = row.get('runtime', 0) * 60, pick(row, duration)[0], 0
     # Die nächste Folge startet von selbst, da muss alles passen: die Länge und dass nach dem Abspann höchstens eine Vorschau kommt
     for span in filter(None, (_here(s, duration) for s in row.get('end') or [])):
         left = duration - span[0]
@@ -264,19 +297,33 @@ def _clock(seconds):
     return '%d:%02d' % (seconds // 60, seconds % 60)
 
 
+def _keep(name, text):
+    store.write('marks_last', {'text': text})
+    store.write('marks_log', ([[name, text]] + [r for r in store.read('marks_log', []) if r[0] != name])[:LOG])
+
+
+def log():
+    """Die letzten Folgen, die neueste zuerst"""
+    return '[CR][CR]'.join(text for _, text in store.read('marks_log', []))
+
+
 def note(title, episode, row, duration, spot):
     """Merkt sich für die Einstellungen, wie es bei der letzten Folge ausging."""
     if spot:
-        text = 'Intro von %s bis %s' % (_clock(spot[0]), _clock(spot[1]))
+        source = pick(row, duration)[1] or spot
+        there = 'von %s bis %s' % (_clock(source[0]), _clock(source[1])) if abs(source[1] - spot[1]) > 1 else ''
+        text = 'Intro von %s bis %s (Liste%s%s)' % (_clock(spot[0]), _clock(spot[1]), ' ' + there if there else '', ' bei %s Länge' % _clock(source[2]) if len(source) > 2 else ' ohne Länge')
     elif row.get('intro'):
         there = row['intro'][0]
         text = 'Intro bekannt, passt aber nicht zu diesem Video' + (' (dort %s lang)' % _clock(there[2]) if len(there) > 2 else '')
     else:
         text = 'kein Intro bekannt'
-    store.write('marks_last', {'text': '%s, %s, %s lang: %s.' % (title, episode, _clock(duration), text)})
+    _keep('%s, %s' % (title, episode), '%s, %s, %s lang: %s.' % (title, episode, _clock(duration), text))
 
 
 def landed(before, target, at):
     """Ergänzt, wohin „Intro überspringen“ geführt hat."""
     last = store.read('marks_last', {}).get('text', '').split(' Übersprungen')[0]
-    store.write('marks_last', {'text': '%s Übersprungen bei %s, Ziel %s, gelandet bei %s.' % (last, _clock(before), _clock(target), _clock(at))})
+    text = '%s Übersprungen bei %s, Ziel %s, gelandet bei %s.' % (last, _clock(before), _clock(target), _clock(at))
+    name = next((r[0] for r in store.read('marks_log', []) if text.startswith(r[0] + ', ')), '')
+    _keep(name or last, text)

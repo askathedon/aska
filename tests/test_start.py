@@ -153,6 +153,19 @@ class Memory(unittest.TestCase):
         self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1416)[0], (54, 144))                       # vorn gekürzt
         self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1400)[0], (60, 150))
 
+    def test_closer(self):
+        asked, data = [], {'shows': {'k': {'mal': [5, 25], 'v': marks.VERSION, 'at': 0}}}
+        def reply(url, body=None):
+            asked.append(int(url.rsplit('=', 1)[1]))
+            return {'results': [{'skipType': 'op', 'interval': {'startTime': 33, 'endTime': 123}, 'episodeLength': 1435}]} if asked[-1] <= 1430 else None
+        row = {'at': 1, 'intro': [[54.3, 144.3, 1450]]}
+        with mock.patch.object(marks, '_get', reply), mock.patch.object(store, 'read', lambda n, d: data.get(n, d)), mock.patch.object(store, 'write', data.__setitem__), mock.patch.object(marks.loader, 'log', lambda *a: None):
+            new = marks.closer({'key': 'k', 'title': 'T'}, {'number': 2, 'season': 1}, 1436.2, row)
+            self.assertEqual((new['intro'][-1], asked), ([33, 123, 1435], [1436, 1416]))
+            marks.closer({'key': 'k', 'title': 'T'}, {'number': 2, 'season': 1}, 1436.2, new)      # nicht noch einmal
+            marks.closer({'key': 'k', 'title': 'T'}, {'number': 2, 'season': 1}, 1451, row)        # passt schon
+            self.assertEqual(len(asked), 2)
+
     def test_choose(self):
         self.assertEqual(outro.choose('a', 80), 80)
         outro.learn('a', 1310, 1400)

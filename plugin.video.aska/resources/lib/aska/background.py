@@ -141,6 +141,14 @@ class Player(xbmc.Player):
             found = marks.find(store.title(info['key']), info['episode'])
             if self.play_info is info:
                 self.marks = found
+            for _ in range(60):   # die Länge steht erst fest, wenn das Video läuft
+                if self.play_info is not info or self.duration:
+                    break
+                xbmc.sleep(250)
+            if self.play_info is info and self.duration:
+                found = marks.closer(store.title(info['key']), info['episode'], self.duration, found)
+                if self.play_info is info:
+                    self.marks = found
         except Exception as error:
             loader.log('Intro nachsehen: %r' % error, xbmc.LOGERROR)
 

@@ -854,8 +854,11 @@ class Settings(Window):
                 if marks.on():   # vorn steht, was schon gilt: Ein OK beim Nachschauen ändert nichts
                     steps = [marks.early()] + [s for s in sorted(marks.EARLY) if s != marks.early()]
                     names = ['%d Sekunden vor dem Ende weiter' % s if s else 'Genau am Ende weiter' for s in steps]
-                    index = xbmcgui.Dialog().select('Intro überspringen', [names[0] + ' (jetzt)'] + names[1:] + ['Keine Intros mehr suchen'])
+                    index = xbmcgui.Dialog().select('Intro überspringen', [names[0] + ' (jetzt)'] + names[1:] + ['Letzte Folgen ansehen', 'Keine Intros mehr suchen'])
                     if index < 0:
+                        return
+                    if index == len(steps):
+                        xbmcgui.Dialog().textviewer('Intros der letzten Folgen', marks.log() or 'Noch keine Folge gesehen.')
                         return
                     marks.choose(**({'early': steps[index]} if index < len(steps) else {'on': False}))
                 else:
