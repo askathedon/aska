@@ -7,7 +7,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import asking, crawler, health, intro, keys, lists, loader, outro, play, remote, seasons, speech, store, switch, ui
+from . import asking, crawler, health, intro, keys, lists, loader, outro, play, probe, remote, seasons, speech, store, switch, ui
 
 LOOK = 600           # so oft nachsehen, ob wieder etwas zu lesen ist
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
@@ -19,6 +19,7 @@ QUIET = 3            # so lange passiert nach dem Start gar nichts: der Link geh
 SOON = 20            # so lange nach dem Start bereitet Aska schon die nächste Folge vor
 AHEAD = 180          # so lange vor dem Abspann oder Ende holt Aska ihren Link noch einmal frisch
 FRESH = 600          # jünger als das: Der Link reicht noch
+SERVERS = 4          # so viele Server einer Auswahl prüft Aska für die nächste Folge
 
 
 class Player(xbmc.Player):
@@ -159,48 +160,79 @@ class Player(xbmc.Player):
             self.announce(info)
 
     def prepare(self, info):
-        """Die nächste Folge samt Link holen. Klappt es nicht, geht es am Ende weiter wie immer."""
+        """Die nächste Folge samt Link holen und prüfen, ob er geht. Klappt es nicht, geht es am Ende weiter wie immer."""
         try:
             loader.home().setProperty('aska.ahead.busy', '1')
-            entry, part, window, tried = store.title(info['key']), info['queue'][0], loader.home(), []
-            own = {'name': info['source'], 'path': info.get('own', ''), 'ids': info.get('ids')}
-            for _ in range(3):
-                target = entry and play.first(part['path'], part['dir'], tried, info.get('label', ''))
-                if not target or self.play_info is not info:
-                    return
-                tried.append(target['path'])
-                if self.fetch(target['path'], asking.remembered(target['path']) or [info.get('label', '')]):
-                    if self.play_info is info:
-                        following = play.describe(entry, target, own, part, info['queue'][1:])
-                        self.ahead = dict(following, prepared=True)
-                        window.setProperty('aska.ahead.ready', json.dumps(self.ahead))
-                        loader.log('Nächste Folge ist vorbereitet')
-                    return
+            entry, usual = store.title(info['key']), play.homeward(info)
+            part, own = usual['queue'][0], {'name': usual['source'], 'path': usual.get('own', ''), 'ids': usual.get('ids')}
+            target = entry and play.first(part['path'], part['dir'], like=usual.get('label') or '')
+            following = entry and play.describe(entry, target or {'path': part['path']}, own, part, usual['queue'][1:])
+            if entry and not target:
+                following = play.another(following)
+            begin = following
+            while following and self.play_info is info:
+                if self.fetch(info, following):
+                    return self.keep(info, following)
+                if not crawler.online():
+                    break
+                following = play.another(following)
+            # Nichts bestanden? Vielleicht lag es an der Prüfung: dann den ersten nehmen wie er ist
+            if begin and not self.ahead and self.play_info is info and self.fetch(info, begin, check=False):
+                loader.log('Nächste Folge: kein geprüfter Link')
+                self.keep(info, begin)
         except Exception as error:
             loader.log('Nächste Folge vorbereiten: %r' % error, xbmc.LOGERROR)
         finally:
             if self.play_info is info:
                 loader.home().clearProperty('aska.ahead.busy')
 
-    def fetch(self, path, like):
-        window, file, own = loader.home(), self.getPlayingFile(), str(time.time())
+    def keep(self, info, following):
+        if self.play_info is info:
+            self.ahead = dict(following, prepared=True)
+            loader.home().setProperty('aska.ahead.ready', json.dumps(self.ahead))
+            loader.log('Nächste Folge ist vorbereitet')
+
+    def fetch(self, info, following, check=True):
+        """Legt das Video in Kodis Wiedergabeliste. Bietet das Add-on mehrere Server an, kommen nacheinander ein paar davon dran."""
+        path = following['path']
         if not path.startswith('plugin://'):
-            queue = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
-            queue.clear()
-            queue.add(path, xbmcgui.ListItem(path=path))
-            return True
+            why = probe.dead(path) if check else ''
+            if why:
+                loader.log('Nächste Folge, Link geht nicht: %s' % why)
+            elif self.play_info is info:
+                queue = xbmc.PlayList(xbmc.PLAYLIST_VIDEO)
+                queue.clear()
+                queue.add(path, xbmcgui.ListItem(path=path))
+            return not why
+        like, tried = asking.remembered(path) or [following.get('label') or info.get('label', '')], []
+        while self.play_info is info:
+            answer = self.ask_ahead(path, like, check)
+            if answer.get('ok') or not check:
+                return bool(answer.get('ok'))
+            chosen = answer.get('chosen') or []
+            loader.log('Nächste Folge, Link geht nicht: %s %s' % (' / '.join(chosen), answer.get('why', '')))
+            tried += chosen[-1:]
+            left = probe.spare(answer.get('rows') or [], chosen[-1], tried) if chosen and answer.get('why') else []
+            if not left or len(tried) >= SERVERS or not crawler.online():
+                return False
+            like = chosen[:-1] + left[:1]
+        return False
+
+    def ask_ahead(self, path, like, check):
+        """Lässt das Add-on seinen Link auflösen, siehe ahead.py. -> {ok, why, chosen, rows}"""
+        window, file, own = loader.home(), self.getPlayingFile(), str(time.time())
         window.clearProperty('aska.ahead.done')
-        window.setProperty('aska.ahead', json.dumps({'id': own, 'path': path, 'file': file, 'like': like}))
+        window.setProperty('aska.ahead', json.dumps({'id': own, 'path': path, 'file': file, 'like': like, 'check': check}))
         xbmc.executebuiltin('RunScript(%s)' % os.path.join(store.addon_path(), 'ahead.py'))
         for _ in range(4 * 60):
             xbmc.sleep(250)
-            done = window.getProperty('aska.ahead.done').split(' ')
-            if done[0] == own:
-                return done[1] == 'ja'
+            done = json.loads(window.getProperty('aska.ahead.done') or '{}')
+            if done.get('id') == own:
+                return done
             if not self.play_info:
                 break
         window.clearProperty('aska.ahead')   # dauert zu lange: Das Ergebnis zählt nicht mehr
-        return False
+        return {}
 
     def german(self):
         """Hat das Video mehrere Tonspuren, läuft die deutsche."""

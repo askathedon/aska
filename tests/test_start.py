@@ -9,8 +9,17 @@ def module(name, **k):
 
 
 module('xbmc', log=lambda *a: None, LOGINFO=1, LOGERROR=3, LOGWARNING=2, getCondVisibility=lambda c: False, getInfoLabel=lambda x: '')
-module('xbmcgui', Window=object); module('xbmcvfs', translatePath=lambda p: p); module('xbmcaddon', Addon=object)
-from aska import asking, outro, store  # noqa: E402
+module('xbmcgui', Window=object); PAGES = {}
+
+
+class File:
+    def __init__(self, path): self.data = PAGES.get(path, b'')
+    def readBytes(self, n): return bytearray(self.data[:n])
+    def close(self): pass
+
+
+module('xbmcvfs', translatePath=lambda p: p, File=File); module('xbmcaddon', Addon=object)
+from aska import asking, outro, probe, store  # noqa: E402
 
 
 class Memory(unittest.TestCase):
@@ -81,6 +90,19 @@ class Memory(unittest.TestCase):
             # der gemerkte Anbieter fehlt
             w.trust(info['path'])
             self.assertEqual(self.start(w, 6, [(['Gamma', 'Beta'], 'Gamma'), none])[1], [])
+
+
+    def test_probe(self):
+        PAGES.update({'http://a/1.mp4': b'\0\0\0 ftypmp42', 'http://a/404': b'<!DOCTYPE html><title>404', 'http://a/x|Referer=b': b'\x1aE',
+                      'http://a/l.m3u8': b'#EXTM3U\n#EXT-X-STREAM-INF:B=1\nhttp://a/weg.m3u8\n', 'http://a/r.m3u8': b'#EXTM3U\n#EXTINF:4,\nteil1.ts\n',
+                      'http://a/g.m3u8': b'#EXTM3U\n#EXTINF:4,\nhttp://a/1.mp4\n', 'http://a/e.m3u8': b'#EXTM3U\n', 'http://a/j': b'{"error": 1}'})
+        for path, good in {'http://a/1.mp4': True, 'http://a/404': False, 'http://a/x|Referer=b': True, 'http://a/x': False, 'http://a/l.m3u8': False,
+                           'http://a/r.m3u8': True, 'http://a/g.m3u8': True, 'http://a/e.m3u8': False, 'http://a/j': False, '/sdcard/film.mkv': True, 'plugin://x/': True}.items():
+            self.assertEqual(not probe.dead(path), good, path)
+
+    def test_spare(self):
+        rows = ['voe deutsch', 'voe english', 'vidoza deutsch', 'trailer', 'mixdrop']
+        self.assertEqual(probe.spare(rows, 'voe deutsch', ['voe deutsch']), ['vidoza deutsch', 'mixdrop'])
 
 
 unittest.main(argv=['x'], exit=False, verbosity=0)

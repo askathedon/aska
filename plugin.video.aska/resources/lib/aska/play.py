@@ -133,8 +133,18 @@ def episode(entry, item, queue, source, resume=0):
     return bool(target) and _start(entry, target, _own(entry, source), item, queue, resume)
 
 
+def homeward(info):
+    """Lief diese Folge nur ersatzweise bei einem anderen Anbieter, geht es mit der nächsten beim gewohnten weiter."""
+    usual, queue = info.get('usual') or {}, info.get('queue') or []
+    rest = usual.get('queue') or []
+    if queue and rest and rest[0].get('number') == queue[0].get('number'):
+        return dict(info, usual=None, **usual)
+    return dict(info, usual=None)
+
+
 def follow(info, free=lambda: True):
     """Die nächste Folge, ohne Nachfrage beim selben Anbieter und möglichst auf demselben Server."""
+    info = homeward(info)
     entry, queue = store.title(info.get('key', '')), info.get('queue')
     if not entry or not queue:
         return False
@@ -211,16 +221,22 @@ def carry_on(key):
 
 
 def other(info, free=lambda: True):
-    """Nach einem kaputten Link: erst die anderen Links desselben Anbieters, dann die anderen Anbieter. -> True, wenn etwas startet"""
+    """Startet nach einem kaputten Link den nächsten. -> True, wenn etwas startet"""
+    found = another(info)
+    return bool(found) and free() and _launch(dict(found, at=time.time()))
+
+
+def another(info):
+    """Nach einem kaputten Link: erst die anderen Links desselben Anbieters, dann die anderen Anbieter. -> Angaben zum Video oder None"""
     entry = store.title(info['key'])
     tried = set(info['tried']) | {info['path']}
     if not entry or len(tried) >= TRIES:
-        return False
+        return None
     if info.get('folder'):
         target = first(info['folder'], True, tried)
         if target:
             own = {'name': info['source'], 'path': info.get('own', ''), 'ids': info.get('ids')}
-            return free() and _start(entry, target, own, info['episode'], info['queue'], info['resume'], info)
+            return dict(describe(entry, target, own, info['episode'], info['queue'], info['resume'], info), usual=info.get('usual'))
     part = info['episode']
     for own in health.usable(entry['src']):
         if own['path'] in tried or own['path'] == info.get('own') and (info.get('folder') or part or not own['dir']):
@@ -234,5 +250,9 @@ def other(info, free=lambda: True):
         target = first(item['path'], item['dir'], tried) if item else first(own['path'], own['dir'], tried)
         if target:
             # Was hier schon versucht wurde, darf später nicht noch einmal drankommen
-            return free() and _start(entry, target, own, item, queue, info['resume'], dict(info, tried=info['tried'] + [info.get('own', '')]))
-    return False
+            found = describe(entry, target, own, item, queue, info['resume'], dict(info, tried=info['tried'] + [info.get('own', '')]))
+            if part:   # nur diese Folge kommt von woanders, danach geht es beim gewohnten Anbieter weiter
+                usual = {k: info.get(k) for k in ('source', 'own', 'ids', 'label', 'queue')}
+                found['usual'] = info.get('usual') or usual
+            return found
+    return None

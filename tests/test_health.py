@@ -97,8 +97,7 @@ class Weiter(unittest.TestCase):
         self.started = []
         self.entry = entry('s', src('A', 'a', True), src('B', 'b', True))
         play.store = types.SimpleNamespace(title=lambda key: self.entry)
-        play._start = lambda entry, target, own, episode=None, queue=None, resume=0, before=None: self.started.append(
-            (own['name'], target['path'], resume, len(queue or []), before)) or True
+        play._launch = lambda info: self.started.append(info) or True
 
     def test_next_season(self):
         first = seasons.episodes(seasons.tabs('a')[0])
@@ -110,12 +109,10 @@ class Weiter(unittest.TestCase):
         second = seasons.episodes(seasons.tabs('a')[0])[1]
         broken = dict(info('s', self.entry['src'][0], 'a12'), episode=second, resume=70)
         self.assertTrue(play.other(broken))
-        self.assertEqual(self.started[0][:3], ('B', 'b12x', 70))
-        after = dict(broken, path='b12x', folder='b12', own='b', source='B', tried=self.started[0][4]['tried'] + [self.started[0][4]['path']])
-        self.assertTrue(play.other(after))
-        self.assertEqual(self.started[1][1], 'b12y')
-        last = dict(after, path='b12y', tried=after['tried'] + ['b12x'])
-        self.assertFalse(play.other(last))                              # nichts mehr übrig, keine Schleife
+        self.assertEqual([self.started[0][k] for k in ('source', 'path', 'resume')], ['B', 'b12x', 70])
+        self.assertTrue(play.other(self.started[0]))
+        self.assertEqual(self.started[1]['path'], 'b12y')
+        self.assertFalse(play.other(self.started[1]))                              # nichts mehr übrig, keine Schleife
 
     def test_somebody_else_started(self):
         second = seasons.episodes(seasons.tabs('a')[0])[1]
@@ -125,7 +122,16 @@ class Weiter(unittest.TestCase):
     def test_follow(self):
         rows = seasons.episodes(seasons.tabs('b')[0])
         self.assertTrue(play.follow(dict(info('s', self.entry['src'][1], 'b11', 'Y'), queue=rows[1:], episode=rows[0])))
-        self.assertEqual(self.started[0][:2], ('B', 'b12y'))            # derselbe Server wie bei der Folge davor
+        self.assertEqual((self.started[0]['source'], self.started[0]['path']), ('B', 'b12y'))   # derselbe Server wie bei der Folge davor
+
+    def test_only_one_episode_broken(self):
+        rows = [dict(season=1, number=n, tab='Staffel 1', path='a1%d' % n, dir=False) for n in (1, 2, 3)]
+        self.assertTrue(play.other(dict(info('s', self.entry['src'][0], 'a12'), episode=rows[1], queue=rows[2:])))
+        spare = dict(self.started[0], queue=[dict(rows[2], path='b13')])   # lief ersatzweise bei B
+        self.assertEqual(spare['source'], 'B')
+        self.assertTrue(play.follow(spare))
+        self.assertEqual((self.started[1]['source'], self.started[1]['path']), ('A', 'a13'))   # danach wieder beim gewohnten Anbieter
+        self.assertFalse(self.started[1].get('usual'))
 
 
 class Intro(unittest.TestCase):

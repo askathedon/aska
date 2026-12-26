@@ -16,6 +16,7 @@ import xbmcplugin
 import xbmcvfs
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
+from aska import probe  # noqa: E402
 from aska.asking import match  # noqa: E402
 sys.path.pop(0)   # das Add-on soll nur seine eigenen Teile sehen
 
@@ -30,7 +31,7 @@ def text(option):
     return re.sub(r'\[/?[A-Z][^\]]*\]', '', option.getLabel() if hasattr(option, 'getLabel') else str(option)).strip().lower()
 
 
-def silence(addon, likes, found):
+def silence(addon, likes, found, asked):
     """Alles, was auf dem Bildschirm erscheinen oder etwas starten würde, bleibt hier stumm."""
     def resolved(handle, succeeded, listitem):
         if succeeded and listitem.getPath():
@@ -40,7 +41,11 @@ def silence(addon, likes, found):
     def choose(options):
         names, like = [text(o) for o in options], likes.pop(0) if len(likes) > 1 else likes[0] if likes else ''
         same = match([(name, '') for name in names], like)
-        return same if same is not None else next((n for n, name in enumerate(names) if like and like in name), 0) if names else -1
+        pick = same if same is not None else next((n for n, name in enumerate(names) if like and like in name), 0) if names else -1
+        if names:
+            asked.setdefault('chosen', []).append(names[pick])
+            asked['rows'] = names[:60]
+        return pick
 
     class Dialog:
         def select(self, heading='', list=(), *args, **more):
@@ -122,13 +127,13 @@ def script(folder):
     return ''
 
 
-def resolve(path, likes=()):
+def resolve(path, likes, asked):
     """-> (Adresse, ListItem) oder None"""
     base, _, query = path.partition('?')
     addon, found = base.split('/')[2], []
     folder = xbmcvfs.translatePath(xbmcaddon.Addon(addon).getAddonInfo('path'))
     start = script(folder)
-    silence(addon, [like.lower() for like in likes], found)
+    silence(addon, [like.lower() for like in likes], found, asked)
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path[:] = [os.path.dirname(start), folder] + [p for p in sys.path if os.path.abspath(p or '.') != here]
     sys.argv = [base, '987654', '?' + query if query else '', 'resume:false']
@@ -143,17 +148,18 @@ def main():
     job = json.loads(HOME.getProperty('aska.ahead') or '{}')
     if not job:
         return
-    player, queue, answer = xbmc.Player(), xbmc.PlayList(xbmc.PLAYLIST_VIDEO), 'nein'
+    player, queue, answer = xbmc.Player(), xbmc.PlayList(xbmc.PLAYLIST_VIDEO), {'id': job['id'], 'ok': False}
     try:
-        found = resolve(job['path'], job.get('like', []))
+        found = resolve(job['path'], job.get('like', []), answer)
+        answer['why'] = '' if not job.get('check') else probe.dead(*found) if found else 'kein Link'
         # Inzwischen gestoppt oder etwas anderes gestartet? Dann gehört die Folge nicht mehr in die Liste
-        if found and player.isPlayingVideo() and player.getPlayingFile() == job['file'] and HOME.getProperty('aska.ahead'):
+        if found and not answer['why'] and player.isPlayingVideo() and player.getPlayingFile() == job['file'] and HOME.getProperty('aska.ahead'):
             queue.clear()
             queue.add(*found)
-            answer = 'ja'
+            answer['ok'] = True
     except Exception as error:
         xbmc.log('[Aska] Nächste Folge vorbereiten: %r' % error, xbmc.LOGWARNING)
-    HOME.setProperty('aska.ahead.done', '%s %s' % (job['id'], answer))
+    HOME.setProperty('aska.ahead.done', json.dumps(answer))
 
 
 main()
