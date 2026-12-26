@@ -5,6 +5,7 @@ ausgeschaltet, geht es beim nächsten Mal an derselben Stelle weiter."""
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import time
 import zlib
@@ -15,6 +16,8 @@ PATH = ''          # setzt store
 NAME = 'library.db'
 PLOT = 600         # längere Beschreibungen kürzen, sonst wird die Datei bei sehr vielen Titeln zu groß
 HEAD = 1000        # nur vorne in einer Liste wird die Reihenfolge nachgeführt
+FILM, SHOW, ANIME, OWN = range(4)   # was ein Ordner wirklich ist. OWN: heißt wie ein Anime, ist aber eine eigene Serie
+_SEASON = re.compile(r'(?:staffel|season)\d+$')
 INDEX = {area: n for n, area in enumerate(T.AREAS)}
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS t (pos INTEGER PRIMARY KEY, area INT, key TEXT, norm TEXT, letter TEXT, year INT, rating REAL, place INT);
@@ -35,6 +38,7 @@ CREATE TABLE IF NOT EXISTS q (n INTEGER PRIMARY KEY AUTOINCREMENT, rank REAL, so
 CREATE INDEX IF NOT EXISTS qr ON q (rank, n);
 CREATE TABLE IF NOT EXISTS v (hash INTEGER PRIMARY KEY, source TEXT);
 CREATE TABLE IF NOT EXISTS p (source TEXT PRIMARY KEY, run INT, full INT, begun REAL, done REAL, lastfull REAL, failed INT);
+CREATE TABLE IF NOT EXISTS k (path TEXT PRIMARY KEY, show INT);
 CREATE TABLE IF NOT EXISTS bad (url TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS m (name TEXT PRIMARY KEY, value TEXT);
 '''
@@ -173,9 +177,59 @@ def search(area, query, limit, deep=False):
     return [_unpack(data[pos]) for pos in marks if pos in data]
 
 
+def typos(want, text, most):
+    """Wie viele Tippfehler liegen zwischen dem Getippten und dem Anfang von text? Mehr als most zählt nicht weiter."""
+    before, last = None, list(range(len(text) + 1))
+    for i, char in enumerate(want, 1):
+        row = [i]
+        for j, other in enumerate(text, 1):
+            best = min(last[j] + 1, row[-1] + 1, last[j - 1] + (char != other))
+            if before and j > 1 and char == text[j - 2] and want[i - 2] == other:   # zwei Buchstaben vertauscht
+                best = min(best, before[j - 2] + 1)
+            row.append(best)
+        if min(row) > most:
+            return most + 1
+        before, last = last, row
+    return min(last)
+
+
+def near(query, limit=12):
+    """Titel, die fast so geschrieben sind. -> {Bereich: Titel}"""
+    if len(query) < 4:
+        return {}
+    most = 1 if len(query) < 8 else 2
+    # Bei höchstens zwei Fehlern bleibt eines von drei Stücken heil: Danach lässt sich schnell vorsortieren
+    cuts = [len(query) * n // (most + 1) for n in range(most + 2)]
+    parts = ['%' + query[a:b] + '%' for a, b in zip(cuts, cuts[1:])]
+    found = {}
+    for field, table, late in (('norm', 't', 0), ('word', 'w', 1)):
+        test = ' OR '.join([field + ' LIKE ?'] * len(parts))
+        for pos, area, text in ask('SELECT pos, area, %s FROM %s WHERE %s LIMIT 4000' % (field, table, test), parts):
+            wrong = typos(query, text[:len(query) + most], most)
+            if wrong <= most:
+                found[pos] = min(found.get(pos, (9,)), (wrong, late, abs(len(text) - len(query)), area))
+    best = sorted(found, key=lambda p: found[p])[:limit]
+    data = dict(ask('SELECT pos, data FROM d WHERE pos IN (%s)' % ','.join('?' * len(best)), best)) if best else {}
+    out = {}
+    for pos in best:
+        if pos in data:
+            entry = _unpack(data[pos])
+            out.setdefault(entry['area'], []).append(entry)
+    return out
+
+
 def names():
     """Schlüssel und vereinfachter Name von allem, für Gesprochenes"""
     return ask('SELECT key, norm FROM t')
+
+
+def show_of(title, year, strict=False):
+    """Die Serie mit diesem Namen, falls es sie gibt. strict: nur mit passendem Jahr. -> (Bereich, Schlüssel) oder None"""
+    for area in ('series', 'anime_series'):
+        for key, other in ask('SELECT key, year FROM t WHERE area = ? AND norm = ?', (_code(area), T.norm(title) or title)):
+            if (not year or not other) and not strict or year and other and abs(year - other) < 2:
+                return area, key
+    return None
 
 
 def sources():
@@ -249,12 +303,12 @@ class Writer:
                     return pos
         return None
 
-    def add(self, area, row, source, name, run, place, shelf='', shelf_place=0):
+    def add(self, area, row, source, name, run, place, shelf='', shelf_place=0, into=None):
         """Nimmt einen Titel auf oder ergänzt einen vorhandenen. -> (für dieses Add-on ganz neu, in diesem Lauf zum ersten Mal, neues Genre)"""
         a, code = INDEX[area], _hash(source, area, row['path'])
         known = self.run('SELECT pos, run FROM src WHERE hash = ?', (code,)).fetchone()
         norm = T.norm(row['title']) or row['title']
-        pos = known[0] if known else self._find(a, norm, row['year'])
+        pos = known[0] if known else into or self._find(a, norm, row['year'])
         old, gained = self.run('SELECT data FROM d WHERE pos = ?', (pos,)).fetchone() if pos else None, False
         row = dict(row, plot=row['plot'] if len(row['plot']) <= PLOT else row['plot'][:PLOT].rsplit(' ', 1)[0] + ' …')
         if old:
@@ -316,18 +370,7 @@ class Writer:
         while True:
             rows = self.run('SELECT hash, pos FROM src WHERE %s LIMIT 500' % test, values).fetchall()
             for code, pos in rows:
-                self.run('DELETE FROM src WHERE hash = ?', (code,))
-                data = self.run('SELECT data FROM d WHERE pos = ?', (pos,)).fetchone()
-                entry = _unpack(data[0]) if data else {'src': []}
-                area = entry.get('area')
-                for own in entry['src']:
-                    if source in own['ids'] and _hash(source, area, own['path']) == code:
-                        own['ids'] = [i for i in own['ids'] if i != source]
-                entry['src'] = [s for s in entry['src'] if s['ids']]
-                if entry['src']:
-                    self.run('UPDATE d SET data = ? WHERE pos = ?', (_pack(entry), pos))
-                else:
-                    self.drop(pos, entry)
+                self._leave(source, code, pos)
                 gone += 1
             self.save(1)
             if len(rows) < 500:
@@ -337,6 +380,82 @@ class Writer:
             for table in ('s', 'q', 'v', 'p'):
                 self.run('DELETE FROM %s WHERE source = ?' % table, (source,))
         return gone
+
+    def _leave(self, source, code, pos):
+        self.run('DELETE FROM src WHERE hash = ?', (code,))
+        data = self.run('SELECT data FROM d WHERE pos = ?', (pos,)).fetchone()
+        entry = _unpack(data[0]) if data else {'src': []}
+        for own in entry['src']:
+            if source in own['ids'] and _hash(source, entry.get('area'), own['path']) == code:
+                own['ids'] = [i for i in own['ids'] if i != source]
+        entry['src'] = [s for s in entry['src'] if s['ids']]
+        if entry['src']:
+            self.run('UPDATE d SET data = ? WHERE pos = ?', (_pack(entry), pos))
+        else:
+            self.drop(pos, entry)
+
+    # Serien, die ein Add-on zwischen seinen Filmen zeigt
+    def leave(self, source, area, path):
+        """Der Titel gehört nicht mehr in diesen Bereich. -> True, wenn er dort stand"""
+        code = _hash(source, area, path)
+        row = self.run('SELECT pos FROM src WHERE hash = ?', (code,)).fetchone()
+        if row:
+            self._leave(source, code, row[0])
+        return bool(row)
+
+    def place_for(self, title, year):
+        """Serien oder Anime? Steht sie schon bei den Anime, gehört sie dorthin."""
+        name = T.norm(title) or title
+        return 'series' if self._find(INDEX['series'], name, year) or not self._find(INDEX['anime_series'], name, year) else 'anime_series'
+
+    def shift(self, pos, path, into=None):
+        """Verschiebt eine Fundstelle von den Filmen zu den Serien. into: Platz des Anime, zu dem sie gehört"""
+        data = self.run('SELECT data FROM d WHERE pos = ?', (pos,)).fetchone()
+        entry = _unpack(data[0]) if data else {'src': []}
+        place = self.one('SELECT place FROM t WHERE pos = ?', (pos,), 0)
+        for own in [s for s in entry['src'] if s['path'] == path]:
+            to = 'anime_series' if into or entry['area'] == 'anime_movies' else self.place_for(entry['title'], entry['year'])
+            row = dict(entry, path=path, dir=own['dir'], quality=own['quality'], lang=own['lang'])
+            for source in own['ids']:
+                run = self.one('SELECT run FROM src WHERE hash = ?', (_hash(source, entry['area'], path),), 0)
+                self.leave(source, entry['area'], path)
+                self.add(to, row, source, own['name'], run, place, into=into)
+
+    def films_like_shows(self):
+        """Filme, die heißen wie eine Serie: [(Platz, Pfad)], soweit noch nicht nachgesehen wurde"""
+        rows = self.run('SELECT t.pos, d.data FROM t JOIN d ON d.pos = t.pos WHERE t.area IN (?,?) AND EXISTS (SELECT 1 FROM t x WHERE x.norm = t.norm AND x.area IN (?,?))',
+                        [INDEX[a] for a in ('movies', 'anime_movies', 'series', 'anime_series')]).fetchall()
+        known = self.kinds()
+        return [(pos, own['path']) for pos, data in rows for own in _unpack(data)['src'] if own['dir'] and own['path'] not in known]
+
+    def twins(self):
+        """Serien, die es auch als Anime gibt: [(Platz, Pfad, Platz des Anime, sicher)]. Nicht sicher: Das Jahr fehlt oder passt nicht."""
+        plain = lambda norm: _SEASON.sub('', norm).replace('x', '') if len(norm) > 5 else norm   # Spy x Family, Spy×Family, Spy Family
+        anime, out, known = {}, [], self.kinds()
+        for pos, norm, year in self.run('SELECT pos, norm, year FROM t WHERE area = ? ORDER BY pos DESC', (INDEX['anime_series'],)).fetchall():
+            anime.setdefault(plain(norm), []).append((pos, norm, year))
+        for pos, norm, year in self.run('SELECT pos, norm, year FROM t WHERE area = ?', (INDEX['series'],)).fetchall():
+            rows = anime.get(plain(norm))
+            if not rows:
+                continue
+            fits = [r for r in rows if year and r[2] and abs(r[2] - year) < 2]
+            into = min(fits or rows, key=lambda r: (r[1] != norm, bool(_SEASON.search(r[1])), r[0]))[0]
+            for own in _unpack(self.run('SELECT data FROM d WHERE pos = ?', (pos,)).fetchone()[0])['src']:
+                if own['dir'] and known.get(own['path']) != OWN:
+                    out.append((pos, own['path'], into, bool(fits or _SEASON.search(norm))))
+        return out
+
+    def where(self, path, areas=('movies', 'anime_movies')):
+        """Plätze der Filme, die unter diesem Pfad stehen"""
+        found = [pos for source, in self.run('SELECT DISTINCT source FROM src').fetchall() for area in areas
+                 for pos, in self.run('SELECT pos FROM src WHERE hash = ?', (_hash(source, area, path),)).fetchall()]
+        return list(dict.fromkeys(found))
+
+    def kinds(self):
+        return dict(self.run('SELECT path, show FROM k').fetchall())
+
+    def note(self, path, show):
+        self.run('INSERT OR REPLACE INTO k VALUES (?,?)', (path, show))
 
     def drop(self, pos, entry):
         row = self.run('SELECT area FROM t WHERE pos = ?', (pos,)).fetchone()

@@ -224,6 +224,8 @@ class Detail(Window):
 
     def loaded(self, work, result):
         if work == self.read_links:
+            if T.is_show_content(result or []):   # das Add-on zeigt eine Serie zwischen seinen Filmen
+                return self.turn()
             self.links = result or []
             self.show_links()
         elif work == self.read_tabs:
@@ -239,6 +241,17 @@ class Detail(Window):
             self.episodes = result or []
             self.setProperty('empty', '' if self.episodes else '1')
             self.show_episodes()
+
+    def turn(self):
+        """Doch eine Serie: dieselbe Seite noch einmal, mit Staffeln und Folgen."""
+        own = self.entry['src'][self.source]
+        store.write('moves', list(dict.fromkeys(store.read('moves', []) + [own['path']])))
+        loader.request_refresh()
+        entry = store.title(finder.as_show(dict(self.entry, src=[own])))
+        for name in ('film', 'vendors', 'links', 'empty', 'vendor'):
+            self.setProperty(name, '')
+        self.setup(entry)
+        self.onInit()
 
     def load_source(self):
         self.tabs, self.episodes = [], []
@@ -463,6 +476,8 @@ class Search(Window):
                 results.append((one, rows))
             found = finder.collect(results)
             more = n + 1 < len(chosen)
+            if not more:
+                found = finder.tidy(found)
             hint = '' if found or more else 'Kein weiterer Treffer in deinen Add-ons.'
             if silent and not more:
                 hint = 'Keine Antwort: ' + ', '.join(silent)
@@ -780,6 +795,9 @@ class Settings(Window):
             elif key == 'phone':
                 phone()
             elif key == 'marks':
+                # Ein OK beim Nachschauen soll nichts ausschalten
+                if marks.on() and not xbmcgui.Dialog().yesno('Intro automatisch finden', 'Ist eingeschaltet. Soll Aska keine Intros mehr suchen?', nolabel='Anlassen', yeslabel='Ausschalten'):
+                    return
                 store.write('marks_on', {'on': not marks.on()})
                 self.getControl(800).getSelectedItem().setProperty('text', self.marks_text())
             elif key == 'reload':

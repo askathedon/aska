@@ -59,6 +59,9 @@ def main():
             loader.bump_history()
             xbmcgui.Dialog().notification(entry['title'], 'Zu Favoriten hinzugefügt' if added else 'Aus Favoriten entfernt',
                                           xbmcgui.NOTIFICATION_INFO, 2500)
+    elif action == 'away' and key:
+        store.put_away(key)
+        loader.bump_history()
     elif action == 'on':
         switch.turn_on()
     elif action == 'report':

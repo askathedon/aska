@@ -157,7 +157,7 @@ def get(name, area='', genre='', index=0):
 
 
 def unfinished():
-    return [r for r in store.read('history', {}).values() if not r.get('done') and r.get('path') and not store.is_hidden(r['title'])]
+    return [r for r in store.read('history', {}).values() if not r.get('done') and not r.get('off') and r.get('path') and not store.is_hidden(r['title'])]
 
 
 def continue_rows(areas=None):
@@ -169,6 +169,14 @@ def similar(entry, limit=15):
     return lively(library.similar(entry['area'], {T.slug(g) for g in entry['genre']}, entry['key'], limit * 2))[:limit]
 
 
-def search(text, limit=60, deep=False):
+def search(text, limit=60, deep=False, close=True):
+    """close: Kommt kaum etwas, auch ähnlich geschriebene Titel zeigen."""
     query = T.norm(text)
-    return {area: library.search(area, query, limit, deep) for area in T.AREAS} if query else {}
+    if not query:
+        return {}
+    found = {area: library.search(area, query, limit, deep) for area in T.AREAS}
+    if close and sum(map(len, found.values())) < (3 if len(query) > 5 else 1):
+        for area, rows in library.near(query).items():
+            known = {e['key'] for e in found[area]}
+            found[area] = found[area] + [e for e in rows if e['key'] not in known]
+    return found

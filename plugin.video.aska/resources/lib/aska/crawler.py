@@ -12,7 +12,7 @@ import time
 
 import xbmc
 
-from . import finder, library, loader, store
+from . import finder, library, loader, seasons, store
 from . import titles as T
 
 VERSION = 2                # erhöhen, wenn nach einem Update alles neu gelesen werden soll
@@ -25,6 +25,7 @@ WAITS = (20, 60, 180, 600, 1800, 3600)   # Sekunden bis zum nächsten Versuch, w
 MANY = 8                   # fallen so viele Ordner einer Quelle nacheinander aus, ist sie einen Tag lang nicht dran
 GAP = 3 * 24 * 3600        # fehlt am Ende trotzdem etwas, in drei Tagen alles noch einmal lesen
 LATER = 10 ** 6            # Ränge darüber sind Uhrzeiten: vorher nicht wieder versuchen
+CHECKS = 60                # so viele Filme, die wie eine Serie heißen, werden je Lauf geprüft
 OLD = 'alt'                # Titel aus Versionen vor 0.2.0, bis die Quellen einmal gelesen sind
 
 
@@ -46,7 +47,7 @@ class Crawler:
         self.sources = {s['id']: s for s in store.sources() if s.get('on', True)}
         self.counts = {k: v['count'] for k, v in library.sources().items()}
         self.bad = {url for url, in self.db.run('SELECT url FROM bad')}
-        self.recent = collections.OrderedDict()
+        self.recent, self.kinds = collections.OrderedDict(), self.db.kinds()
         self.off = {name[4:]: json.loads(value) for name, value in self.db.run("SELECT name, value FROM m WHERE name LIKE 'off.%'")}
         self.misses = {source: MANY - 3 for source in self.off}   # wer schon einmal ausfiel, bekommt weniger Versuche
         self.shown, self.shown_at, self.folders = sum(a['count'] for a in library.info().values()), time.time(), 0
@@ -111,6 +112,7 @@ class Crawler:
             if self.db.one('SELECT 1 FROM q LIMIT 1'):
                 self.window.setProperty('aska.loading', '1')
                 self.window.clearProperty('aska.note')
+            self.moved()
             finder.discover()
             while not self.stop():
                 rest = [source for source, until in self.off.items() if 0 < until - time.time() <= DAILY]
@@ -135,6 +137,7 @@ class Crawler:
                 self.db.save(3)
                 self.report(source)
                 self.breathe(took)
+            self.sort_out()
             return not self.stop()
         finally:
             self.db.save()
@@ -282,12 +285,73 @@ class Crawler:
             row['art'] = {k: v for k, v in row['art'].items() if v not in self.bad}
             if genre and not row['genre']:
                 row.update(genre=[genre], tagged=True)
+            if area != 'anime_series' and row['dir']:
+                real = self.kinds.get(row['path'], library.FILM)
+                if real:
+                    kind = 'anime_series' if real == library.ANIME else area.replace('movies', 'series')
+                if kind != area:   # eine Serie zwischen den Filmen oder ein Anime zwischen den Serien
+                    self.counts[source['id']] = self.counts.get(source['id'], 0) - self.db.leave(source['id'], area, row['path'])
+                    kind = self.db.place_for(row['title'], row['year']) if kind == 'series' else kind
             new, first, gained = self.db.add(kind, row, source['id'], source['name'], run, place + n, shelf, shelf_place + n)
             self.counts[source['id']] = self.counts.get(source['id'], 0) + new
             fresh += bool(new or gained or full and first)
             if n % 100 == 99:
                 xbmc.sleep(5)
         return fresh
+
+    def moved(self):
+        """Beim Öffnen hat sich gezeigt, dass ein „Film“ eine Serie ist."""
+        paths = store.read('moves', [])
+        for path in paths:
+            self.found(path, library.SHOW, self.db.where(path))
+        if paths:
+            store.write('moves', [])
+            self.db.save()
+            self.show()
+
+    def found(self, path, real, places, into=None):
+        self.db.note(path, real)
+        self.kinds[path] = real
+        for pos in places if real in (library.SHOW, library.ANIME) else []:
+            self.db.shift(pos, path, into)
+
+    def sort_out(self):
+        """Dasselbe nur einmal zeigen: Serien, die bei den Filmen stehen, und Anime, die auch bei den Serien stehen."""
+        moved = 0
+        for pos, path in self.db.films_like_shows()[:CHECKS]:
+            rows = self.peek(path)
+            if self.stop():
+                break
+            if rows:   # keine Antwort: beim nächsten Mal. Mit Staffeln oder Folgen darin ist es kein Film
+                show = T.is_show_content(rows)
+                self.found(path, library.SHOW if show else library.FILM, [pos])
+                moved += show
+        twins = sorted(self.db.twins(), key=lambda t: not t[3])
+        sure = sum(t[3] for t in twins)
+        for pos, path, into, clear in twins[:sure + CHECKS]:
+            if self.stop():
+                break
+            if not clear:   # Fehlt der Anfang, ist es derselbe Anime. Sonst lieber lassen: Es kann eine Neuverfilmung sein
+                rows = self.peek(path)
+                clear = bool(rows) and seasons.starts_late(rows)
+                if rows and not clear:
+                    self.found(path, library.OWN, [])
+            if clear:
+                self.found(path, library.ANIME, [pos], into)
+                moved += 1
+        self.db.save()
+        if moved:
+            loader.log('%d Titel umsortiert' % moved)
+            self.show()
+
+    def peek(self, path):
+        self.db.save()   # nicht mit offenem Schreibvorgang auf das Add-on warten
+        if self.stop() or not self.pause():
+            return None
+        started = time.time()
+        rows = loader.folder(path)
+        self.breathe(time.time() - started)
+        return rows
 
     def finish(self, source):
         """Letzter Ordner einer Quelle gelesen?"""

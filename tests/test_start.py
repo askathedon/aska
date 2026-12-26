@@ -18,7 +18,8 @@ class File:
     def close(self): pass
 
 
-module('xbmcvfs', translatePath=lambda p: p, File=File); module('xbmcaddon', Addon=object)
+UNSIZED = {'http://a/unbekannt.m3u8'}   # Server ohne Längenangabe: da, aber Kodi liest nichts
+module('xbmcvfs', translatePath=lambda p: p, File=File, exists=lambda p: p in UNSIZED); module('xbmcaddon', Addon=object)
 from aska import asking, marks, outro, probe, store  # noqa: E402
 
 
@@ -97,8 +98,20 @@ class Memory(unittest.TestCase):
                       'http://a/l.m3u8': b'#EXTM3U\n#EXT-X-STREAM-INF:B=1\nhttp://a/weg.m3u8\n', 'http://a/r.m3u8': b'#EXTM3U\n#EXTINF:4,\nteil1.ts\n',
                       'http://a/g.m3u8': b'#EXTM3U\n#EXTINF:4,\nhttp://a/1.mp4\n', 'http://a/e.m3u8': b'#EXTM3U\n', 'http://a/j': b'{"error": 1}'})
         for path, good in {'http://a/1.mp4': True, 'http://a/404': False, 'http://a/x|Referer=b': True, 'http://a/x': False, 'http://a/l.m3u8': False,
-                           'http://a/r.m3u8': True, 'http://a/g.m3u8': True, 'http://a/e.m3u8': False, 'http://a/j': False, '/sdcard/film.mkv': True, 'plugin://x/': True}.items():
+                           'http://a/r.m3u8': True, 'http://a/g.m3u8': True, 'http://a/e.m3u8': False, 'http://a/j': False, '/sdcard/film.mkv': True, 'http://a/unbekannt.m3u8': True, 'plugin://x/': True}.items():
             self.assertEqual(not probe.dead(path), good, path)
+
+    def test_put_away(self):
+        """Aus „Weiterschauen“ entfernt: weg aus der Reihe, Gesehenes bleibt, beim nächsten Schauen wieder da."""
+        from aska import lists
+        entry = {'key': 's1', 'title': 'Eins', 'area': 'series'}
+        play = {'path': 'p', 'episode': {'id': 'f1'}}
+        store.save_progress(entry, play, 50, 100, False)
+        self.assertEqual(len(lists.continue_rows()), 1)
+        store.put_away('s1')
+        self.assertEqual((lists.continue_rows(), store.progress('s1')['seen']), ([], {'f1': [50, 100]}))
+        store.save_progress(entry, play, 60, 100, False)
+        self.assertEqual(len(lists.continue_rows()), 1)
 
     def test_spare(self):
         rows = ['voe deutsch', 'voe english', 'vidoza deutsch', 'trailer', 'mixdrop']

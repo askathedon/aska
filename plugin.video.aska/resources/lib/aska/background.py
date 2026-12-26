@@ -143,7 +143,7 @@ class Player(xbmc.Player):
                 self.leap(intro.length(info['key']))
             if learner.over:
                 self.over = (info['key'], info['episode'].get('id'))
-        inside = self.spot and learner and not learner.over and self.spot[0] - .5 <= self.position < self.spot[1] - 3
+        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - 3
         seconds = round(self.spot[1] - self.spot[0]) if inside else intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
         text = str(seconds or '')
         if window.getProperty('aska.now.intro') != text:
@@ -528,9 +528,11 @@ class Beginning:
         self.since, self.over = 0, False
 
     def look(self):
-        """Regelmäßig aufrufen, aus demselben Faden wie bei Ending."""
+        """Regelmäßig aufrufen, aus demselben Faden wie bei Ending.
+
+        Steht die Stelle fest, zählt nur sie: Wer zurückspult, bekommt den Knopf wieder, auch wenn er das Intro schon einmal übersprungen hat."""
         player, spot, home = self.player, self.player.spot, loader.home()
-        inside = spot and player.learner and not player.learner.over and spot[0] <= player.position < spot[1] - 5 and not home.getProperty('aska.play')
+        inside = spot and player.learner and spot[0] <= player.position < spot[1] - 5 and not home.getProperty('aska.play')
         if not inside or self.over:
             self.over = self.over and bool(inside)
             return self.close()

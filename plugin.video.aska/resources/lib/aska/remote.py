@@ -343,7 +343,7 @@ class Control:
         norms = voice.spellings(said['title'])
         if not norms:
             return None
-        rows = [e for n in norms for part in lists.search(n, 20).values() for e in part]
+        rows = [e for n in norms for part in lists.search(n, 20, close=False).values() for e in part]
         rows += [e for e in map(store.title, voice.similar(norms, library.names())) if e] if not any(voice.closeness(e['title'], norms) > .9 for e in rows) else []
         rows = {e['key']: e for e in lists.lively(rows)}
         wanted = {'film': 'movies', 'serie': 'series', 'anime': 'anime'}.get(said['kind'], '')

@@ -36,7 +36,8 @@ def dead(path, item=None, depth=0):
     extra = extra or _headers(item)
     data = _begin(address + ('|' + extra if extra else ''))
     if not data.strip():
-        return 'keine Antwort'
+        # Schickt ein Server die Länge nicht mit, liest Kodi hier nichts, der Player aber schon
+        return '' if xbmcvfs.exists(address + ('|' + extra if extra else '')) else 'keine Antwort'
     if _PAGE.match(data):
         return 'kein Video'
     if data.lstrip(b'\xef\xbb\xbf \r\n').startswith(b'#EXTM3U') and depth < 2:

@@ -73,6 +73,16 @@ class Library(unittest.TestCase):
             self.assertEqual(T.is_search(text), want, text)
         self.assertEqual((T.genre_name('Comedy'), T.genre_name('Sci-Fi'), T.genre_name('Heimat')), ('Komödie', 'Science-Fiction', 'Heimat'))
 
+    def test_typos(self):
+        self.add([row('Real Steel', '1'), row('Interstellar', '2'), row('Der Herr der Ringe', '3'), row('Dark Knight', '4'), row('Steel Magnolias', '5')])
+        self.add([row('Demon Slayer', '6'), row('Dark', '7')], area='anime_series')
+        near = lambda text: [e['title'] for rows in library.near(T.norm(text)).values() for e in rows]
+        for text, want in {'Reel Steel': 'Real Steel', 'reel st': 'Real Steel', 'Rael Steel': 'Real Steel', 'Real Stel': 'Real Steel', 'Interstelar': 'Interstellar', 'Intersteller': 'Interstellar',
+                           'Herr der Rnige': 'Der Herr der Ringe', 'Deamon Slayer': 'Demon Slayer', 'Knihgt': 'Dark Knight'}.items():
+            self.assertEqual(near(text), [want], text)
+        for text in ('Rel', 'Titanic', 'Steelworkers', ''):
+            self.assertEqual(near(text), [], text)
+
     def test_broken_file(self):
         self.db.close()
         with open(library._file(), 'wb') as fh:

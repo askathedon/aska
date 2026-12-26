@@ -4,7 +4,9 @@ TVmaze und AniList ordnen den Serientitel zu, TheIntroDB, IntroDB und AniSkip ke
 und Folge. Weiß keine etwas oder ist das in den Einstellungen aus, gilt weiter, was Aska selbst gelernt hat."""
 import base64
 import json
+import os
 import re
+import threading
 import time
 import urllib.parse
 
@@ -35,13 +37,18 @@ def _get(url, body=None):
     if body:
         data = base64.b64encode(json.dumps(body).encode()).decode()
         url += '|Content-Type=application%2Fjson&Accept=application%2Fjson&postdata=' + urllib.parse.quote(data, safe='')
-    handle = xbmcvfs.File(url)
+    # Schickt ein Server die Länge nicht mit, liest xbmcvfs.File nichts. Kopieren geht immer
+    path = os.path.join(store.PATH, 'antwort%d.json' % threading.get_ident())
     try:
-        return json.loads(bytes(handle.readBytes(2000000)).decode('utf-8', 'replace') or 'null')
-    except ValueError:
+        if not xbmcvfs.copy(url, path):
+            return None
+        with open(path, encoding='utf-8', errors='replace') as file:
+            return json.loads(file.read() or 'null')
+    except (OSError, ValueError):
         return None
     finally:
-        handle.close()
+        if os.path.isfile(path):
+            os.remove(path)
 
 
 # Titel zuordnen -------------------------------------------------------------------------
@@ -183,6 +190,7 @@ def find(entry, part):
         return old
     row = _ask(entry, season, number)
     if row is None:
+        store.write('marks_last', {'text': '%s, Folge %d: Die Datenbanken antworten nicht.' % (entry['title'], number)})
         return {}
     if row.pop('open', False):
         return row

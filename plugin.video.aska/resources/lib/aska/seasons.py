@@ -49,6 +49,12 @@ def _number(season, label):
     return int(found.group(1) or found.group(2)) if found else 0
 
 
+def starts_late(rows):
+    """Beginnt der Ordner erst bei einer späteren Staffel?"""
+    numbers = [_number(max(0, r.get('season') or 0), T.clean(r.get('label', ''))) for r in rows]
+    return bool([n for n in numbers if n]) and min(n for n in numbers if n) > 1
+
+
 def pick(found, season, episode, now=''):
     """Sucht „Staffel 2 Folge 3“. now: Staffel, bei der man gerade ist. -> (Nummer der Staffel, der Folge) in den Listen oder None"""
     tabs_ = [n for n, t in enumerate(found) if not season or _number(t['season'], t['label']) == season]

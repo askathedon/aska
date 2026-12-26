@@ -15,7 +15,8 @@ def title_item(entry, header='', row=None):
     props = {'aska.tint': TINTS[int(entry['key'][-6:], 16) % len(TINTS)], 'key': entry['key'], 'aska.meta': lists.meta(entry), 'aska.year': str(entry['year'] or ''),
              'aska.mpaa': entry['mpaa'], 'aska.plot': entry['plot'], 'aska.header': header,
              'aska.sources': str(len(entry['src']))}
-    if row:
+    if row:   # langes Drücken auf OK
+        item.addContextMenuItems([('Aus der Reihe entfernen', 'RunScript(plugin.video.aska,action=away,key=%s)' % entry['key'])])
         props['aska.sub'] = lists.progress_text(row)
         if row.get('dur'):
             props['aska.percent'] = str(max(2, min(100, int(100.0 * row['pos'] / row['dur']))))

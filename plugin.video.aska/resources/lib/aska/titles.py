@@ -225,7 +225,9 @@ def sub_area(area, label):
 
 
 def area_for(area, item):
-    """Anime-Ordner enthalten oft beides: nach dem Medientyp trennen, wenn er bekannt ist."""
+    """Ordner enthalten oft beides: nach dem Medientyp trennen, wenn er bekannt ist."""
+    if area == 'movies' and item.get('filetype') == 'directory' and item.get('type') in ('tvshow', 'season'):
+        return 'series'
     if area.startswith('anime'):
         kind = item.get('type')
         if kind == 'movie':

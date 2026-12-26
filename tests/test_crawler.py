@@ -103,5 +103,82 @@ class Reading(unittest.TestCase):
         self.reply = lambda n: 'ok'; self.go(); self.assertEqual(self.state()[1], PAGES * 20)
 
 
+class Mixed(unittest.TestCase):
+    """Ein Add-on zeigt Serien zwischen seinen Filmen."""
+
+    def setUp(self):
+        for f in os.listdir(DIR): os.remove(DIR + f)
+        CLOCK[0], self.type, self.asked = 0, '', []
+        source = lambda i, area: {'id': i, 'addon': i, 'name': i.upper(), 'path': i, 'label': 'Liste', 'area': area, 'on': True}
+        store.write('sources', [source('film', 'movies'), source('show', 'series'), source('ani', 'anime_series')])
+        crawler.online = lambda: True
+        loader.parts = lambda path: iter([self.rows(path)])
+        loader.folder = self.folder
+
+    def rows(self, path):
+        d = lambda name, year=0, **k: dict({'label': name, 'title': name, 'file': path + '/' + name, 'filetype': 'directory', 'year': year, 'plot': 'x'}, **k)
+        return {'film': [d('Reise', type=self.type), d('Fargo', 1996), d('Kino'), d('Solo', type=self.type), d('Tot')],
+                'show': [d('Fargo', 2014), d('Dark'), d('Tot')], 'ani': [d('Reise', 2017), d('Naruto')]}[path]
+
+    def folder(self, path):
+        self.asked.append(path)
+        name = path.split('/')[1]
+        return None if name == 'Tot' else [{'label': 'Staffel 1'}, {'label': 'Staffel 2'}] if name in ('Reise', 'Solo') else [{'label': 'Server A'}]
+
+    def names(self, area):
+        return sorted(e['title'] for e in library.page(area, limit=50))
+
+    def go(self, everything=False):
+        crawler.Crawler(lambda: False).run(everything)
+
+    def test_content(self):
+        """Ohne Angabe: nur Gleichnamiges prüfen, und das nur einmal."""
+        self.go()
+        self.assertEqual(self.names('movies'), ['Fargo', 'Kino', 'Solo', 'Tot'])
+        self.assertEqual(self.names('anime_series'), ['Naruto', 'Reise'])
+        self.assertEqual(self.names('series'), ['Dark', 'Fargo', 'Tot'])
+        self.assertEqual([s['name'] for s in library.title('anime_series', library.show_of('Reise', 0)[1])['src']], ['ANI', 'FILM'])
+        self.assertEqual(sorted(self.asked), ['film/Fargo', 'film/Reise', 'film/Tot'])
+        self.asked.clear(); self.go(True)
+        self.assertEqual((self.asked, self.names('movies'), self.names('anime_series')), (['film/Tot'], ['Fargo', 'Kino', 'Solo', 'Tot'], ['Naruto', 'Reise']))
+
+    def test_type(self):
+        """Das Add-on sagt es selbst, auch für Titel aus einem älteren Stand."""
+        self.go(); self.type = 'tvshow'; self.go(True)
+        self.assertEqual(self.names('movies'), ['Fargo', 'Kino', 'Tot'])
+        self.assertEqual((self.names('series'), self.names('anime_series')), (['Dark', 'Fargo', 'Solo', 'Tot'], ['Naruto', 'Reise']))
+
+    def test_opened(self):
+        """Beim Öffnen bemerkt: bleibt auch nach dem nächsten Einlesen eine Serie."""
+        self.go(); store.write('moves', ['film/Solo']); self.go()
+        self.assertEqual((self.names('movies'), store.read('moves', [])), (['Fargo', 'Kino', 'Tot'], []))
+        self.assertIn('Solo', self.names('series')); self.go(True)
+        self.assertNotIn('Solo', self.names('movies')); self.assertIn('Solo', self.names('series'))
+        self.assertEqual(library.sources()['film']['count'], 5)
+
+    def test_twins(self):
+        """Ein Anime steht bei einem anderen Anbieter unter Serien, oft nur mit einer Staffel."""
+        d = lambda path, name, year=0: {'label': name, 'title': name, 'file': path + '/' + name, 'filetype': 'directory', 'year': year, 'plot': 'x'}
+        lists_ = {'film': [d('film', 'Kino')], 'show': [d('show', 'Spy x Family', 2025), d('show', 'Naruto', 2002), d('show', 'One Piece', 2023), d('show', 'Death Note'), d('show', 'Bleach Staffel 2', 2024), d('show', 'Dark', 2017)],
+                  'ani': [d('ani', 'Spy Family', 2022), d('ani', 'Naruto', 2002), d('ani', 'One Piece', 1999), d('ani', 'Bleach', 2004), d('ani', 'Death Note', 2006)]}
+        loader.parts = lambda path: iter([lists_[path]])
+        loader.folder = lambda path: self.asked.append(path) or ([{'label': 'Staffel 3'}] if 'Spy' in path else [{'label': 'Staffel 1'}, {'label': 'Staffel 2'}])
+        for everything in (False, True, True):   # bleibt auch nach neuem Einlesen so
+            self.go(everything)
+            self.assertEqual(self.names('series'), ['Dark', 'Death Note', 'One Piece'])
+            self.assertEqual(self.names('anime_series'), ['Bleach', 'Death Note', 'Naruto', 'One Piece', 'Spy Family'])
+        self.assertEqual(sorted(self.asked), ['show/Death Note', 'show/One Piece', 'show/Spy x Family'])
+        spy = library.title('anime_series', library.show_of('Spy Family', 2022)[1])
+        self.assertEqual([s['path'] for s in spy['src']], ['ani/Spy Family', 'show/Spy x Family'])   # der vollständige zuerst
+
+    def test_search(self):
+        """Treffer aus der Suche in den Add-ons"""
+        self.go()
+        hit = lambda name, year=0: ('', loader.to_row({'label': name, 'file': 'film/' + name, 'filetype': 'directory', 'year': year}))
+        found = finder.tidy(finder.collect([({'name': 'F'}, [hit('Reise'), hit('Fargo', 1996), hit('Neu')])]))
+        self.assertEqual([(e['title'], e['area']) for e in found], [('Reise', 'anime_series'), ('Fargo', 'movies'), ('Neu', 'movies')])
+        self.assertEqual(found[0]['key'], library.show_of('Reise', 0)[1])
+
+
 if __name__ == '__main__':
     unittest.main()

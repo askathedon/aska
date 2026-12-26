@@ -104,6 +104,14 @@ def progress(key):
     return read('history', {}).get(key)
 
 
+def put_away(key):
+    """Aus „Weiterschauen“ nehmen, bis der Titel wieder läuft. Was schon gesehen ist, bleibt gemerkt."""
+    history = dict(read('history', {}))
+    if key in history:
+        history[key] = dict(history[key], off=True)
+        write('history', history)
+
+
 def save_progress(entry, play, position, duration, finished):
     """Merkt sich Position und Quelle. Nach dem Ende rückt bei Serien die nächste Folge nach."""
     history = dict(read('history', {}))

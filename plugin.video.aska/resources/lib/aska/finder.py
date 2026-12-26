@@ -9,10 +9,11 @@ import time
 
 import xbmc
 
-from . import loader, store
+from . import library, loader, store
 from . import titles as T
 
 LIMIT = 150          # Treffer je Such-Add-on
+TIDY = 5             # bei so vielen Treffern wird gleich nachgesehen, ob es Serien sind
 GROUPS = 12          # so viele Treffer-Ordner („ARD (12)“) werden geöffnet
 _lock = threading.Lock()
 _GROUP = re.compile(r'[\(\[]\s*\d{1,3}\s*(?:treffer|ergebnisse|results?|hits)?\s*[\)\]]\s*$', re.I)
@@ -137,6 +138,30 @@ def settle(entry):
     first = entry['src'][0]
     entry = {k: v for k, v in entry.items() if k != 'unsure'}
     if first['dir'] and T.is_show_content(loader.folder(first['path']) or []):
-        entry.update(area='series', key=T.make_key('series', entry['title'], entry['year']))
+        return as_show(entry)
     store.write('found', dict(store.read('found', {}), **{entry['key']: entry}))
     return entry['key']
+
+
+def as_show(entry):
+    """Ein Treffer ist eine Serie: zu der in der Sammlung, sonst für sich. -> Schlüssel"""
+    area, key = library.show_of(entry['title'], entry['year']) or ('series', T.make_key('series', entry['title'], entry['year']))
+    entry = dict(entry, area=area, key=key)
+    store.write('found', dict(store.read('found', {}), **{key: entry}))
+    return key
+
+
+def tidy(found):
+    """Treffer ohne Angabe, die heißen wie eine Serie in der Sammlung: gleich nachsehen, statt sie als Film zu zeigen."""
+    out = []
+    for n, entry in enumerate(found):
+        if entry['area'] == 'series':   # steht dieselbe Serie schon in der Sammlung, dort dazu
+            home = library.show_of(entry['title'], entry['year'], strict=True)
+            if home and home[1] != entry['key']:
+                key = as_show(entry)
+                entry = store.read('found', {}).get(key, entry)
+        elif n < TIDY and entry.get('unsure') and entry['src'][0]['dir'] and library.show_of(entry['title'], entry['year']):
+            key = settle(entry)
+            entry = store.read('found', {}).get(key, entry)
+        out.append(entry)
+    return out
