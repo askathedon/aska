@@ -7,6 +7,7 @@ import collections
 import json
 import os
 import shutil
+import socket
 import time
 
 import xbmc
@@ -14,13 +15,27 @@ import xbmc
 from . import finder, library, loader, store
 from . import titles as T
 
-VERSION = 1                # erhöhen, wenn nach einem Update alles neu gelesen werden soll
+VERSION = 2                # erhöhen, wenn nach einem Update alles neu gelesen werden soll
 DAILY = 24 * 3600          # einmal am Tag nach Neuem sehen (nur die vorderen Seiten)
 COMPLETE = 30 * 24 * 3600  # einmal im Monat alles durchgehen, damit Verschwundenes verschwindet
 DEPTH = 5                  # Ordner in Ordnern
 SHOW_EVERY = 15            # Sekunden zwischen Zwischenständen auf der Startseite
 SPACE = 300 * 1024 * 1024  # so viel Speicher bleibt auf dem Gerät frei
+WAITS = (20, 60, 180, 600, 1800, 3600)   # Sekunden bis zum nächsten Versuch, wenn ein Ordner nicht antwortet
+GAP = 3 * 24 * 3600        # fehlt am Ende trotzdem etwas, in drei Tagen alles noch einmal lesen
+LATER = 10 ** 6            # Ränge darüber sind Uhrzeiten: vorher nicht wieder versuchen
 OLD = 'alt'                # Titel aus Versionen vor 0.2.0, bis die Quellen einmal gelesen sind
+
+
+def online():
+    """Kommt das Gerät ins Internet? Fragt bekannte Namensserver, ohne etwas zu senden."""
+    for address in (('1.1.1.1', 443), ('8.8.8.8', 53), ('9.9.9.9', 53)):
+        try:
+            socket.create_connection(address, 4).close()
+            return True
+        except OSError:
+            pass
+    return False
 
 
 class Crawler:
@@ -99,8 +114,12 @@ class Crawler:
                 if not row:
                     break
                 n, rank, source, job = row
+                if rank > LATER and 0 < rank - time.time() <= WAITS[-1]:   # nur noch Ordner, die gerade nicht antworten
+                    self.hold('Ein Add-on antwortet gerade nicht. Aska versucht es weiter.', min(5, rank - time.time()))
+                    continue
                 if not self.pause():
                     break
+                self.window.clearProperty('aska.note')
                 if source in self.sources:
                     started = time.time()
                     self.read(self.sources[source], rank, json.loads(job))
@@ -120,6 +139,32 @@ class Crawler:
             if self.shown != self.total():
                 self.show()
             self.db.close()
+
+    def hold(self, note, seconds):
+        """Wartet kurz und sagt in den Einstellungen, warum."""
+        self.db.save()
+        if self.shown != self.total():   # wer wartet, soll wenigstens sehen, was schon da ist
+            self.show()
+        self.window.setProperty('aska.note', note)
+        until = time.time() + seconds
+        while time.time() < until and not self.stop():
+            xbmc.sleep(250)
+
+    def content(self, path, needed):
+        """Wie loader.parts. Fehlt der Inhalt nur, weil das Internet weg ist, wartet Aska und versucht es dann noch einmal."""
+        while True:
+            pieces = loader.parts(path)
+            first = next(pieces, None)
+            if first or self.stop() or online():
+                break
+            loader.log('Kein Internet, Einlesen wartet')
+            while not self.stop() and not online():
+                self.hold('Kein Internet. Aska liest weiter, sobald es wieder da ist.', 10)
+            if self.stop():
+                break
+            self.window.clearProperty('aska.note')
+        yield None if needed and not first else first   # eine leere Seite nach „Weiter“ ist auch ein Fehler
+        yield from pieces
 
     def pause(self):
         """Während ein Video läuft, wird nicht gelesen."""
@@ -153,11 +198,17 @@ class Crawler:
         if self.db.one('SELECT 1 FROM v WHERE hash = ?', (code,)):
             return
         run, full = self.db.run('SELECT run, full FROM p WHERE source = ?', (source['id'],)).fetchone()
+        start = not level and page == 1
+        rank = job.pop('usual', rank)   # der Rang vor dem Warten
         place, fresh, following = job.get('place', 0), 0, None
         self.db.save(1)   # nicht mit offenem Schreibvorgang auf das Add-on warten
-        for n, items in enumerate(loader.parts(path)):
+        for n, items in enumerate(self.content(path, start or page > 1)):
             if items is None:
+                if self.stop():
+                    return self.push(source['id'], rank, **job)
                 return self.missed(source, rank, job)
+            if start and not n:
+                self.db.run('UPDATE p SET failed = 0 WHERE source = ?', (source['id'],))
             if not n and page == 1 and job.get('origin') and T.is_show_content(items):
                 self.keep(source, run, [job['origin']], area, '', 0, '', 0)
                 break
@@ -184,16 +235,18 @@ class Crawler:
         # Kommt seitenlang nichts Neues, ist die Liste schon bekannt oder dreht sich im Kreis
         if following and stale < (5 if full else 3 if shelf else 2):
             # Spätere Seiten hinten anstellen: So kommen alle Listen und Add-ons reihum dran
-            self.push(source['id'], max(rank, 1) + .5 + min(page, 400) / 1000.0, **dict(job, path=following, page=page + 1, place=place, stale=stale, origin=None))
+            self.push(source['id'], max(rank, 1) + .5 + min(page, 400) / 1000.0, **dict(job, path=following, page=page + 1, place=place, stale=stale, origin=None, tries=0))
 
     def missed(self, source, rank, job):
-        """Ordner antwortet nicht: am Ende noch einmal versuchen."""
-        if not job.get('again'):
-            self.push(source['id'], 9, **dict(job, again=1))
-        elif job.get('level', 0) or job.get('page', 1) > 1:
-            self.db.run('UPDATE p SET full = 2 WHERE source = ? AND full = 1', (source['id'],))  # Lücke: nichts löschen
-        else:
+        """Ordner antwortet nicht: später noch einmal versuchen, mit immer längeren Pausen."""
+        tries, start = job.get('tries', 0), not job.get('level', 0) and job.get('page', 1) == 1
+        if start:
             self.db.run('UPDATE p SET failed = 1 WHERE source = ?', (source['id'],))
+        if tries < len(WAITS):
+            self.push(source['id'], int(time.time()) + WAITS[tries], **dict(job, tries=tries + 1, usual=rank))
+        elif not start:
+            self.db.run('UPDATE p SET full = 2 WHERE source = ? AND full = 1', (source['id'],))  # Lücke: nichts löschen
+        loader.log('%s, Seite %d antwortet nicht, Versuch %d' % (source['name'], job.get('page', 1), tries + 1))
 
     def keep(self, source, run, items, area, genre, place, shelf, shelf_place):
         rows = [(T.area_for(area, item), loader.to_row(item)) for item in items]
@@ -236,7 +289,7 @@ class Crawler:
             self.db.run('DELETE FROM s WHERE source = ? AND run < ?', (source, run))
         self.db.run('DELETE FROM v WHERE source = ?', (source,))
         self.db.run('UPDATE p SET done = ?, lastfull = CASE WHEN ? THEN ? ELSE lastfull END WHERE source = ?',
-                    (time.time(), int(bool(full and not failed)), time.time(), source))
+                    (time.time(), int(bool(full and not failed)), time.time() - (COMPLETE - GAP if full == 2 else 0), source))
         self.counts[source] = self.db.one('SELECT COUNT(*) FROM src WHERE source = ?', (source,), 0)
         name = self.sources.get(source, {})
         loader.log('%s / %s: %s Titel in %.0f s, %d entfallen' % (name.get('name'), name.get('label'), 'keine Antwort,' if failed else self.counts[source],

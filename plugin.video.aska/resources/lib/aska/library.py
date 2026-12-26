@@ -174,8 +174,11 @@ def search(area, query, limit, deep=False):
 
 
 def sources():
-    """-> {Quelle: {count, busy, failed}}"""
+    """-> {Quelle: {count, busy, failed, waits}}"""
     out = {source: {'count': 0, 'busy': not done, 'failed': bool(failed)} for source, done, failed in ask('SELECT source, done, failed FROM p')}
+    for source, rank in ask('SELECT source, MIN(rank) FROM q GROUP BY source'):
+        if source in out:
+            out[source]['waits'] = rank > 10 ** 6   # siehe LATER in crawler.py
     for source, n in ask('SELECT source, COUNT(*) FROM src GROUP BY source'):
         out.setdefault(source, {'busy': False, 'failed': False})['count'] = n
     return out

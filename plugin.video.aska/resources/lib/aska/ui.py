@@ -610,7 +610,10 @@ class Settings(Window):
             areas = {s['area'] for s in group['sources']}
             states = [known.get(s['id'], {'count': 0, 'busy': s.get('on', True), 'failed': False}) for s in group['sources']]
             info = '%s Titel' % number(sum(s['count'] for s in states))
-            if any(s['busy'] for s in states):
+            busy = [s for s in states if s['busy']]
+            if busy and all(s.get('waits') for s in busy):
+                info += ', wartet auf das Add-on'
+            elif busy:
                 info += ', liest weiter' if any(s['count'] for s in states) else ''
                 info = info if any(s['count'] for s in states) else 'Wird eingelesen …'
             elif any(s['failed'] for s in states):
