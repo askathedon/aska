@@ -561,6 +561,28 @@ class Phone(xbmcgui.WindowXMLDialog):
             self.close()
 
 
+class Outro(xbmcgui.WindowXMLDialog):
+    """„Nächste Folge“ am Abspann. Der Knopf füllt sich von links."""
+    said, WIDTH = '', 330
+
+    def onInit(self):
+        self.setFocusId(600)
+
+    def fill(self, part):
+        try:
+            for bar in (610, 611):
+                self.getControl(bar).setWidth(int(30 + (self.WIDTH - 30) * max(0, min(1, part))))
+        except RuntimeError:   # noch nicht offen
+            pass
+
+    def onAction(self, action):
+        if action.getId() in BACK:
+            self.said = 'stay'
+
+    def onClick(self, control):
+        self.said = 'next' if control == 600 else 'stay'
+
+
 def phone():
     dialog = Phone('script-aska-phone.xml', store.addon_path(), 'Default', '1080i')
     dialog.doModal()

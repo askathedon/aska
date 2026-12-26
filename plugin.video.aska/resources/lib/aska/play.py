@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import health, loader, seasons, store
+from . import health, loader, outro, seasons, store
 from . import titles as T
 
 KEEP = 300  # Sekunden
@@ -161,7 +161,20 @@ def again(info, position=0):
 
 def following():
     """„Nächste Folge“ im Player."""
-    ready = json.loads(loader.home().getProperty('aska.ahead.ready') or '{}')
+    try:
+        player = xbmc.Player()
+        if outro.learn(store.read('now', {}).get('key', ''), player.getTime(), player.getTotalTime()):
+            xbmcgui.Dialog().notification('Aska', 'Abspann gemerkt', xbmcgui.NOTIFICATION_INFO, 3000, False)
+    except RuntimeError:
+        pass
+    home = loader.home()
+    for turn in range(40):   # wird gerade vorbereitet: kurz darauf warten statt noch einmal zu fragen
+        if home.getProperty('aska.ahead.ready') or not home.getProperty('aska.ahead.busy'):
+            break
+        if turn == 2:
+            xbmcgui.Dialog().notification('Aska', 'Nächste Folge wird geladen …', xbmcgui.NOTIFICATION_INFO, 3000, False)
+        xbmc.sleep(250)
+    ready = json.loads(home.getProperty('aska.ahead.ready') or '{}')
     if ready:   # schon vorbereitet: ohne Umweg weiter
         return go_ahead(ready)
     return follow(store.read('now', {}))

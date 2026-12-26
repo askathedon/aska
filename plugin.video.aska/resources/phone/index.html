@@ -378,7 +378,7 @@ async function poll(){
       if(film&&target!=null)film.pos=target
       asked()
       if(!film){if(was){sheet('#fern',false);sheet('#spuren',false);refresh()}mini()}
-      else if(!was||['title','sub','loading','paused','intro','next','image'].some(k=>was[k]!=film[k])||!was.ask!=!film.ask){remote();mini();if(was&&was.sub!=film.sub)refresh()}
+      else if(!was||['title','sub','loading','paused','intro','outro','next','image'].some(k=>was[k]!=film[k])||!was.ask!=!film.ask){remote();mini();if(was&&was.sub!=film.sub)refresh()}
       else stand()
     }
   }catch{}
@@ -414,7 +414,7 @@ function remote(){
   <div class="steuer"><div><h1>${esc(film.title)}</h1><span class="meta">${esc(film.sub)||'&nbsp;'}</span></div>
   <div><input type="range" id="stelle" min="0" max="${film.length||1}" value="${film.pos||0}" aria-label="Stelle im Video" ${off}><div class="zeit"><span id="jetzt"></span><span id="rest"></span></div></div>
   <div class="gross"><button data-jump="-10" aria-label="10 Sekunden zurück" ${off}>${icon('rotate-ccw')}<b>10</b></button><button class="mitte" data-pause aria-label="${film.paused?'Weiter':'Pause'}" ${off}>${icon(film.paused?'play':'pause',1)}</button><button data-jump="10" aria-label="10 Sekunden vor" ${off}>${icon('rotate-cw')}<b>10</b></button></div>
-  ${film.series?`<div class="zwei"><button class="knopf ${film.intro?'intro':''}" data-intro ${film.intro?'':'disabled'}>${icon('fast-forward')}Intro überspringen</button><button class="knopf" data-next ${film.next?'':'disabled'}>${icon('skip-forward')}Nächste Folge</button></div>`:''}
+  ${film.series?`<div class="zwei">${film.outro?`<button class="knopf" data-stay>${icon('captions')}Abspann ansehen</button>`:`<button class="knopf ${film.intro?'intro':''}" data-intro ${film.intro?'':'disabled'}>${icon('fast-forward')}Intro überspringen</button>`}<button class="knopf ${film.outro?'intro':''}" data-next ${film.next?'':'disabled'}>${icon('skip-forward')}Nächste Folge</button></div>`:''}
   <div class="vier"><button data-do="softer">${icon('volume-1')}Leiser</button><button data-do="louder">${icon('volume-2')}Lauter</button><button data-tracks ${off}>${icon('captions')}Untertitel</button><button data-stop>${icon('square')}Stopp</button></div></div>`
   stand()}
 function stand(){
@@ -501,6 +501,7 @@ document.addEventListener('click',e=>{
     if('pause'in d){film.paused=!film.paused;remote();mini();hold=Date.now()+700;send({do:'pause',value:film.paused})}
     else if('jump'in d)seek((target??film.pos)+ +d.jump)
     else if('intro'in d){film.intro=false;remote();hold=Date.now()+700;send({do:'intro'})}
+    else if('stay'in d){film.outro=false;remote();hold=Date.now()+700;send({do:'stay'})}
     else if('next'in d){film={...film,loading:true};remote();mini();hold=Date.now()+1500;send({do:'next'})}
     else if('stop'in d){film=null;mini();sheet('#fern',false);hold=Date.now()+1200;send({do:'stop'}).then(()=>setTimeout(refresh,900))}
     else if('tracks'in d)tracks()

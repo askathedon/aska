@@ -445,6 +445,19 @@ def build_phone():
            folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
 
 
+def build_outro():
+    """Auch im Helfer. Der Knopf rechts füllt sich, 610 und 611 sind die Füllung: Ihre Breite setzt ui.Outro."""
+    on = 'Control.HasFocus(600)'
+    both = lambda make: make('aska_bg', on) + make('aska_text', '!' + on)
+    go = (f'<control type="button" id="600"><left>0</left><top>0</top><width>330</width><height>72</height><label></label><texturefocus colordiffuse="A0FFFFFF" border="14">aska/r12.png</texturefocus>'
+          f'<texturenofocus colordiffuse="A0282A48" border="14">aska/r12.png</texturenofocus>{moves(601, "noop", "noop", "noop")}</control>'
+          + ''.join(f'<control type="image" id="{i}"><left>0</left><top>0</top><width>30</width><height>72</height><texture colordiffuse="{c}" border="14">aska/r12.png</texture><visible>{v}</visible></control>'
+                    for i, c, v in ((610, 'FFFFFFFF', on), (611, '40FFFFFF', '!' + on)))
+          + both(lambda c, v: img(28, 21, 30, 30, 'aska/icons/play-fill.png', c, vis=v)) + both(lambda c, v: label(76, 0, 250, 72, 'Nächste Folge', 'aska_button', c, vis=v)))
+    window('script-aska-outro.xml', 600, button(601, 1144, 330, 'Abspann ansehen', 'aska/icons/captions.png', moves('noop', 600, 'noop', 'noop'), y=836, h=72) + group(go, 1490, 836, 330, 72), dialog=True,
+           folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
+
+
 def build_search():
     on = lambda n: f'!String.IsEmpty({W(n)})'
     def key(f):
@@ -614,7 +627,7 @@ def build_player():
     return seek
 
 
-build_home(); build_detail(); build_source(); build_phone(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
+build_home(); build_detail(); build_source(); build_phone(); build_outro(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
 there = 'System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(%s)' % (HOME % 'aska.pause')
 feeds = ''.join(f'\t<variable name="AskaFeed{i}">\n\t\t<value condition="{there}">{feed}</value>\n\t</variable>\n' for i, feed in enumerate(FEEDS))
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:

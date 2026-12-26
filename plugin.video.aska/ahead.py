@@ -15,6 +15,10 @@ import xbmcgui
 import xbmcplugin
 import xbmcvfs
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), 'resources', 'lib'))
+from aska.asking import match  # noqa: E402
+sys.path.pop(0)   # das Add-on soll nur seine eigenen Teile sehen
+
 HOME = xbmcgui.Window(10000)
 
 
@@ -26,7 +30,7 @@ def text(option):
     return re.sub(r'\[/?[A-Z][^\]]*\]', '', option.getLabel() if hasattr(option, 'getLabel') else str(option)).strip().lower()
 
 
-def silence(addon, like, found):
+def silence(addon, likes, found):
     """Alles, was auf dem Bildschirm erscheinen oder etwas starten würde, bleibt hier stumm."""
     def resolved(handle, succeeded, listitem):
         if succeeded and listitem.getPath():
@@ -34,8 +38,9 @@ def silence(addon, like, found):
         raise Done()
 
     def choose(options):
-        names = [text(o) for o in options]
-        return next((n for n, name in enumerate(names) if like and like in name), 0) if names else -1
+        names, like = [text(o) for o in options], likes.pop(0) if len(likes) > 1 else likes[0] if likes else ''
+        same = match([(name, '') for name in names], like)
+        return same if same is not None else next((n for n, name in enumerate(names) if like and like in name), 0) if names else -1
 
     class Dialog:
         def select(self, heading='', list=(), *args, **more):
@@ -117,13 +122,13 @@ def script(folder):
     return ''
 
 
-def resolve(path, like=''):
+def resolve(path, likes=()):
     """-> (Adresse, ListItem) oder None"""
     base, _, query = path.partition('?')
     addon, found = base.split('/')[2], []
     folder = xbmcvfs.translatePath(xbmcaddon.Addon(addon).getAddonInfo('path'))
     start = script(folder)
-    silence(addon, like.lower(), found)
+    silence(addon, [like.lower() for like in likes], found)
     here = os.path.dirname(os.path.abspath(__file__))
     sys.path[:] = [os.path.dirname(start), folder] + [p for p in sys.path if os.path.abspath(p or '.') != here]
     sys.argv = [base, '987654', '?' + query if query else '', 'resume:false']
@@ -140,7 +145,7 @@ def main():
         return
     player, queue, answer = xbmc.Player(), xbmc.PlayList(xbmc.PLAYLIST_VIDEO), 'nein'
     try:
-        found = resolve(job['path'], job.get('like', ''))
+        found = resolve(job['path'], job.get('like', []))
         # Inzwischen gestoppt oder etwas anderes gestartet? Dann gehört die Folge nicht mehr in die Liste
         if found and player.isPlayingVideo() and player.getPlayingFile() == job['file'] and HOME.getProperty('aska.ahead'):
             queue.clear()
