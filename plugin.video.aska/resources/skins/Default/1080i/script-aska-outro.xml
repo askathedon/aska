@@ -4,137 +4,128 @@
 	<defaultcontrol always="false">600</defaultcontrol>
 	<controls>
 		<control type="group">
-			<left>1144</left>
-			<top>836</top>
-			<width>330</width>
-			<height>72</height>
-			<control type="button" id="601">
-				<left>0</left>
-				<top>0</top>
-				<width>330</width>
-				<height>72</height>
-				<label/>
-				<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
-				<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-				<onleft>noop</onleft>
-				<onright>600</onright>
-				<onup>noop</onup>
-				<ondown>noop</ondown>
+			<left>0</left>
+			<top>0</top>
+			<animation type="WindowOpen">
+				<effect type="fade" start="0" end="100" time="200"/>
+				<effect type="slide" start="0,24" end="0,0" time="250" tween="cubic" easing="out"/>
+			</animation>
+			<animation type="WindowClose">
+				<effect type="fade" start="100" end="0" time="150"/>
+			</animation>
+			<control type="group">
+				<left>1226</left>
+				<top>836</top>
+				<width>294</width>
+				<height>68</height>
+				<control type="button" id="601">
+					<left>0</left>
+					<top>0</top>
+					<width>294</width>
+					<height>68</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+					<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+					<onleft>noop</onleft>
+					<onright>600</onright>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>294</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label>Abspann ansehen</label>
+					<visible>Control.HasFocus(601)</visible>
+				</control>
+				<control type="label">
+					<left>0</left>
+					<top>0</top>
+					<width>294</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>center</align>
+					<aligny>center</aligny>
+					<label>Abspann ansehen</label>
+					<visible>!Control.HasFocus(601)</visible>
+				</control>
 			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_bg">aska/icons/captions.png</texture>
-				<visible>Control.HasFocus(601)</visible>
+			<control type="group">
+				<left>1536</left>
+				<top>836</top>
+				<width>284</width>
+				<height>68</height>
+				<control type="button" id="600">
+					<left>0</left>
+					<top>0</top>
+					<width>284</width>
+					<height>68</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+					<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+					<onleft>601</onleft>
+					<onright>noop</onright>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_bg">aska/icons/play-fill.png</texture>
+					<visible>Control.HasFocus(600)</visible>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_text">aska/icons/play-fill.png</texture>
+					<visible>!Control.HasFocus(600)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>200</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Nächste Folge</label>
+					<visible>Control.HasFocus(600)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>200</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Nächste Folge</label>
+					<visible>!Control.HasFocus(600)</visible>
+				</control>
 			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_text">aska/icons/captions.png</texture>
-				<visible>!Control.HasFocus(601)</visible>
-			</control>
-			<control type="label">
-				<left>72</left>
-				<top>0</top>
-				<width>246</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_bg</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Abspann ansehen</label>
-				<visible>Control.HasFocus(601)</visible>
-			</control>
-			<control type="label">
-				<left>72</left>
-				<top>0</top>
-				<width>246</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_text</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Abspann ansehen</label>
-				<visible>!Control.HasFocus(601)</visible>
-			</control>
-		</control>
-		<control type="group">
-			<left>1490</left>
-			<top>836</top>
-			<width>330</width>
-			<height>72</height>
-			<control type="button" id="600">
-				<left>0</left>
-				<top>0</top>
-				<width>330</width>
-				<height>72</height>
-				<label/>
-				<texturefocus colordiffuse="A0FFFFFF" border="14">aska/r12.png</texturefocus>
-				<texturenofocus colordiffuse="A0282A48" border="14">aska/r12.png</texturenofocus>
-				<onleft>601</onleft>
-				<onright>noop</onright>
-				<onup>noop</onup>
-				<ondown>noop</ondown>
-			</control>
-			<control type="image" id="610">
-				<left>0</left>
-				<top>0</top>
-				<width>30</width>
-				<height>72</height>
-				<texture colordiffuse="FFFFFFFF" border="14">aska/r12.png</texture>
-				<visible>Control.HasFocus(600)</visible>
-			</control>
-			<control type="image" id="611">
-				<left>0</left>
-				<top>0</top>
-				<width>30</width>
-				<height>72</height>
-				<texture colordiffuse="40FFFFFF" border="14">aska/r12.png</texture>
-				<visible>!Control.HasFocus(600)</visible>
-			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_bg">aska/icons/play-fill.png</texture>
-				<visible>Control.HasFocus(600)</visible>
-			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_text">aska/icons/play-fill.png</texture>
-				<visible>!Control.HasFocus(600)</visible>
-			</control>
-			<control type="label">
-				<left>76</left>
-				<top>0</top>
-				<width>250</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_bg</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Nächste Folge</label>
-				<visible>Control.HasFocus(600)</visible>
-			</control>
-			<control type="label">
-				<left>76</left>
-				<top>0</top>
-				<width>250</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_text</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Nächste Folge</label>
-				<visible>!Control.HasFocus(600)</visible>
+			<control type="progress" id="610">
+				<left>1536</left>
+				<top>836</top>
+				<width>284</width>
+				<height>68</height>
+				<texturebg>aska-leer.png</texturebg>
+				<lefttexture/>
+				<righttexture/>
+				<overlaytexture/>
+				<midtexture>aska-linie.png</midtexture>
+				<reveal>true</reveal>
 			</control>
 		</control>
 	</controls>

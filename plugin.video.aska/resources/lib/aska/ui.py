@@ -562,16 +562,15 @@ class Phone(xbmcgui.WindowXMLDialog):
 
 
 class Outro(xbmcgui.WindowXMLDialog):
-    """„Nächste Folge“ am Abspann. Der Knopf füllt sich von links."""
-    said, WIDTH = '', 330
+    """„Nächste Folge“ am Abspann. Unten im Knopf läuft eine feine Linie durch."""
+    said = ''
 
     def onInit(self):
         self.setFocusId(600)
 
     def fill(self, part):
         try:
-            for bar in (610, 611):
-                self.getControl(bar).setWidth(int(30 + (self.WIDTH - 30) * max(0, min(1, part))))
+            self.getControl(610).setPercent(100 * max(0, min(1, part)))
         except RuntimeError:   # noch nicht offen
             pass
 
@@ -586,7 +585,7 @@ class Outro(xbmcgui.WindowXMLDialog):
 class Intro(xbmcgui.WindowXMLDialog):
     """„Intro überspringen“ über dem Video. Jede andere Taste schließt den Knopf und wirkt wie sonst."""
     said = ''
-    KEYS = {1: 'Action(StepBack)', 2: 'Action(StepForward)', 3: 'Action(OSD)', 4: 'Action(OSD)'}
+    KEYS = {1: 'left', 2: 'right', 3: 'osd', 4: 'osd'}
 
     def onInit(self):
         self.setFocusId(600)

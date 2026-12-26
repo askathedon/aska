@@ -445,23 +445,26 @@ def build_phone():
            folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
 
 
+HELPER = os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default')
+APPEAR = ('<animation type="WindowOpen"><effect type="fade" start="0" end="100" time="200"/><effect type="slide" start="0,24" end="0,0" time="250" tween="cubic" easing="out"/></animation>'
+          '<animation type="WindowClose"><effect type="fade" start="100" end="0" time="150"/></animation>')
+
+
 def build_outro():
-    """Auch im Helfer. Der Knopf rechts füllt sich, 610 und 611 sind die Füllung: Ihre Breite setzt ui.Outro."""
-    on = 'Control.HasFocus(600)'
-    both = lambda make: make('aska_bg', on) + make('aska_text', '!' + on)
-    go = (f'<control type="button" id="600"><left>0</left><top>0</top><width>330</width><height>72</height><label></label><texturefocus colordiffuse="A0FFFFFF" border="14">aska/r12.png</texturefocus>'
-          f'<texturenofocus colordiffuse="A0282A48" border="14">aska/r12.png</texturenofocus>{moves(601, "noop", "noop", "noop")}</control>'
-          + ''.join(f'<control type="image" id="{i}"><left>0</left><top>0</top><width>30</width><height>72</height><texture colordiffuse="{c}" border="14">aska/r12.png</texture><visible>{v}</visible></control>'
-                    for i, c, v in ((610, 'FFFFFFFF', on), (611, '40FFFFFF', '!' + on)))
-          + both(lambda c, v: img(28, 21, 30, 30, 'aska/icons/play-fill.png', c, vis=v)) + both(lambda c, v: label(76, 0, 250, 72, 'Nächste Folge', 'aska_button', c, vis=v)))
-    window('script-aska-outro.xml', 600, button(601, 1144, 330, 'Abspann ansehen', 'aska/icons/captions.png', moves('noop', 600, 'noop', 'noop'), y=836, h=72) + group(go, 1490, 836, 330, 72), dialog=True,
-           folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
+    """Auch im Helfer, Knöpfe wie in der Leiste des Players. 610 ist die feine Linie, die unten im Knopf durchläuft, siehe ui.Outro."""
+    on = 'Control.HasFocus(601)'
+    stay = group(f'<control type="button" id="601"><left>0</left><top>0</top><width>294</width><height>68</height><label></label><texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>'
+                 f'<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>{moves("noop", 600, "noop", "noop")}</control>'
+                 + label(0, 0, 294, 68, 'Abspann ansehen', 'aska_button', 'aska_bg', 'center', vis=on) + label(0, 0, 294, 68, 'Abspann ansehen', 'aska_button', 'aska_text', 'center', vis='!' + on), 1226, 836, 294, 68)
+    line = ('<control type="progress" id="610"><left>1536</left><top>836</top><width>284</width><height>68</height><texturebg>aska-leer.png</texturebg><lefttexture/><righttexture/><overlaytexture/>'
+            '<midtexture>aska-linie.png</midtexture><reveal>true</reveal></control>')
+    window('script-aska-outro.xml', 600, group(stay + button(600, 1536, 284, 'Nächste Folge', 'aska/icons/play-fill.png', moves(601, 'noop', 'noop', 'noop'), y=836) + line, extra=APPEAR), dialog=True,
+           folder=os.path.join(HELPER, '1080i'))
 
 
 def build_intro():
     """Auch im Helfer: „Intro überspringen“ über dem Video, siehe ui.Intro."""
-    window('script-aska-intro.xml', 600, button(600, 1490, 330, 'Intro überspringen', 'aska/icons/fast-forward.png', '', y=836, h=72), dialog=True,
-           folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
+    window('script-aska-intro.xml', 600, group(button(600, 1490, 330, 'Intro überspringen', 'aska/icons/fast-forward.png', '', y=836), extra=APPEAR), dialog=True, folder=os.path.join(HELPER, '1080i'))
 
 
 def build_search():

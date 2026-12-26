@@ -4,58 +4,69 @@
 	<defaultcontrol always="false">600</defaultcontrol>
 	<controls>
 		<control type="group">
-			<left>1490</left>
-			<top>836</top>
-			<width>330</width>
-			<height>72</height>
-			<control type="button" id="600">
-				<left>0</left>
-				<top>0</top>
+			<left>0</left>
+			<top>0</top>
+			<animation type="WindowOpen">
+				<effect type="fade" start="0" end="100" time="200"/>
+				<effect type="slide" start="0,24" end="0,0" time="250" tween="cubic" easing="out"/>
+			</animation>
+			<animation type="WindowClose">
+				<effect type="fade" start="100" end="0" time="150"/>
+			</animation>
+			<control type="group">
+				<left>1490</left>
+				<top>836</top>
 				<width>330</width>
-				<height>72</height>
-				<label/>
-				<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
-				<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_bg">aska/icons/fast-forward.png</texture>
-				<visible>Control.HasFocus(600)</visible>
-			</control>
-			<control type="image">
-				<left>28</left>
-				<top>21</top>
-				<width>30</width>
-				<height>30</height>
-				<texture colordiffuse="aska_text">aska/icons/fast-forward.png</texture>
-				<visible>!Control.HasFocus(600)</visible>
-			</control>
-			<control type="label">
-				<left>72</left>
-				<top>0</top>
-				<width>246</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_bg</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Intro überspringen</label>
-				<visible>Control.HasFocus(600)</visible>
-			</control>
-			<control type="label">
-				<left>72</left>
-				<top>0</top>
-				<width>246</width>
-				<height>72</height>
-				<font>aska_button</font>
-				<textcolor>aska_text</textcolor>
-				<align>left</align>
-				<aligny>center</aligny>
-				<label>Intro überspringen</label>
-				<visible>!Control.HasFocus(600)</visible>
+				<height>68</height>
+				<control type="button" id="600">
+					<left>0</left>
+					<top>0</top>
+					<width>330</width>
+					<height>68</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+					<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_bg">aska/icons/fast-forward.png</texture>
+					<visible>Control.HasFocus(600)</visible>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_text">aska/icons/fast-forward.png</texture>
+					<visible>!Control.HasFocus(600)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>246</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Intro überspringen</label>
+					<visible>Control.HasFocus(600)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>246</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Intro überspringen</label>
+					<visible>!Control.HasFocus(600)</visible>
+				</control>
 			</control>
 		</control>
 	</controls>

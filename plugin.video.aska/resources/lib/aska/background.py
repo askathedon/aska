@@ -546,8 +546,15 @@ class Beginning:
         self.close()
         if said == 'go':
             home.setProperty('aska.now.go', '1')
-        elif said.startswith('Action'):   # eine andere Taste gilt dem Video, als wäre der Knopf nicht da
-            xbmc.executebuiltin(said)
+        elif said != 'zu' and said:   # eine andere Taste gilt dem Video, als wäre der Knopf nicht da
+            for _ in range(20):   # erst wenn er wirklich weg ist, sonst geht die Taste verloren
+                if not xbmc.getCondVisibility('System.HasModalDialog'):
+                    break
+                xbmc.sleep(50)
+            if said == 'osd':
+                xbmc.executebuiltin('ActivateWindow(videoosd)')
+            else:
+                player.leap(-10 if said == 'left' else 10)
         return None
 
     def close(self):
