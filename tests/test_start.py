@@ -111,6 +111,7 @@ class Memory(unittest.TestCase):
         dark = [row('Dark Matter', 'tt2', 2015), row('Dark', 'tt3', 2017)]
         self.assertEqual(marks.show(dark, 'Dark', 0, False)['imdb'], 'tt3')
         self.assertEqual(marks.show(dark, 'Finsternis', 0, False), {})        # mehrere, keine passt: lieber nichts
+        self.assertEqual(marks.show([row('Attack on Titan', 'tt9', 2013)], 'Attack on Titan - Final Season', 0, False), {})
         self.assertEqual(marks.show(dark, 'Dark', 0, True), {})               # Anime muss gezeichnet sein
         self.assertEqual(marks.show([row('Totserie', 'a', 2019), row('Totserie', 'b', 2023)], 'Totserie', 2023, False)['imdb'], 'b')
 
@@ -119,6 +120,10 @@ class Memory(unittest.TestCase):
         rows = [row(1, 'TV_SHORT', 2016, 'Onigiri', 'Demon Slayer'), row(3, 'TV', 2021, 'Demon Slayer: Mugen Train Arc'), row(2, 'TV', 2019, 'Demon Slayer: Kimetsu no Yaiba')]
         self.assertEqual(marks.anime(rows, 'Demon Slayer'), [2, 12])
         self.assertEqual(marks.anime(rows, 'Naruto'), [])
+        for title, last in (("Girls' Last Tour (2017)", "Girls' Last Tour"), ("Girls' Last Tour Ger Dub", "Girls' Last Tour"), ('Dark [German Dubbed]', 'Dark'), ('Dark', 'Dark'), ('Sub Zero', 'Sub Zero')):
+            self.assertEqual(marks.spellings(title)[-1], (last, [last]))
+        self.assertEqual(marks.spellings('Haus (Casa)')[-1], ('Haus', ['Haus', 'Casa']))
+        self.assertTrue(marks.is_anime([{'show': {'name': "Girls' Last Tour", 'genres': ['Anime']}}], 'Girls Last Tour'))
 
     def test_fit(self):
         self.assertEqual(marks.fit({'intro': [[47.4, 137.4, 1420]], 'end': [[1330, 1419, 1420]]}, 1421), ((47.4, 137.4), 91))

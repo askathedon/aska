@@ -469,6 +469,7 @@ class Ending:
             self.known = id(player.marks), player.duration
             player.spot, end = marks.fit(player.marks, player.duration)
             self.rest = outro.choose(self.info['key'], end) if self.info.get('episode') else 0
+            marks.note((store.title(self.info['key']) or {}).get('title', ''), 'Folge %s' % (self.info.get('episode') or {}).get('number', '?'), player.marks, player.duration, player.spot)
 
     def look(self):
         """Regelmäßig aufrufen, immer aus demselben Faden: Nur dort kommen die Tasten des Fensters an."""

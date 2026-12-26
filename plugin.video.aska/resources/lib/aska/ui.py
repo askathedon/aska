@@ -702,10 +702,12 @@ class Settings(Window):
 
     @staticmethod
     def marks_text():
+        last = store.read('marks_last', {}).get('text', '') if marks.on() else ''
         return ('%s[CR][CR]Aska sieht in freien Datenbanken nach, wann bei einer Folge das Intro und der Abspann beginnen, und zeigt dann den Knopf. '
                 'Dafür schickt Aska Serientitel, Staffel und Folge an TVmaze, TheIntroDB und IntroDB, bei Anime auch an AniList und AniSkip.[CR][CR]'
                 'Drücke OK zum %s. Ausgeschaltet lernt Aska nur aus dem, was du selbst überspringst.'
-                % (('Eingeschaltet.', 'Ausschalten') if marks.on() else ('Ausgeschaltet.', 'Einschalten')))
+                % (('Eingeschaltet.', 'Ausschalten') if marks.on() else ('Ausgeschaltet.', 'Einschalten'))
+                + (('[CR][CR]Zuletzt: ' + last) if last else ''))
 
     @staticmethod
     def status():

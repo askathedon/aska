@@ -19,6 +19,8 @@ KEEP = 400           # so viele Folgen merkt sich Aska
 SHORT, LONG = 5, 180           # Sekunden, alles andere ist kein Intro
 CREDITS = 10, 240              # Beginn des Abspanns vor dem Ende
 PREVIEW = 35                   # was nach dem Abspann noch kommt, ist so kurz nur die Vorschau
+VERSION = 2          # ältere Einträge ohne Treffer werden neu gesucht
+_ADDED = re.compile(r'\s*[(\[]?\b(?:(?:19|20)\d\d(?=[)\]])|(?:ger(?:man)?|deutsch|eng(?:lisch)?|jap(?:anisch)?)?[\s.\-]*(?:dub(?:bed)?|sub(?:bed)?|omu)|uncut)\b[)\]]?\s*$', re.I)
 _EXTRA = re.compile(r'\b(specials?|filme?|movies?|ova|oad|extras?|bonus)\b', re.I)
 _ANILIST = ('query($s:String){Page(perPage:10){media(search:$s,type:ANIME){idMal format episodes seasonYear synonyms title{romaji english} '
             'relations{edges{relationType node{idMal format episodes}}}}}}')
@@ -49,9 +51,11 @@ def show(rows, title, year, anime):
     if not rows:
         return {}
     exact = [r for r in rows if T.norm(r['name']) == T.norm(title)]
-    near = [r for r in exact or rows if year and abs(int((r.get('premiered') or '0')[:4]) - year) <= 1]
+    near = [r for r in exact or [r for r in rows if not T.norm(title).startswith(T.norm(r['name']))] if year and abs(int((r.get('premiered') or '0')[:4]) - year) <= 1]
     # Heißt keine genau so, zählt nur ein einziger Treffer: Dann kennt TVmaze den deutschen Titel
-    found = near or exact or (rows if len(rows) == 1 else [])
+    # „Titel - Final Season“ ist aber nicht die erste Staffel von „Titel“
+    single = rows if len(rows) == 1 and not T.norm(title).startswith(T.norm(rows[0]['name'])) else []
+    found = near or exact or single
     return {'imdb': found[0]['externals']['imdb'], 'runtime': found[0].get('averageRuntime') or 0} if found else {}
 
 
@@ -69,19 +73,50 @@ def anime(rows, title):
     return [min(best)[2], min(best)[3]] if best else []
 
 
+def spellings(title):
+    """Add-ons hängen an den Titel gern etwas an. -> [(Suchwort, Namen, die alle zu derselben Serie gehören müssen)]"""
+    short = _ADDED.sub('', title).strip(' -–|') or title
+    out = [(title, [title]), (short, [short])]
+    parts = [p.strip() for p in re.split(r'\s+[-–|/]\s+|[()\[\]]', short) if p.strip()]
+    if len(parts) == 2:   # „Titel (Originaltitel)“: nur wenn wirklich beide dieselbe Serie sind, „Titel - Staffelname“ wäre eine andere
+        out.append((parts[0], parts))
+    return [o for n, o in enumerate(out) if o not in out[:n]]
+
+
+def is_anime(rows, title):
+    """Steht ein Anime in den Serien? TVmaze weiß es."""
+    return any(T.norm(r['show']['name']) == T.norm(title) and 'Anime' in (r['show'].get('genres') or []) for r in rows or [])
+
+
 def _ids(entry):
     known = store.read('shows', {}).get(entry['key'])
-    if known and (known.get('imdb') or known.get('mal') or time.time() - known['at'] < AGAIN):
+    if known and known.get('v') == VERSION and (known.get('imdb') or known.get('mal') or time.time() - known['at'] < AGAIN):
         return known
-    is_anime, title = T.area_of(entry['key']) == 'anime_series', entry['title']
-    found = _get('https://api.tvmaze.com/search/shows?q=' + urllib.parse.quote(title))
-    if found is None:   # kein Netz: später noch einmal
-        return {}
-    row = dict(show(found, title, entry.get('year') or 0, is_anime), at=time.time())
-    if is_anime:
-        reply = _get('https://graphql.anilist.co', {'query': _ANILIST, 'variables': {'s': title}}) or {}
-        row['mal'] = anime((((reply.get('data') or {}).get('Page')) or {}).get('media'), title)
-    store.write('shows', dict(store.read('shows', {}), **{entry['key']: row}))
+    drawn, names, row, sure = T.area_of(entry['key']) == 'anime_series', spellings(entry['title']), {}, True
+    for word, same in names:
+        found = _get('https://api.tvmaze.com/search/shows?q=' + urllib.parse.quote(word))
+        if found is None:   # kein Netz: später noch einmal
+            return {}
+        if len(same) == 1:
+            row = show(found, word, entry.get('year') or 0, drawn)
+        drawn = drawn or is_anime(found, word)
+        if row:
+            break
+    if drawn:
+        row['mal'] = []
+        for word, same in names:
+            reply = _get('https://graphql.anilist.co', {'query': _ANILIST, 'variables': {'s': word}}) or {}
+            media = ((reply.get('data') or {}).get('Page') or {}).get('media')
+            sure = sure and media is not None
+            hits = [anime(media, name) for name in same]
+            if hits[0] and all(h == hits[0] for h in hits):
+                row['mal'] = hits[0]
+                break
+    row.update(at=time.time(), v=VERSION)
+    if row.get('mal') or sure:   # AniList hat nicht geantwortet: beim nächsten Mal wieder fragen
+        store.write('shows', dict(store.read('shows', {}), **{entry['key']: row}))
+    else:
+        row['open'] = True
     return row
 
 
@@ -127,11 +162,13 @@ def _ask(entry, season, number):
         replies.append(from_introdb(_get('https://api.introdb.app/segments?' + where)))
     if not ids:
         return None
-    out = {'runtime': ids.get('runtime', 0), 'at': time.time()}
+    out = {'runtime': ids.get('runtime', 0), 'at': time.time(), 'v': VERSION}
     for name in ('intro', 'end'):   # alle Antworten behalten: Welche passt, zeigt sich erst mit der Länge des Videos
         found = [r[name] for r in replies if name in r]
         if found:
             out[name] = found
+    if ids.get('open') and 'intro' not in out:
+        out['open'] = True
     return out
 
 
@@ -141,11 +178,14 @@ def find(entry, part):
         return {}
     season, number = seasons._number(part.get('season', 0), part.get('tab') or '') or 1, part.get('number') or 0
     name, known = '%s|%d|%d' % (entry['key'], season, number), store.read('marks', {})
-    if name in known and (len(known[name]) > 2 or time.time() - known[name]['at'] < AGAIN):
-        return known[name]
+    old = known.get(name) or {}
+    if 'intro' in old or 'end' in old or old.get('v') == VERSION and time.time() - old['at'] < AGAIN:
+        return old
     row = _ask(entry, season, number)
     if row is None:
         return {}
+    if row.pop('open', False):
+        return row
     known = dict(store.read('marks', {}), **{name: row})
     for old in sorted(known, key=lambda n: known[n]['at'])[:-KEEP]:
         del known[old]
@@ -178,3 +218,19 @@ def fit(row, duration):
     if usual and not .6 < duration / usual < 1.5:
         rest = 0
     return intro, rest
+
+
+def _clock(seconds):
+    return '%d:%02d' % (seconds // 60, seconds % 60)
+
+
+def note(title, episode, row, duration, spot):
+    """Merkt sich für die Einstellungen, wie es bei der letzten Folge ausging."""
+    if spot:
+        text = 'Intro von %s bis %s' % (_clock(spot[0]), _clock(spot[1]))
+    elif row.get('intro'):
+        there = row['intro'][0]
+        text = 'Intro bekannt, passt aber nicht zu diesem Video' + (' (dort %s lang)' % _clock(there[2]) if len(there) > 2 else '')
+    else:
+        text = 'kein Intro bekannt'
+    store.write('marks_last', {'text': '%s, %s, %s lang: %s.' % (title, episode, _clock(duration), text)})
