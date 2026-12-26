@@ -134,7 +134,7 @@ def browse(trail):
             trail.pop()
             continue
         folders = [r for r in rows if r.get('filetype') == 'directory']
-        items = [_line('Diesen Ordner nehmen', '%s, %d Einträge. Unterordner liest Aska mit.' % (label, len(rows)), 'check')]
+        items = [_line('Diesen Ordner nehmen', '%s, %s. Unterordner liest Aska mit.' % (label, 'alle Seiten' if any(T.is_next(r['label']) for r in folders) else '%d Einträge' % len(rows)), 'check')]
         items += [_line(T.clean(r['label']), 'Ordner öffnen', 'folder') for r in folders]
         line = 1 if len(trail) == 1 and folders else 0  # im Hauptmenü will man fast immer weiter hinein
         index = xbmcgui.Dialog().select(label, items, preselect=line, useDetails=True)

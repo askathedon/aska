@@ -92,7 +92,8 @@ def save_progress(entry, play, position, duration, finished):
     episode, queue = play.get('episode'), play.get('queue') or []
     if episode:
         seen[episode['id']] = [1, 1] if finished else [int(position), int(duration)]
-    row = {'title': entry, 'at': time.time(), 'seen': seen, 'source': play.get('source', '')}
+    row = {'title': entry, 'at': time.time(), 'seen': seen, 'source': play.get('source', ''),
+           'folder': play.get('folder', '') if not finished else '', 'label': play.get('label', '')}
     if finished:
         after = queue[0] if queue else None
         row.update(done=not after, pos=0, dur=0, path=after['path'] if after else '',

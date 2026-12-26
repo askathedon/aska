@@ -179,6 +179,8 @@ def sources():
     for source, rank in ask('SELECT source, MIN(rank) FROM q GROUP BY source'):
         if source in out:
             out[source]['waits'] = rank > 10 ** 6   # siehe LATER in crawler.py
+    for source in out:
+        out[source]['off'] = _meta('off.' + source, 0) > time.time()
     for source, n in ask('SELECT source, COUNT(*) FROM src GROUP BY source'):
         out.setdefault(source, {'busy': False, 'failed': False})['count'] = n
     return out

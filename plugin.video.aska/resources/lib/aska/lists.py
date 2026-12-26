@@ -3,7 +3,7 @@ import collections
 import datetime
 import random
 
-from . import library, store
+from . import health, library, store
 from . import titles as T
 
 LIMIT = 60  # je Reihe; alles andere steht unter „Alle von A bis Z“
@@ -68,7 +68,7 @@ def suggestions(areas=T.AREAS, limit=LIMIT):
             match = sum(taste[T.slug(g)] for g in entry['genre']) / float(len(entry['genre']) or 1)
             scored.append((match * 2 + entry['rating'] / 5.0 + 1.0 / (1 + pos / 10.0) + dice.random(), entry))
     scored.sort(key=lambda s: -s[0])
-    return [e for _, e in scored[:limit]]
+    return health.alive([e for _, e in scored])[:limit]
 
 
 def featured():
@@ -85,10 +85,10 @@ def rated(area):
 
 def shelf(area, name, genre):
     """„Neu“ und „Top“ aller Add-ons zusammen. Hat keines so einen Ordner: neueste Einträge oder beste Bewertungen."""
-    rows = library.shelf(area, name, genre, LIMIT)
+    rows = health.alive(library.shelf(area, name, genre, LIMIT * 2))[:LIMIT]
     if len(rows) < 3:
         known = {e['key'] for e in rows}
-        rows += [e for e in library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT)
+        rows += [e for e in health.alive(library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT))
                  if e['key'] not in known and (name == 'new' or e['rating'])]
     return rows
 

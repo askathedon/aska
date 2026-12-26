@@ -42,6 +42,9 @@ class Reading(unittest.TestCase):
         what = self.reply(n)
         if what == 'weg': yield None; return
         if what == 'leer': yield []; return
+        if n >= 100:   # Hauptordner mit vielen toten Unterordnern
+            yield [{'label': 'Ordner %d' % i, 'file': 'p%d' % (200 + i), 'filetype': 'directory'} for i in range(30)] if n == 100 else None
+            return
         items = [{'label': 'Film %d' % (n * 20 + i), 'title': 'Film %d' % (n * 20 + i), 'file': 'f%d' % (n * 20 + i), 'filetype': 'file', 'type': 'movie'} for i in range(20)]
         if n < PAGES: items.append({'label': 'Next page >>> (%d/%d)' % (n, PAGES), 'file': 'p%d' % (n + 1), 'filetype': 'directory'})
         yield items
@@ -79,6 +82,17 @@ class Reading(unittest.TestCase):
     def test_dead_start(self):
         self.go(); self.reply = lambda n: 'leer'; self.go(True)
         row, n = self.state(); self.assertEqual((n, row[1]), (PAGES * 20, 1))
+
+    def test_dead_vendor(self):
+        """Viele Ordner hintereinander tot: einen Tag Pause für diesen Anbieter, die anderen laufen weiter."""
+        rows = store.read('sources', []) + [{'id': 'b', 'addon': 'y', 'name': 'Y', 'path': 'p100', 'label': 'Genre', 'area': 'movies', 'on': True}]
+        store.write('sources', rows)
+        self.go(); dead = [n for n in self.reads if n >= 200]
+        self.assertEqual(len(dead), crawler.MANY); self.assertEqual(self.state()[1], PAGES * 20)
+        self.assertTrue(library.sources()['b']['off']); self.assertFalse(library.sources()['a']['off'])
+        self.go(); self.assertEqual(len([n for n in self.reads if n >= 200]), len(dead))
+        CLOCK[0] += crawler.DAILY + 5
+        self.go(); self.assertEqual(len([n for n in self.reads if n >= 200]), len(dead) + 3)
 
     def test_restart(self):
         """Mitten im Warten ausgeschaltet: Danach geht es weiter."""

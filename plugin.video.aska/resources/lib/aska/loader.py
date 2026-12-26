@@ -40,6 +40,8 @@ VALUES = (['alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'ani
           + [kind + '.' + a for kind in ('count', 'top', 'genres') for a in T.AREAS])
 
 
+# Diese Werte sind nie leer. Fehlt einer, hat ein Add-on gelöscht
+FIXED = ['alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'anime'] + [kind + '.' + a for kind in ('count', 'top', 'genres') for a in T.AREAS]
 _latest = {}
 
 
@@ -47,7 +49,8 @@ def snapshot():
     """Hält alle Merkwerte für den Skin fest, sofern sie gerade vollständig sind."""
     window = home()
     values = {name: window.getProperty('aska.' + name) for name in VALUES}
-    if values['alive'] and values['ready'] and values['section']:
+    # Löscht ein Add-on genau jetzt alles, ist nur der Anfang da: so einen halben Stand nicht behalten
+    if all(values[name] for name in FIXED) and window.getProperty('aska.alive'):
         _latest.clear()
         _latest.update(values)
 
@@ -56,7 +59,7 @@ def restore():
     """Manche Add-ons löschen alles auf der Startseite. Setzt dieselben Werte wieder ein, ohne dass die Reihen neu laden."""
     window = home()
     values = dict(_latest)
-    if not values or window.getProperty('aska.alive') or window.getProperty('aska.ready'):
+    if not values or all(window.getProperty('aska.' + name) for name in FIXED):
         return False
     for name, value in values.items():
         if value and not window.getProperty('aska.' + name):

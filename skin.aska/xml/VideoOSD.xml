@@ -2,6 +2,7 @@
 <!-- Erzeugt von tools/make_xml.py -->
 <window>
 	<defaultcontrol always="true">602</defaultcontrol>
+	<onload>AlarmClock(aska_schnell,noop,00:02,silent)</onload>
 	<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>
 	<controls>
 		<control type="group">
@@ -154,7 +155,10 @@
 				<texturenofocus/>
 				<onleft>StepBack</onleft>
 				<onright>StepForward</onright>
-				<onup>noop</onup>
+				<onup condition="System.HasAlarm(aska_schnell)">Seek(120)</onup>
+				<onup condition="System.HasAlarm(aska_schnell)">AlarmClock(aska_schnell,noop,00:02,silent)</onup>
+				<onup condition="System.HasAlarm(aska_schnell)">SetFocus(602)</onup>
+				<onup condition="!System.HasAlarm(aska_schnell)">noop</onup>
 				<ondown>602</ondown>
 				<visible>Player.SeekEnabled</visible>
 			</control>
@@ -190,7 +194,10 @@
 						<onright condition="![Player.PauseEnabled] + [Player.SeekEnabled]">606</onright>
 						<onright condition="![Player.PauseEnabled] + ![Player.SeekEnabled]">603</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>StepBack</onclick>
 					</control>
 					<control type="image">
@@ -228,7 +235,10 @@
 						<onright condition="[Player.SeekEnabled]">606</onright>
 						<onright condition="![Player.SeekEnabled]">603</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>PlayerControl(Play)</onclick>
 					</control>
 					<control type="image">
@@ -282,7 +292,10 @@
 						<onleft condition="![Player.PauseEnabled] + [Player.SeekEnabled]">601</onleft>
 						<onright condition="true">603</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>StepForward</onclick>
 					</control>
 					<control type="image">
@@ -318,12 +331,16 @@
 						<onleft condition="[Player.SeekEnabled]">606</onleft>
 						<onleft condition="![Player.SeekEnabled] + [Player.PauseEnabled]">602</onleft>
 						<onleft condition="![Player.SeekEnabled] + ![Player.PauseEnabled] + [Player.SeekEnabled]">601</onleft>
-						<onright condition="[!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onright>
-						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + [VideoPlayer.Content(livetv)]">612</onright>
-						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
-						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
+						<onright condition="[!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">610</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + [VideoPlayer.Content(livetv)]">612</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>PlayerControl(Stop)</onclick>
 					</control>
 					<control type="image">
@@ -360,6 +377,75 @@
 				<control type="group">
 					<left>0</left>
 					<top>6</top>
+					<width>330</width>
+					<height>68</height>
+					<visible>!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled</visible>
+					<control type="button" id="610">
+						<left>0</left>
+						<top>0</top>
+						<width>330</width>
+						<height>68</height>
+						<label/>
+						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+						<onleft condition="true">603</onleft>
+						<onright condition="[!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + [VideoPlayer.Content(livetv)]">612</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
+						<onright condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
+						<onup condition="Player.SeekEnabled">87</onup>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
+						<onclick>SetProperty(aska.now.skip,1,home)</onclick>
+						<onclick>Seek($INFO[Window(home).Property(aska.now.intro)])</onclick>
+						<onclick>Dialog.Close(videoosd)</onclick>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_bg">aska/icons/fast-forward.png</texture>
+						<visible>Control.HasFocus(610)</visible>
+					</control>
+					<control type="image">
+						<left>28</left>
+						<top>19</top>
+						<width>30</width>
+						<height>30</height>
+						<texture colordiffuse="aska_text">aska/icons/fast-forward.png</texture>
+						<visible>!Control.HasFocus(610)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>246</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_bg</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Intro überspringen</label>
+						<visible>Control.HasFocus(610)</visible>
+					</control>
+					<control type="label">
+						<left>72</left>
+						<top>0</top>
+						<width>246</width>
+						<height>68</height>
+						<font>aska_button</font>
+						<textcolor>aska_text</textcolor>
+						<align>left</align>
+						<aligny>center</aligny>
+						<label>Intro überspringen</label>
+						<visible>!Control.HasFocus(610)</visible>
+					</control>
+				</control>
+				<control type="group">
+					<left>0</left>
+					<top>6</top>
 					<width>284</width>
 					<height>68</height>
 					<visible>!String.IsEmpty(Window(home).Property(aska.now.next))</visible>
@@ -371,12 +457,16 @@
 						<label/>
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
-						<onleft condition="true">603</onleft>
+						<onleft condition="[!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">610</onleft>
+						<onleft condition="![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">603</onleft>
 						<onright condition="[VideoPlayer.Content(livetv)]">612</onright>
 						<onright condition="![VideoPlayer.Content(livetv)] + [VideoPlayer.HasSubtitles]">614</onright>
 						<onright condition="![VideoPlayer.Content(livetv)] + ![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>RunScript(plugin.video.aska,action=next)</onclick>
 					</control>
 					<control type="image">
@@ -435,11 +525,15 @@
 						<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 						<onleft condition="[!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
-						<onleft condition="![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
+						<onleft condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + [!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">610</onleft>
+						<onleft condition="![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">603</onleft>
 						<onright condition="[VideoPlayer.HasSubtitles]">614</onright>
 						<onright condition="![VideoPlayer.HasSubtitles]">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>ActivateWindow(PVROSDChannels)</onclick>
 					</control>
 					<control type="image">
@@ -499,10 +593,14 @@
 						<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 						<onleft condition="[VideoPlayer.Content(livetv)]">612</onleft>
 						<onleft condition="![VideoPlayer.Content(livetv)] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
-						<onleft condition="![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
+						<onleft condition="![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + [!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">610</onleft>
+						<onleft condition="![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">603</onleft>
 						<onright condition="true">615</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>RunScript(plugin.video.aska,action=subtitles)</onclick>
 					</control>
 					<control type="image">
@@ -562,10 +660,14 @@
 						<onleft condition="[VideoPlayer.HasSubtitles]">614</onleft>
 						<onleft condition="![VideoPlayer.HasSubtitles] + [VideoPlayer.Content(livetv)]">612</onleft>
 						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + [!String.IsEmpty(Window(home).Property(aska.now.next))]">611</onleft>
-						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))]">603</onleft>
+						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + [!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">610</onleft>
+						<onleft condition="![VideoPlayer.HasSubtitles] + ![VideoPlayer.Content(livetv)] + ![!String.IsEmpty(Window(home).Property(aska.now.next))] + ![!String.IsEmpty(Window(home).Property(aska.now.intro)) + Player.SeekEnabled]">603</onleft>
 						<onright>noop</onright>
 						<onup condition="Player.SeekEnabled">87</onup>
-						<ondown>noop</ondown>
+						<ondown condition="System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">AlarmClock(aska_runter,noop,00:02,silent)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
+						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
+						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
 						<onclick>ActivateWindow(osdvideosettings)</onclick>
 					</control>
 					<control type="image">

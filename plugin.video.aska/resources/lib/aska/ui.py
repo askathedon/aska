@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import finder, items, library, lists, loader, store
+from . import finder, health, items, library, lists, loader, seasons, store
 from . import titles as T
 
 BACK = (9, 10, 92, 216, 247, 257, 275, 61467, 61448)
@@ -23,10 +23,22 @@ def _item(label, **props):
 class Window(xbmcgui.WindowXML):
     """Gemeinsames Verhalten: Zurück-Taste und Seitenleiste."""
     target = ''
+    ROWS = (500, 711, 712, 713, 714, 715)   # Reihen mit Titeln
 
     def onAction(self, action):
-        if action.getId() in BACK:
+        if action.getId() in BACK and not self.rewind():
             self.close()
+
+    def rewind(self):
+        """Zurück in einer Reihe führt erst an ihren Anfang."""
+        try:
+            box = self.getControl(self.getFocusId()) if self.getFocusId() in self.ROWS else None
+            if not box or box.getSelectedPosition() < 1:
+                return False
+            box.selectItem(0)
+            return True
+        except RuntimeError:
+            return False
 
     def onClick(self, control):
         if control in NAV:
@@ -85,6 +97,7 @@ def pick(entry, text, rows):
 
 class Detail(Window):
     def setup(self, entry):
+        entry = dict(entry, src=health.usable(entry['src']))   # ausgefallene Anbieter gar nicht erst zeigen
         self.entry, self.other, self.ready = entry, '', False
         self.is_series = entry['area'] in ('series', 'anime_series') and entry['src'][0]['dir']
         saved = store.progress(entry['key']) or {}
@@ -150,7 +163,8 @@ class Detail(Window):
             self.background(self.read_links, own['path'])
 
     def read_links(self, path):
-        return [r for r in loader.folder(path) or [] if not T.is_navigation(r.get('label', '')) and T.clean(r.get('label', ''))]
+        from . import play
+        return health.order(play.links(path))
 
     def show_links(self):
         rows = []
@@ -230,14 +244,7 @@ class Detail(Window):
         self.background(self.read_tabs, self.entry['src'][self.source]['path'])
 
     def read_tabs(self, path):
-        rows = [r for r in loader.folder(path) or [] if not T.is_navigation(r.get('label', ''))]
-        folders = [r for r in rows if r.get('filetype') == 'directory' and not r.get('episode', 0) > 0]
-        files = [r for r in rows if r not in folders]
-        tabs = [{'label': T.clean(r['label']), 'path': r['file'], 'season': max(0, r.get('season', 0))}
-                for r in folders if not T.clean(r['label']).startswith('*')]
-        if files:
-            tabs.insert(0, {'label': 'Folgen', 'rows': self.to_episodes(files, 0, 'Folgen')})
-        return tabs
+        return seasons.tabs(path)
 
     def open_tab(self, index):
         self.tab = index
@@ -245,27 +252,7 @@ class Detail(Window):
         self.background(self.read_episodes, index)
 
     def read_episodes(self, index):
-        tab = self.tabs[index]
-        if 'rows' not in tab:
-            rows = loader.folder(tab['path'])
-            if rows is None:
-                return None
-            rows = [r for r in rows if not T.is_navigation(r.get('label', ''))]
-            tab['rows'] = self.to_episodes(rows, tab['season'], tab['label'])
-        return tab['rows']
-
-    def to_episodes(self, rows, season, tab):
-        out = []
-        for pos, row in enumerate(rows):
-            number = row.get('episode') or 0
-            number = number if number > 0 else pos + 1
-            season_no = row.get('season') or 0
-            season_no = season_no if season_no > 0 else season
-            data = loader.to_row(row)
-            out.append({'id': '%s|%s' % (T.norm(tab), number), 'tab': tab, 'season': season_no, 'number': number,
-                        'title': data['title'], 'path': data['path'], 'dir': data['dir'], 'plot': data['plot'],
-                        'runtime': data['runtime'], 'thumb': data['art'].get('landscape', '')})
-        return out
+        return seasons.episodes(self.tabs[index])
 
     def show_episodes(self, keep=False):
         saved = store.progress(self.entry['key']) or {}
@@ -598,7 +585,7 @@ class Settings(Window):
         return text + ('[CR]' + error if error else '')
 
     def rows(self):
-        self.groups, known = [], library.sources()
+        self.groups, known, played = [], library.sources(), health.data()
         for source in store.sources():
             group = next((g for g in self.groups if g['addon'] == source['addon']), None)
             if not group:
@@ -611,13 +598,18 @@ class Settings(Window):
             states = [known.get(s['id'], {'count': 0, 'busy': s.get('on', True), 'failed': False}) for s in group['sources']]
             info = '%s Titel' % number(sum(s['count'] for s in states))
             busy = [s for s in states if s['busy']]
-            if busy and all(s.get('waits') for s in busy):
+            if busy and all(s.get('off') for s in busy):
+                info += ', antwortet nicht, morgen neuer Versuch'
+            elif busy and all(s.get('waits') or s.get('off') for s in busy):
                 info += ', wartet auf das Add-on'
             elif busy:
                 info += ', liest weiter' if any(s['count'] for s in states) else ''
                 info = info if any(s['count'] for s in states) else 'Wird eingelesen …'
             elif any(s['failed'] for s in states):
                 info = 'Antwortet nicht vollständig'
+            dead = [health.off({'ids': [s['id']]}, played) for s in group['sources']]
+            if any(dead):
+                info = 'Links gehen %snicht, morgen neuer Versuch' % ('' if all(dead) else 'teils ')
             rows.append(_item(group['name'], info=info, on='1' if any(s.get('on', True) for s in group['sources']) else '',
                               movies='1' if 'movies' in areas else '', series='1' if 'series' in areas else '',
                               anime='1' if areas & {'anime_movies', 'anime_series'} else ''))

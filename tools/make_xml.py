@@ -1,4 +1,5 @@
 """Schreibt die Aska-Fenster von skin.aska. Wiederkehrende Teile stehen hier nur einmal."""
+import re
 import os
 X = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'skin.aska', 'xml')
 P = 'plugin://plugin.video.aska/?'
@@ -171,7 +172,7 @@ def row(id, head, content='', kind='poster', click=OPEN, vis='', show=''):
     vis = f'{show} + [{vis}]' if vis else show
     SIZE['_'] = (iw, GAP + ih + 14 + GAP, lambda f, i: group(fn(f, i), 0, GAP))
     return (label(58, 0, 1000, GAP, head, 'aska_head', vis=vis, id=f'{id}6')  # ohne id bricht die Kette hoch/runter ab
-            + items('_', id, 50, 0, 1770, moves(9000, back=9000), click, content).replace('<orientation>', f'<visible>{vis}</visible><orientation>', 1))
+            + items('_', id, 50, 0, 1770, moves(9000, back=f'zurück {id}'), click, content).replace('<orientation>', f'<visible>{vis}</visible><orientation>', 1))
 
 
 def rows(id, inner, y, h, vis='', nav_=None):
@@ -202,7 +203,7 @@ def chips(id, sec, area):
     sel = f'String.IsEqual(ListItem.Property(gid),{HOME % ("aska.genre." + sec)})'
     def one(focus):
         return choice(id, focus, 196, 54, '$INFO[ListItem.Label]', 'aska_info', sel)
-    return (f'<control type="list" id="{id}"><left>58</left><top>0</top><width>1740</width><height>{64 + GAP}</height>{moves(9000, back=9000)}'
+    return (f'<control type="list" id="{id}"><left>58</left><top>0</top><width>1740</width><height>{64 + GAP}</height>{moves(9000, back=f"zurück {id}")}'
             f'<onclick>SetProperty(aska.genre.{sec},$INFO[ListItem.Property(gid)],home)</onclick><orientation>horizontal</orientation><scrolltime>250</scrolltime>'
             f'<itemlayout width="210" height="{64 + GAP}">{one(False)}</itemlayout><focusedlayout width="210" height="{64 + GAP}">{one(True)}</focusedlayout>'
             f'<content>{P}list=genres&amp;area={area}{REV}</content></control>')
@@ -304,7 +305,7 @@ def build_home():
                      + img(0, 0, 150, 56, 'aska/pill.png', 'aska_violet', '28', vis=f'{sel} + !{foc}')
                      + label(0, 0, 150, 56, text, 'aska_button', 'aska_bg', 'center', vis=foc) + label(0, 0, 150, 56, text, 'aska_button', 'aska_text', 'center', vis='!' + foc), x, 7, 150, 56)
     tabs = group(img(0, 0, 322, 70, 'aska/pill.png', '18FFFFFF', '35') + tab(8091, 7, 'Serien', 'anime_series', 9000, 8092) + tab(8092, 165, 'Filme', 'anime_movies', 8091, 'noop'), 380, 54, 322, 70, id=8090)
-    favs = (f'<control type="panel" id="4100"><left>150</left><top>150</top><width>1700</width><height>930</height>{moves(9000, "noop", "noop", "noop", 9000)}'
+    favs = (f'<control type="panel" id="4100"><left>150</left><top>150</top><width>1700</width><height>930</height>{moves(9000, "noop", "noop", "noop", "zurück 4100")}'
             f'<onclick>{OPEN}</onclick><orientation>vertical</orientation><scrolltime tween="cubic" easing="out">350</scrolltime>'
             f'<itemlayout width="236" height="350">{poster(False)}</itemlayout><focusedlayout width="236" height="350">{poster(True, 4100)}</focusedlayout>'
             f'<content>{P}list=favs{HIST}</content></control>')
@@ -327,6 +328,12 @@ def build_home():
     for tag in ('onleft', 'onback'):
         here = ''.join(f'<{tag} condition="String.IsEqual({HOME % "aska.section"},{key})">{id}</{tag}>' for id, key, *_ in NAV if key in ('movies', 'series', 'anime', 'favs'))
         content = content.replace(f'<{tag}>9000</{tag}>', here + f'<{tag}>9002</{tag}>')
+    # Zurück in einer Reihe: erst an den Anfang der Reihe, von dort in die Seitenleiste
+    def rewind(found):
+        far = f'Integer.IsGreater(Container({found[1]}).CurrentItem,1)'
+        here = ''.join(f'<onback condition="!{far} + {is_(key)}">{id}</onback>' for id, key, *_ in NAV if key in ('movies', 'series', 'anime', 'favs'))
+        return f'<onback condition="{far}">SetFocus({found[1]},0,absolute)</onback>{here}<onback condition="!{far}">9002</onback>'
+    content = re.sub(r'<onback>zurück (\d+)</onback>', rewind, content)
     window('Home.xml', 5001, content + busy + nav(right),
            head='<onload>ClearProperty(aska.busy,home)</onload>'
                 f'<onload condition="String.IsEmpty({HOME % "aska.section"})">SetProperty(aska.section,start,home)</onload>'
@@ -444,6 +451,8 @@ def build_search():
     down = 'ControlGroup(710).HasFocus'
     slide = f'<animation effect="slide" end="0,-330" time="300" tween="cubic" easing="out" condition="{down}">Conditional</animation>'
     hide = f'<animation effect="fade" start="100" end="0" time="200" condition="{down}">Conditional</animation>'
+    # Zurück regelt hier ui.py (rewind)
+    body = re.sub(r'<onback>zurück \d+</onback>', '<onback>noop</onback>', body)
     window('script-aska-search.xml', 700, shift(group(group(bar + keys + recent, extra=hide) + rows(710, body, 400, 1010, nav_=moves(9000, up=700, down=710)) + none, extra=slide)) + nav(700, 'search'))
 
 
@@ -527,8 +536,14 @@ def build_player():
 
     subs = 'VideoPlayer.HasSubtitles'
     can, live, more = 'Player.SeekEnabled', 'VideoPlayer.Content(livetv)', f'!String.IsEmpty({now("next")})'
+    intro = f'!String.IsEmpty({now("intro")}) + {can}'
+    # Dreimal schnell hoch oder runter springt zwei Minuten: der erste Druck öffnet die Leiste (keys.py) und startet die Uhr
+    clock = lambda name: f'AlarmClock({name},noop,00:02,silent)'
+    quick, twice = 'System.HasAlarm(aska_schnell)', 'System.HasAlarm(aska_runter)'
+    ahead = [(quick, 'Seek(120)'), (quick, clock('aska_schnell')), (quick, 'SetFocus(602)'), (f'!{quick}', 'noop')]
+    back = [(f'{quick} + !{twice}', clock('aska_runter')), (f'{twice} + {can}', 'Seek(-120)'), (f'{twice} + {can}', clock('aska_schnell')), (f'!{quick} + !{twice}', 'noop')]
     # Knöpfe von links nach rechts mit der Bedingung, unter der sie da sind
-    order = [(601, can), (602, 'Player.PauseEnabled'), (606, can), (603, ''), (611, more), (612, live), (614, subs), (615, '')]
+    order = [(601, can), (602, 'Player.PauseEnabled'), (606, can), (603, ''), (610, intro), (611, more), (612, live), (614, subs), (615, '')]
     def go(id):
         n = [i for i, _ in order].index(id)
         def first(rest):
@@ -537,7 +552,7 @@ def build_player():
                 out.append((' + '.join(before + [f'[{vis}]'] if vis else before) or 'true', i)); before.append(f'![{vis}]')
                 if not vis: break
             return out or 'noop'
-        return moves(first(order[:n][::-1]), first(order[n + 1:]), (can, 87), 'noop')
+        return moves(first(order[:n][::-1]), first(order[n + 1:]), (can, 87), back)
 
     def round_(id, icon, click, vis=''):
         foc = f'Control.HasFocus({id})'
@@ -551,18 +566,19 @@ def build_player():
     left = (round_(601, 'rewind', 'StepBack', can) + round_(602, 'toggle', 'PlayerControl(Play)', 'Player.PauseEnabled') + round_(606, 'fast-forward', 'StepForward', can)
             + round_(603, 'square', 'PlayerControl(Stop)'))
     pill_ = lambda id, w, text, icon, click, vis='': button(id, 0, w, text, f'aska/icons/{icon}.png', go(id), click, vis, y=6)
-    right = (pill_(611, 284, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
+    right = (pill_(610, 330, 'Intro überspringen', 'fast-forward', ['SetProperty(aska.now.skip,1,home)', f'Seek($INFO[{now("intro")}])', 'Dialog.Close(videoosd)'], intro)
+             + pill_(611, 284, 'Nächste Folge', 'skip-forward', 'RunScript(plugin.video.aska,action=next)', more)
              + pill_(612, 180, 'Sender', 'tv', 'ActivateWindow(PVROSDChannels)', live)
              + pill_(614, 222, 'Untertitel', 'captions', 'RunScript(plugin.video.aska,action=subtitles)', subs)
              + pill_(615, 150, 'Bild', 'sliders-horizontal', 'ActivateWindow(osdvideosettings)'))
     seekbutton = (f'<control type="button" id="87"><left>{X0}</left><top>836</top><width>{BAR}</width><height>36</height><label></label><texturefocus/><texturenofocus/>'
-                  + moves('StepBack', 'StepForward', 'noop', 602) + f'<visible>{can}</visible></control>')
+                  + moves('StepBack', 'StepForward', ahead, 602) + f'<visible>{can}</visible></control>')
     hide = ' | '.join(f'Window.IsVisible({w})' for w in ('sliderdialog', 'osdaudiosettings', 'osdvideosettings', 'osdsubtitlesettings', 'subtitlesearch', 'videobookmarks', 'PVROSDChannels', 'pvrchannelguide', '1110'))
     osd = group(group(shade() + title + bar + knob(20, 'FFFFFFFF', f'{can} + !{lit}') + knob(34, 'FFFFFFFF', f'{can} + {lit}') + times, vis='!' + live)
                 + seekbutton + lst(210, X0, 420, left, moves('noop', 220, (can, 87), 'noop')) + lst(220, 560, 1260, right, moves(210, 'noop', (can, 87), 'noop'), 'right'), vis=f'![{hide}]',
                 extra='<animation type="WindowOpen"><effect type="fade" start="0" end="100" time="200"/><effect type="slide" start="0,40" end="0,0" time="250" tween="cubic" easing="out"/></animation>'
                       '<animation type="WindowClose"><effect type="fade" start="100" end="0" time="180"/></animation>')
-    window('VideoOSD.xml', 602, osd, head='<onload condition="!Player.PauseEnabled">SetFocus(603)</onload>', always=602, dialog=True)
+    window('VideoOSD.xml', 602, osd, head=f'<onload>{clock("aska_schnell")}</onload><onload condition="!Player.PauseEnabled">SetFocus(603)</onload>', always=602, dialog=True)
     ring = img(900, 480, 120, 120, 'aska/ring.png', 'aska_bar', extra='<animation effect="rotate" start="0" end="-360" center="960,540" time="900" loop="true" condition="true">Conditional</animation>'
                '<animation effect="fade" start="0" end="100" delay="300" time="200">Visible</animation>', vis='Player.Caching')
     lines = ''.join(label(45, y, 1770, 40, '', 'font12', id=i, extra='<shadowcolor>black</shadowcolor>') for i, y in ((10, 15), (11, 45), (12, 75)))

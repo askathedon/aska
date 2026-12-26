@@ -1,31 +1,38 @@
-"""Quelle wählen und Wiedergabe starten."""
+"""Quelle wählen und Wiedergabe starten. Geht ein Link nicht, sucht other() den nächsten."""
 import json
 import time
 
 import xbmc
 import xbmcgui
 
-from . import loader, store
+from . import health, loader, seasons, store
 from . import titles as T
-from . import ui
+
+TRIES = 8   # so viele Links nacheinander, dann ist Schluss
 
 
-def _start(entry, path, source, episode=None, queue=None, resume=0, folder=False):
-    info = {'key': entry['key'], 'path': path, 'dir': folder, 'source': source, 'episode': episode,
-            'queue': queue or [], 'resume': resume, 'at': time.time()}
+def _start(entry, target, own, episode=None, queue=None, resume=0, before=None):
+    """target: {path, folder, label}. before: gescheiterter Versuch, an den dieser anschließt."""
+    before = before or {}
+    info = {'key': entry['key'], 'path': target['path'], 'dir': False, 'folder': target.get('folder', ''), 'label': target.get('label', ''),
+            'source': own['name'], 'own': own.get('path', ''), 'ids': health.ids(own), 'episode': episode, 'queue': queue or [], 'resume': resume,
+            'tried': before.get('tried', []) + ([before['path']] if before else []), 'at': time.time()}
     loader.home().setProperty('aska.play', json.dumps(info))
     # 'noresume': Aska springt selbst an die gemerkte Stelle, sonst fragt Kodi zusätzlich nach
-    xbmc.executebuiltin('PlayMedia("%s",noresume)' % path.replace('"', '%22'))
+    xbmc.executebuiltin('PlayMedia("%s",noresume)' % info['path'].replace('"', '%22'))
     return True
 
 
-def choose_source(entry, preferred=''):
+def _own(entry, name):
+    """Der Anbieter zu einem gemerkten Namen"""
+    return next((s for s in health.usable(entry['src']) if s['name'] == name), None) or next((s for s in entry['src'] if s['name'] == name), {'name': name})
+
+
+# Auswahl --------------------------------------------------------------------------------
+def choose_source(entry):
     """Bei nur einer Quelle ohne Nachfrage. -> Quelle oder None"""
-    sources = entry['src']
-    if preferred:
-        for source in sources:
-            if source['name'] == preferred:
-                return source
+    from . import ui
+    sources = health.usable(entry['src'])
     if len(sources) == 1:
         return sources[0]
     rows = [(s['name'], ' · '.join(x for x in (s['quality'], s['lang']) if x)) for s in sources]
@@ -35,58 +42,87 @@ def choose_source(entry, preferred=''):
 
 def choose_link(entry, links):
     """Mehrere Links, Server oder Fassungen: auswählen lassen."""
+    from . import ui
     if len(links) == 1:
         return links[0]
     index = ui.pick(entry, 'Welchen Link möchtest du öffnen?', [(T.clean(c['label']), '') for c in links])
     return None if index < 0 else links[index]
 
 
-def link(entry, source, child):
-    """Spielt einen Link des gewählten Anbieters. Steckt dahinter noch ein Ordner, geht die Auswahl dort weiter."""
-    path = resolve(entry, child['file'], child.get('filetype') == 'directory', 1)
-    return bool(path) and _start(entry, path, source['name'])
+def links(path):
+    return [c for c in loader.folder(path) or [] if not T.is_navigation(c.get('label', '')) and T.clean(c.get('label', ''))]
 
 
-def resolve(entry, path, is_dir, depth=0):
-    """Führt ein Ordner statt eines Videos zum Ziel, dessen Inhalt zur Auswahl anbieten."""
+def resolve(entry, path, is_dir, folder='', label='', depth=0):
+    """Führt ein Ordner statt eines Videos zum Ziel, dessen Inhalt zur Auswahl anbieten. -> Ziel oder None"""
     if not is_dir:
-        return path
+        return {'path': path, 'folder': folder, 'label': label}
     if depth > 3:
         return None
-    children = loader.folder(path)
-    children = [c for c in children or [] if not T.is_navigation(c.get('label', ''))]
+    children = health.order(links(path))
     if not children:
         xbmcgui.Dialog().notification('Aska', 'Das Add-on liefert hier kein Video.', xbmcgui.NOTIFICATION_WARNING)
         return None
     child = choose_link(entry, children)
     if not child:
         return None
-    return resolve(entry, child['file'], child.get('filetype') == 'directory', depth + 1)
+    return resolve(entry, child['file'], child.get('filetype') == 'directory', path, T.clean(child['label']), depth + 1)
+
+
+def first(path, is_dir, tried=(), like='', folder='', label='', depth=0):
+    """Wie resolve, aber ohne Nachfrage: gleicher Server wie zuletzt, sonst der erste, der noch nicht versucht wurde."""
+    if not is_dir:
+        return None if path in tried else {'path': path, 'folder': folder, 'label': label}
+    if depth > 3:
+        return None
+    children = health.order(links(path))
+    if like:
+        children.sort(key=lambda c: health.server(T.clean(c['label'])) != health.server(like))
+    for child in children[:TRIES]:
+        found = first(child['file'], child.get('filetype') == 'directory', tried, like, path, T.clean(child['label']), depth + 1)
+        if found:
+            return found
+    return None
+
+
+# Starten --------------------------------------------------------------------------------
+def link(entry, source, child):
+    """Spielt einen Link des gewählten Anbieters. Steckt dahinter noch ein Ordner, geht die Auswahl dort weiter."""
+    target = resolve(entry, child['file'], child.get('filetype') == 'directory', source['path'], T.clean(child['label']), 1)
+    return bool(target) and _start(entry, target, source)
 
 
 def movie(entry, source=None, resume=False):
     saved = store.progress(entry['key']) or {}
     if resume and saved.get('path') and not saved.get('done'):
-        return _start(entry, saved['path'], saved.get('source', ''), resume=saved['pos'])
+        return _start(entry, saved, _own(entry, saved.get('source', '')), resume=saved['pos'])
     source = source or choose_source(entry)
     if not source:
         return False
-    path = resolve(entry, source['path'], source['dir'])
-    return bool(path) and _start(entry, path, source['name'])
+    target = resolve(entry, source['path'], source['dir'])
+    return bool(target) and _start(entry, target, source)
 
 
 def episode(entry, item, queue, source, resume=0):
-    path = resolve(entry, item['path'], item['dir'])
-    return bool(path) and _start(entry, path, source, item, queue, resume)
+    target = resolve(entry, item['path'], item['dir'])
+    return bool(target) and _start(entry, target, _own(entry, source), item, queue, resume)
+
+
+def follow(info, free=lambda: True):
+    """Die nächste Folge, ohne Nachfrage beim selben Anbieter und möglichst auf demselben Server."""
+    entry, queue = store.title(info.get('key', '')), info.get('queue')
+    if not entry or not queue:
+        return False
+    own = {'name': info['source'], 'path': info.get('own', ''), 'ids': info.get('ids')}
+    target = first(queue[0]['path'], queue[0]['dir'], like=info.get('label', '')) or {'path': queue[0]['path']}
+    if queue[0]['dir'] and target['path'] == queue[0]['path']:   # Folge ohne Links: beim nächsten Anbieter weitersuchen
+        return other(dict(info, path=queue[0]['path'], folder='', tried=[], episode=queue[0], queue=queue[1:], resume=0), free)
+    return free() and _start(entry, target, own, queue[0], queue[1:])
 
 
 def following():
     """„Nächste Folge“ im Player."""
-    info = store.read('now', {})
-    entry = store.title(info.get('key', ''))
-    if not entry or not info.get('queue'):
-        return False
-    return episode(entry, info['queue'][0], info['queue'][1:], info.get('source', ''))
+    return follow(store.read('now', {}))
 
 
 def carry_on(key):
@@ -96,7 +132,34 @@ def carry_on(key):
         return False
     entry = store.title(key) or saved['title']
     if saved.get('episode'):
-        path = resolve(entry, saved['path'], saved.get('dir', False))
-        return bool(path) and _start(entry, path, saved.get('source', ''), saved['episode'],
-                                       saved.get('queue'), saved['pos'])
+        target = resolve(entry, saved['path'], saved.get('dir', False), saved.get('folder', ''), saved.get('label', ''))
+        return bool(target) and _start(entry, target, _own(entry, saved.get('source', '')), saved['episode'], saved.get('queue'), saved['pos'])
     return movie(entry, resume=True)
+
+
+def other(info, free=lambda: True):
+    """Nach einem kaputten Link: erst die anderen Links desselben Anbieters, dann die anderen Anbieter. -> True, wenn etwas startet"""
+    entry = store.title(info['key'])
+    tried = set(info['tried']) | {info['path']}
+    if not entry or len(tried) >= TRIES:
+        return False
+    if info.get('folder'):
+        target = first(info['folder'], True, tried)
+        if target:
+            own = {'name': info['source'], 'path': info.get('own', ''), 'ids': info.get('ids')}
+            return free() and _start(entry, target, own, info['episode'], info['queue'], info['resume'], info)
+    part = info['episode']
+    for own in health.usable(entry['src']):
+        if own['path'] in tried or own['path'] == info.get('own') and (info.get('folder') or part or not own['dir']):
+            continue
+        item, queue = None, []
+        if part:
+            found = seasons.same(own['path'], part) if own['dir'] else None
+            if not found:
+                continue
+            item, queue = found
+        target = first(item['path'], item['dir'], tried) if item else first(own['path'], own['dir'], tried)
+        if target:
+            # Was hier schon versucht wurde, darf später nicht noch einmal drankommen
+            return free() and _start(entry, target, own, item, queue, info['resume'], dict(info, tried=info['tried'] + [info.get('own', '')]))
+    return False

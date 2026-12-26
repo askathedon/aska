@@ -22,6 +22,7 @@ DEPTH = 5                  # Ordner in Ordnern
 SHOW_EVERY = 15            # Sekunden zwischen Zwischenständen auf der Startseite
 SPACE = 300 * 1024 * 1024  # so viel Speicher bleibt auf dem Gerät frei
 WAITS = (20, 60, 180, 600, 1800, 3600)   # Sekunden bis zum nächsten Versuch, wenn ein Ordner nicht antwortet
+MANY = 8                   # fallen so viele Ordner einer Quelle nacheinander aus, ist sie einen Tag lang nicht dran
 GAP = 3 * 24 * 3600        # fehlt am Ende trotzdem etwas, in drei Tagen alles noch einmal lesen
 LATER = 10 ** 6            # Ränge darüber sind Uhrzeiten: vorher nicht wieder versuchen
 OLD = 'alt'                # Titel aus Versionen vor 0.2.0, bis die Quellen einmal gelesen sind
@@ -46,6 +47,8 @@ class Crawler:
         self.counts = {k: v['count'] for k, v in library.sources().items()}
         self.bad = {url for url, in self.db.run('SELECT url FROM bad')}
         self.recent = collections.OrderedDict()
+        self.off = {name[4:]: json.loads(value) for name, value in self.db.run("SELECT name, value FROM m WHERE name LIKE 'off.%'")}
+        self.misses = {source: MANY - 3 for source in self.off}   # wer schon einmal ausfiel, bekommt weniger Versuche
         self.shown, self.shown_at, self.folders = sum(a['count'] for a in library.info().values()), time.time(), 0
 
     # Was ist zu tun? ---------------------------------------------------------------------
@@ -110,7 +113,8 @@ class Crawler:
                 self.window.clearProperty('aska.note')
             finder.discover()
             while not self.stop():
-                row = self.db.run('SELECT n, rank, source, job FROM q ORDER BY rank, n LIMIT 1').fetchone()
+                rest = [source for source, until in self.off.items() if 0 < until - time.time() <= DAILY]
+                row = self.db.run('SELECT n, rank, source, job FROM q WHERE source NOT IN (%s) ORDER BY rank, n LIMIT 1' % ','.join('?' * len(rest)), rest).fetchone()
                 if not row:
                     break
                 n, rank, source, job = row
@@ -207,6 +211,10 @@ class Crawler:
                 if self.stop():
                     return self.push(source['id'], rank, **job)
                 return self.missed(source, rank, job)
+            if items and not n:
+                self.misses[source['id']] = 0
+                if self.off.pop(source['id'], None):
+                    self.db.run('DELETE FROM m WHERE name = ?', ('off.' + source['id'],))
             if start and not n:
                 self.db.run('UPDATE p SET failed = 0 WHERE source = ?', (source['id'],))
             if not n and page == 1 and job.get('origin') and T.is_show_content(items):
@@ -242,6 +250,13 @@ class Crawler:
         tries, start = job.get('tries', 0), not job.get('level', 0) and job.get('page', 1) == 1
         if start:
             self.db.run('UPDATE p SET failed = 1 WHERE source = ?', (source['id'],))
+        if not tries:
+            self.misses[source['id']] = self.misses.get(source['id'], 0) + 1
+            if self.misses[source['id']] >= MANY:
+                self.off[source['id']], self.misses[source['id']] = time.time() + DAILY, MANY - 3
+                self.db.run('INSERT OR REPLACE INTO m VALUES (?,?)', ('off.' + source['id'], json.dumps(self.off[source['id']])))
+                loader.log('%s / %s antwortet nicht, morgen neuer Versuch' % (source['name'], source.get('label')))
+                return self.push(source['id'], rank, **job)
         if tries < len(WAITS):
             self.push(source['id'], int(time.time()) + WAITS[tries], **dict(job, tries=tries + 1, usual=rank))
         elif not start:

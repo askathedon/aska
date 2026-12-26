@@ -4,12 +4,18 @@ import threading
 import time
 
 import xbmc
+import xbmcgui
 
-from . import crawler, lists, loader, speech, store, switch
+from . import crawler, health, intro, keys, lists, loader, play, seasons, speech, store, switch
+from . import titles as T
 
 LOOK = 600           # so oft nachsehen, ob wieder etwas zu lesen ist
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
 FINISHED = 0.93
+ALONE = 4 * 3600     # so lange keine Taste gedrückt: vermutlich schläft jemand, dann ist Schluss
+INTRO = 600          # so lange nach Beginn einer Folge gibt es „Intro überspringen“
+WORKS = 60           # läuft ein Link so lange, funktioniert er
+QUIET = 3            # so lange passiert nach dem Start gar nichts: der Link geht nicht
 
 
 class Player(xbmc.Player):
@@ -19,6 +25,8 @@ class Player(xbmc.Player):
         super().__init__()
         self.play_info = None
         self.position = self.duration = 0
+        self.learner, self.own = None, 0   # own: so viele Sprünge macht Aska gleich selbst
+        self.begun = 0   # Startzeit des letzten Versuchs, der ein Bild brachte
 
     def onAVStarted(self):
         self.finish(False)
@@ -28,22 +36,28 @@ class Player(xbmc.Player):
         if not raw:
             return
         info = json.loads(raw)
-        if time.time() - info['at'] > START_WINDOW:
+        if time.time() - info['at'] > START_WINDOW or info['at'] <= self.begun:
             return
+        self.begun = info['at']
         self.play_info, self.position, self.duration = info, 0, 0
+        self.learner, self.own = intro.Learner(info['key']) if info.get('episode') else None, 0
         self.announce(info)
         self.german()
         threading.Thread(target=self.watch, args=(info,), daemon=True).start()
         if info.get('resume', 0) > 5:
             try:
+                self.own = 1
                 self.seekTime(info['resume'])
                 self.position = info['resume']
             except RuntimeError:
                 pass
 
     def watch(self, info):
-        """„Zurück“ im Player beendet das Video und merkt sich die Stelle. Kodi ließe es sonst im Hintergrund weiterlaufen."""
+        """Begleitet ein laufendes Video.
+
+        „Zurück“ im Player beendet es und merkt sich die Stelle, Kodi ließe es sonst im Hintergrund weiterlaufen."""
         shown = gone = 0
+        good, more = False, bool(info.get('queue')) or not info.get('episode')
         while self.play_info is info and not xbmc.Monitor().abortRequested():
             if xbmc.getCondVisibility('VideoPlayer.IsFullscreen'):
                 shown, gone = 1, 0
@@ -51,8 +65,54 @@ class Player(xbmc.Player):
                 gone += 1
                 if gone > 1:
                     self.stop()
-                    return
+                    break
+            self.tick()
+            self.opening(info)
+            if not good and self.position - info.get('resume', 0) > WORKS:
+                good = True
+                self.works(info)
+            if not more and self.position - info.get('resume', 0) > 20:
+                more = True
+                threading.Thread(target=self.look_ahead, args=(info,), daemon=True).start()
             xbmc.sleep(150)
+        if self.play_info in (None, info):
+            loader.home().clearProperty('aska.now.intro')
+
+    def opening(self, info):
+        """„Intro überspringen“: Der Skin springt um so viele Sekunden, wie in aska.now.intro stehen."""
+        window = loader.home()
+        seconds = intro.length(info['key'], T.area_of(info['key'])) if self.learner and self.position < INTRO < self.duration else 0
+        text = str(seconds or '')
+        if window.getProperty('aska.now.intro') != text:
+            window.setProperty('aska.now.intro', text)
+        if self.learner:
+            pressed = bool(window.getProperty('aska.now.skip'))
+            if pressed:
+                window.clearProperty('aska.now.skip')
+            if self.learner.done(pressed):
+                loader.log('Intro dieser Serie: %d Sekunden' % intro.length(info['key'], ''))
+
+    def onPlayBackSeek(self, at, offset):
+        if self.own:
+            self.own = 0
+        elif self.learner and (at - offset) / 1000 < INTRO:
+            self.learner.jump(offset / 1000)
+
+    @staticmethod
+    def works(info):
+        if health.worked(info):
+            loader.publish()   # ein Anbieter oder Titel ist wieder da
+
+    def look_ahead(self, info):
+        """Letzte Folge der Staffel: Gibt es noch eine Staffel?"""
+        try:
+            queue = seasons.after(info['own'], info['episode']) if info.get('own') else []
+        except Exception as error:
+            loader.log('Nächste Staffel: %r' % error, xbmc.LOGERROR)
+            return
+        if queue and self.play_info is info:
+            info['queue'] = queue
+            self.announce(info)
 
     def german(self):
         """Hat das Video mehrere Tonspuren, läuft die deutsche."""
@@ -105,10 +165,113 @@ class Player(xbmc.Player):
         self.finish(False)
 
     def onPlayBackEnded(self):
-        self.finish(True)
+        info, position, duration = self.play_info, self.position, self.duration
+        if not info:
+            return
+        # Manche Anbieter zeigen statt des Videos einen kurzen Hinweis, andere brechen mittendrin ab
+        hint = 0 < duration < 60 and ((info.get('episode') or {}).get('runtime') or (store.title(info['key']) or {}).get('runtime') or 0) >= 300
+        end = position / duration >= .9 if duration else time.time() - info['at'] > 300
+        self.finish(end and not hint)
+        if hint or not end:
+            threading.Thread(target=self.broken, args=(info, 0 if hint else position), daemon=True).start()
+            return
+        if position <= WORKS:
+            self.works(info)
+        if info.get('episode') and xbmc.getGlobalIdleTime() < ALONE:
+            threading.Thread(target=self.follow, args=(info,), daemon=True).start()
 
     def onPlayBackError(self):
+        info, position = self.play_info, self.position
         self.finish(False)
+        if info:
+            threading.Thread(target=self.broken, args=(info, position), daemon=True).start()
+
+    # Wie es weitergeht -------------------------------------------------------------------
+    def free(self):
+        """Startet oder läuft gerade nichts anderes?"""
+        return not loader.home().getProperty('aska.play') and not self.isPlaying()
+
+    def follow(self, info):
+        try:
+            if not info.get('queue') and info.get('own'):   # die nächste Staffel war noch nicht nachgesehen
+                info['queue'] = seasons.after(info['own'], info['episode'])
+            if not info.get('queue'):
+                return   # letzte Folge der Serie
+            if self.free() and not play.follow(info, self.free) and self.free():
+                self.silent('Die nächste Folge lässt sich gerade nicht abspielen.')
+        except Exception as error:
+            loader.log('Nächste Folge: %r' % error, xbmc.LOGERROR)
+
+    def broken(self, info, position=0):
+        """Ein Link geht nicht: merken und den nächsten versuchen."""
+        try:
+            xbmc.sleep(300)
+            if not self.free():
+                return
+            if not crawler.online():
+                self.silent('Kein Internet.')
+                return
+            info = dict(info, resume=position if position > 30 else info.get('resume', 0))
+            loader.log('Link geht nicht: %s, %s' % (info['source'], info.get('label') or info['key']))
+            # Wer schon eine Weile lief, ist nicht kaputt, da ist nur die Leitung abgerissen
+            if position <= WORKS and health.failed(info):
+                loader.log('%s ist nach vielen Fehlern einen Tag lang draußen' % info['source'])
+                loader.publish()
+            if play.other(info, self.free) or not self.free():
+                return
+            if not info.get('episode') and position <= WORKS and len(info['tried']) + 1 < play.TRIES:
+                health.hopeless(info['key'])
+                loader.publish()
+            self.silent('Dazu funktioniert gerade kein Link.')
+        except Exception as error:
+            loader.log('Nächster Link: %r' % error, xbmc.LOGERROR)
+
+    @staticmethod
+    def silent(text):
+        xbmcgui.Dialog().notification('Aska', text, xbmcgui.NOTIFICATION_INFO, 4000, False)
+
+    def attend(self, running):
+        """Kodi meldet nicht, wenn ein Link nichts liefert. Hier fällt es auf: gestartet, aber es passiert nichts."""
+        at = said = 0
+        quiet, cancelled, message, busy, pressed = None, False, '', None, False
+        while running():
+            xbmc.sleep(250)
+            raw = loader.home().getProperty('aska.play')
+            if not raw:
+                continue
+            info = json.loads(raw)
+            if info['at'] <= self.begun:      # von einem Add-on gelöscht und wieder eingesetzt
+                loader.home().clearProperty('aska.play')
+                continue
+            if info['at'] != at:
+                at, quiet, cancelled, message, said = info['at'], None, False, '', 0
+                busy, pressed = None, False
+            see, age, idle = xbmc.getCondVisibility, time.time() - at, xbmc.getGlobalIdleTime()
+            # „Zurück“ bricht das Laden ab, Kodi zeigt das aber erst, wenn das Add-on fertig ist. Also Tasten am Ladekreis merken
+            busy = (busy or time.time()) if see('Window.IsTopMost(busydialog)') else None
+            pressed = pressed or bool(busy) and time.time() - idle - 1 > busy
+            if see('Window.IsActive(okdialog)'):
+                own = xbmc.getInfoLabel('Control.GetLabel(1)') == xbmc.getLocalizedString(16026)
+                said, message, quiet, pressed = said + 1 if own else 0, 'ok', None, False
+                if said > 2:   # Kodis eigene Meldung „Wiedergabe fehlgeschlagen“
+                    xbmc.executebuiltin('Dialog.Close(okdialog,true)')
+                    self.give_up(raw, info, False)
+                continue
+            if see('Player.HasMedia | System.HasActiveModalDialog'):
+                quiet, message = None, '' if see('Player.HasMedia') else message
+                continue
+            if quiet is None:
+                # Gerade eben eine Taste gedrückt? Dann hat jemand abgebrochen. Ein „OK“ unter einer Meldung zählt nicht
+                quiet, cancelled = time.time(), pressed or message != 'ok' and idle < 2 and idle + 1 < age
+            if time.time() - quiet > QUIET:
+                self.give_up(raw, info, cancelled)
+
+    def give_up(self, raw, info, cancelled):
+        if loader.home().getProperty('aska.play') != raw:
+            return
+        loader.home().clearProperty('aska.play')
+        if not cancelled:
+            threading.Thread(target=self.broken, args=(info,), daemon=True).start()
 
 
 class Monitor(xbmc.Monitor):
@@ -120,12 +283,11 @@ class Monitor(xbmc.Monitor):
 
 
 SECTIONS = ('start', 'movies', 'series', 'anime', 'favs')
-NEEDED = ('alive', 'ready', 'section', 'sources', 'titles', 'rev', 'hist', 'anime')
 
 
 def lost(window):
     """Welche Merkwerte fehlen? Manche Add-ons löschen alles auf der Startseite, auch Fremdes."""
-    gone = [name for name in NEEDED if not window.getProperty('aska.' + name)]
+    gone = [name for name in loader.FIXED if not window.getProperty('aska.' + name)]
     if 'section' not in gone and window.getProperty('aska.section') not in SECTIONS:
         gone.append('section=' + window.getProperty('aska.section'))
     return gone
@@ -159,6 +321,8 @@ def main(window):
     monitor, player = Monitor(), Player()
     announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
+    keys.check()
+    threading.Thread(target=player.attend, args=(lambda: not monitor.abortRequested() and window.getProperty('aska.alive') in ('', me),), daemon=True).start()
     last = time.time()
     section, losses, reader = 'start', 0, None
     store.write('losses', {})

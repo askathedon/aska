@@ -484,7 +484,7 @@
 						<width>1770</width>
 						<height>454</height>
 						<onleft>9000</onleft>
-						<onback>9000</onback>
+						<onback>noop</onback>
 						<visible>!String.IsEmpty(Window.Property(count715))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
@@ -637,7 +637,7 @@
 						<width>1770</width>
 						<height>454</height>
 						<onleft>9000</onleft>
-						<onback>9000</onback>
+						<onback>noop</onback>
 						<visible>!String.IsEmpty(Window.Property(count711))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
@@ -790,7 +790,7 @@
 						<width>1770</width>
 						<height>454</height>
 						<onleft>9000</onleft>
-						<onback>9000</onback>
+						<onback>noop</onback>
 						<visible>!String.IsEmpty(Window.Property(count712))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
@@ -943,7 +943,7 @@
 						<width>1770</width>
 						<height>454</height>
 						<onleft>9000</onleft>
-						<onback>9000</onback>
+						<onback>noop</onback>
 						<visible>!String.IsEmpty(Window.Property(count713))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
@@ -1096,7 +1096,7 @@
 						<width>1770</width>
 						<height>454</height>
 						<onleft>9000</onleft>
-						<onback>9000</onback>
+						<onback>noop</onback>
 						<visible>!String.IsEmpty(Window.Property(count714))</visible>
 						<orientation>horizontal</orientation>
 						<scrolltime tween="cubic" easing="out">350</scrolltime>
