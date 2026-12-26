@@ -3,14 +3,20 @@ import time
 
 from . import store
 
-ANIME = 85                # solange nichts gelernt ist: Anime-Openings dauern fast immer anderthalb Minuten
 SHORT, LONG = 8, 180      # alles andere ist kein Intro
-REST = 12                 # so viele Sekunden nach dem letzten Sprung gilt das Überspringen als fertig
+REST = 8                  # so viele Sekunden nach dem letzten Sprung gilt das Überspringen als fertig
 
 
-def length(key, area):
+def length(key):
     """0: noch unbekannt, dann gibt es keinen Knopf"""
-    return store.read('intros', {}).get(key) or (ANIME if area.startswith('anime') else 0)
+    return store.read('intros', {}).get(key, 0)
+
+
+def tidy():
+    """Einmalig: Bis 0.3.1 galten bei Anime 85 Sekunden als gelernt, sobald man den Knopf drückte."""
+    if not store.read('intros_ok', {}):
+        store.write('intros', {key: n for key, n in store.read('intros', {}).items() if n != 85})
+        store.write('intros_ok', {'at': time.time()})
 
 
 class Learner:
@@ -22,10 +28,10 @@ class Learner:
     def jump(self, seconds):
         self.sum, self.last = self.sum + seconds, time.time()
 
-    def done(self, button):
-        """Regelmäßig aufrufen. button: der Knopf wurde gedrückt. -> True, wenn etwas gelernt wurde"""
+    def done(self, button, final=False):
+        """Regelmäßig aufrufen. button: der Knopf wurde gedrückt. final: das Video ist zu Ende. -> True, wenn etwas gelernt wurde"""
         self.button = self.button or button
-        if not self.last or time.time() - self.last < REST:
+        if not self.last or time.time() - self.last < REST and not final:
             return False
         found, button = int(round(self.sum)), self.button
         self.sum, self.last, self.button = 0, 0, False

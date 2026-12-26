@@ -370,8 +370,9 @@ def build_detail():
             +
             button(201, 0, 350, f'$INFO[{W("play")}]', 'aska/icons/play-fill.png', go(9000, [(on('going'), 202), 203]))
             + button(202, 0, 220, 'Von vorn', 'aska/icons/rotate-ccw.png', go(201, 203), vis=on('going'))
-            + button(203, 0, 210, 'Favorit', '$VAR[AskaFavIcon]', go([(on('going'), 202), 201], [(on('many') + ' + ' + on('series'), 204), 'noop']))
-            + button(204, 0, 320, 'Anbieter wählen', 'aska/icons/layers.png', go(203, 'noop'), vis=on('many') + ' + ' + on('series')) + '</control>')
+            + button(203, 0, 210, 'Favorit', '$VAR[AskaFavIcon]', go([(on('going'), 202), 201], [(on('many') + ' + ' + on('series'), 204), 205]))
+            + button(204, 0, 320, 'Anbieter wählen', 'aska/icons/layers.png', go(203, 205), vis=on('many') + ' + ' + on('series'))
+            + button(205, 0, 290, f'$INFO[{W("hide")}]', f'$INFO[{W("hideicon")}]', go([(on('many') + ' + ' + on('series'), 204), 203], 'noop')) + '</control>')
     def seasons(focus):
         s = f'String.IsEqual(ListItem.Label,{W("tab")})'
         return choice(300, focus, 190, 56, '$INFO[ListItem.Label]', 'aska_button', s)

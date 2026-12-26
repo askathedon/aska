@@ -7,7 +7,6 @@ import xbmc
 import xbmcgui
 
 from . import crawler, health, intro, keys, lists, loader, play, seasons, speech, store, switch
-from . import titles as T
 
 LOOK = 600           # so oft nachsehen, ob wieder etwas zu lesen ist
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
@@ -56,7 +55,7 @@ class Player(xbmc.Player):
         """Begleitet ein laufendes Video.
 
         „Zurück“ im Player beendet es und merkt sich die Stelle, Kodi ließe es sonst im Hintergrund weiterlaufen."""
-        shown = gone = 0
+        shown, gone, learner = 0, 0, self.learner
         good, more = False, bool(info.get('queue')) or not info.get('episode')
         while self.play_info is info and not xbmc.Monitor().abortRequested():
             if xbmc.getCondVisibility('VideoPlayer.IsFullscreen'):
@@ -75,13 +74,15 @@ class Player(xbmc.Player):
                 more = True
                 threading.Thread(target=self.look_ahead, args=(info,), daemon=True).start()
             xbmc.sleep(150)
+        if learner:   # gleich nach dem Überspringen aufgehört: trotzdem merken
+            learner.done(False, True)
         if self.play_info in (None, info):
             loader.home().clearProperty('aska.now.intro')
 
     def opening(self, info):
         """„Intro überspringen“: Der Skin springt um so viele Sekunden, wie in aska.now.intro stehen."""
         window = loader.home()
-        seconds = intro.length(info['key'], T.area_of(info['key'])) if self.learner and self.position < INTRO < self.duration else 0
+        seconds = intro.length(info['key']) if self.learner and self.position < INTRO < self.duration else 0
         text = str(seconds or '')
         if window.getProperty('aska.now.intro') != text:
             window.setProperty('aska.now.intro', text)
@@ -90,7 +91,7 @@ class Player(xbmc.Player):
             if pressed:
                 window.clearProperty('aska.now.skip')
             if self.learner.done(pressed):
-                loader.log('Intro dieser Serie: %d Sekunden' % intro.length(info['key'], ''))
+                loader.log('Intro dieser Serie: %d Sekunden' % intro.length(info['key']))
 
     def onPlayBackSeek(self, at, offset):
         if self.own:
@@ -219,7 +220,8 @@ class Player(xbmc.Player):
                 loader.publish()
             if play.other(info, self.free) or not self.free():
                 return
-            if not info.get('episode') and position <= WORKS and len(info['tried']) + 1 < play.TRIES:
+            # Von einer Serie lief schon einmal etwas? Dann ist nur diese Folge kaputt
+            if not (info.get('episode') and store.progress(info['key'])) and position <= WORKS and len(info['tried']) + 1 < play.TRIES:
                 health.hopeless(info['key'])
                 loader.publish()
             self.silent('Dazu funktioniert gerade kein Link.')
@@ -321,6 +323,7 @@ def main(window):
     monitor, player = Monitor(), Player()
     announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
+    intro.tidy()
     keys.check()
     threading.Thread(target=player.attend, args=(lambda: not monitor.abortRequested() and window.getProperty('aska.alive') in ('', me),), daemon=True).start()
     last = time.time()

@@ -163,7 +163,7 @@ def publish():
 def bump_history():
     """Verlauf hat sich geändert. 'going' sagt dem Skin, ob es eine Reihe „Weiterschauen“ gibt."""
     window = home()
-    areas = {r['title']['area'].split('_')[0] for r in store.read('history', {}).values() if not r.get('done') and r.get('path')}
+    areas = {r['title']['area'].split('_')[0] for r in lists.unfinished()}
     window.setProperty('aska.going', '1' if areas else '')
     for name in ('movies', 'series', 'anime'):
         window.setProperty('aska.going.' + name, '1' if name in areas else '')

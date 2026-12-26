@@ -9,6 +9,17 @@ from . import titles as T
 LIMIT = 60  # je Reihe; alles andere steht unter „Alle von A bis Z“
 
 
+def shown(entries):
+    """Ohne selbst ausgeblendete Titel"""
+    hidden = store.read('hidden', {})
+    return [e for e in entries if e['key'] not in hidden] if hidden else entries
+
+
+def lively(entries):
+    """Außerdem ohne Titel, zu denen gerade kein Link funktioniert"""
+    return shown(health.alive(entries))
+
+
 def runtime(seconds):
     minutes = int(round(seconds / 60.0))
     if minutes < 60:
@@ -68,7 +79,7 @@ def suggestions(areas=T.AREAS, limit=LIMIT):
             match = sum(taste[T.slug(g)] for g in entry['genre']) / float(len(entry['genre']) or 1)
             scored.append((match * 2 + entry['rating'] / 5.0 + 1.0 / (1 + pos / 10.0) + dice.random(), entry))
     scored.sort(key=lambda s: -s[0])
-    return health.alive([e for _, e in scored])[:limit]
+    return lively([e for _, e in scored])[:limit]
 
 
 def featured():
@@ -85,10 +96,10 @@ def rated(area):
 
 def shelf(area, name, genre):
     """„Neu“ und „Top“ aller Add-ons zusammen. Hat keines so einen Ordner: neueste Einträge oder beste Bewertungen."""
-    rows = health.alive(library.shelf(area, name, genre, LIMIT * 2))[:LIMIT]
+    rows = lively(library.shelf(area, name, genre, LIMIT * 2))[:LIMIT]
     if len(rows) < 3:
         known = {e['key'] for e in rows}
-        rows += [e for e in health.alive(library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT))
+        rows += [e for e in lively(library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT))
                  if e['key'] not in known and (name == 'new' or e['rating'])]
     return rows
 
@@ -107,25 +118,27 @@ def get(name, area='', genre='', index=0):
     if name == 'top':
         return 'Top', shelf(area, 'top', genre)
     if name == 'all':
-        return 'Alle von A bis Z', library.page(area, genre, order='name', limit=500)
+        return 'Alle von A bis Z', shown(library.page(area, genre, order='name', limit=500))
     if name == 'genre':
         found = genres(area)
         if genre not in ('', 'all') or index >= len(found):
             return '', []
         gid, label = found[index]
-        return label, library.page(area, gid, limit=LIMIT)
+        return label, lively(library.page(area, gid, limit=LIMIT * 2))[:LIMIT]
     return '', []
 
 
+def unfinished():
+    return [r for r in store.read('history', {}).values() if not r.get('done') and r.get('path') and not store.is_hidden(r['title']['key'])]
+
+
 def continue_rows(areas=None):
-    rows = [r for r in store.read('history', {}).values() if not r.get('done') and r.get('path')]
-    if areas:
-        rows = [r for r in rows if r['title']['area'] in areas]
+    rows = [r for r in unfinished() if not areas or r['title']['area'] in areas]
     return sorted(rows, key=lambda r: -r['at'])[:20]
 
 
 def similar(entry, limit=15):
-    return library.similar(entry['area'], {T.slug(g) for g in entry['genre']}, entry['key'], limit)
+    return lively(library.similar(entry['area'], {T.slug(g) for g in entry['genre']}, entry['key'], limit * 2))[:limit]
 
 
 def search(text, limit=60, deep=False):

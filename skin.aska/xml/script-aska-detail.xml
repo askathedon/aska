@@ -266,7 +266,7 @@
 							<onleft condition="!String.IsEmpty(Window.Property(going))">202</onleft>
 							<onleft>201</onleft>
 							<onright condition="!String.IsEmpty(Window.Property(many)) + !String.IsEmpty(Window.Property(series))">204</onright>
-							<onright>noop</onright>
+							<onright>205</onright>
 							<onup>noop</onup>
 							<ondown condition="!String.IsEmpty(Window.Property(series))">300</ondown>
 							<ondown condition="!String.IsEmpty(Window.Property(vendors))">310</ondown>
@@ -328,7 +328,7 @@
 							<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 							<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 							<onleft>203</onleft>
-							<onright>noop</onright>
+							<onright>205</onright>
 							<onup>noop</onup>
 							<ondown condition="!String.IsEmpty(Window.Property(series))">300</ondown>
 							<ondown condition="!String.IsEmpty(Window.Property(vendors))">310</ondown>
@@ -373,6 +373,68 @@
 							<aligny>center</aligny>
 							<label>Anbieter wählen</label>
 							<visible>!Control.HasFocus(204)</visible>
+						</control>
+					</control>
+					<control type="group">
+						<left>0</left>
+						<top>0</top>
+						<width>290</width>
+						<height>68</height>
+						<control type="button" id="205">
+							<left>0</left>
+							<top>0</top>
+							<width>290</width>
+							<height>68</height>
+							<label/>
+							<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+							<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+							<onleft condition="!String.IsEmpty(Window.Property(many)) + !String.IsEmpty(Window.Property(series))">204</onleft>
+							<onleft>203</onleft>
+							<onright>noop</onright>
+							<onup>noop</onup>
+							<ondown condition="!String.IsEmpty(Window.Property(series))">300</ondown>
+							<ondown condition="!String.IsEmpty(Window.Property(vendors))">310</ondown>
+							<ondown>500</ondown>
+						</control>
+						<control type="image">
+							<left>28</left>
+							<top>19</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_bg" background="true">$INFO[Window.Property(hideicon)]</texture>
+							<visible>Control.HasFocus(205)</visible>
+						</control>
+						<control type="image">
+							<left>28</left>
+							<top>19</top>
+							<width>30</width>
+							<height>30</height>
+							<texture colordiffuse="aska_text" background="true">$INFO[Window.Property(hideicon)]</texture>
+							<visible>!Control.HasFocus(205)</visible>
+						</control>
+						<control type="label">
+							<left>72</left>
+							<top>0</top>
+							<width>206</width>
+							<height>68</height>
+							<font>aska_button</font>
+							<textcolor>aska_bg</textcolor>
+							<align>left</align>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hide)]</label>
+							<visible>Control.HasFocus(205)</visible>
+						</control>
+						<control type="label">
+							<left>72</left>
+							<top>0</top>
+							<width>206</width>
+							<height>68</height>
+							<font>aska_button</font>
+							<textcolor>aska_text</textcolor>
+							<align>left</align>
+							<aligny>center</aligny>
+							<label>$INFO[Window.Property(hide)]</label>
+							<visible>!Control.HasFocus(205)</visible>
 						</control>
 					</control>
 				</control>

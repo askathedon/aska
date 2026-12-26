@@ -10,7 +10,7 @@ for name, k in (('xbmc', {'LOGINFO': 1, 'LOGWARNING': 2, 'LOGERROR': 3, 'log': l
     sys.modules[name] = types.ModuleType(name)
     sys.modules[name].__dict__.update(k)
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin.video.aska', 'resources', 'lib'))
-from aska import health, intro, loader, play, seasons, store  # noqa: E402
+from aska import health, intro, lists, loader, play, seasons, store  # noqa: E402
 
 now = [10 ** 9]
 intro.time = health.time = types.SimpleNamespace(time=lambda: now[0])
@@ -131,7 +131,18 @@ class Weiter(unittest.TestCase):
 class Intro(unittest.TestCase):
     def test_learn(self):
         store.write('intros', {})
-        self.assertEqual((intro.length('s1', 'series'), intro.length('a1', 'anime_series')), (0, 85))
+        self.assertEqual(intro.length('s1'), 0)
+        store.write('intros', {'a1': 85, 'a2': 90})
+        intro.tidy()
+        self.assertEqual((intro.length('a1'), intro.length('a2')), (0, 90))
+        store.write('intros', {'a1': 85})
+        intro.tidy()                                      # nur einmal
+        self.assertEqual(intro.length('a1'), 85)
+        early = intro.Learner('s2')
+        early.jump(90)
+        self.assertFalse(early.done(False))
+        self.assertTrue(early.done(False, True))         # sofort danach aufgehört
+        self.assertEqual(intro.length('s2'), 90)
 
         def skip(*jumps, button=False):
             one = intro.Learner('s1')
@@ -144,11 +155,25 @@ class Intro(unittest.TestCase):
         self.assertFalse(skip(600))                     # weit vorgespult: kein Intro
         self.assertFalse(skip(-10))
         self.assertTrue(skip(30, -10, button=True))
-        self.assertEqual(intro.length('s1', 'series'), 20)
+        self.assertEqual(intro.length('s1'), 20)
         self.assertFalse(skip(60))                      # Vorspulen ohne Knopf ändert nichts mehr
         self.assertFalse(skip(20, button=True))         # passt schon
         self.assertTrue(skip(20, 10, button=True))
-        self.assertEqual(intro.length('s1', 'series'), 30)
+        self.assertEqual(intro.length('s1'), 30)
+
+
+class Ausblenden(unittest.TestCase):
+    def test_hidden(self):
+        store.write('health', {})
+        rows = [entry('m1', src('A', 'a')), entry('m2', src('A', 'b'))]
+        for e in rows:
+            e['title'] = e['key']
+        self.assertTrue(store.toggle_hidden(rows[0]))
+        self.assertEqual(lists.lively(rows), rows[1:])
+        store.write('history', {k: {'title': {'key': k, 'area': 'movies'}, 'at': 1, 'path': 'x'} for k in ('m1', 'm2')})
+        self.assertEqual([r['title']['key'] for r in lists.continue_rows(('movies',))], ['m2'])
+        self.assertFalse(store.toggle_hidden(rows[0]))
+        self.assertEqual(lists.shown(rows), rows)
 
 
 if __name__ == '__main__':

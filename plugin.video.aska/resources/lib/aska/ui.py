@@ -200,6 +200,9 @@ class Detail(Window):
         self.setProperty('play', label)
         self.setProperty('going', '1' if going and saved.get('pos') else '')
         self.setProperty('fav', '1' if store.is_fav(self.entry['key']) else '')
+        hidden = store.is_hidden(self.entry['key'])
+        self.setProperty('hide', 'Einblenden' if hidden else 'Ausblenden')
+        self.setProperty('hideicon', 'aska/icons/%s.png' % ('plus' if hidden else 'x'))
         self.setProperty('source', self.entry['src'][self.source]['name'])
 
     # Staffeln und Folgen, im Hintergrund geladen -----------------------------------------
@@ -304,6 +307,11 @@ class Detail(Window):
             store.toggle_fav(self.entry)
             loader.bump_history()
             self.update_buttons()
+        elif control == 205:
+            store.toggle_hidden(self.entry)
+            self.update_buttons()
+            loader.publish()
+            loader.bump_history()
         elif control == 204:
             chosen = play.choose_source(self.entry)
             if chosen:
@@ -502,7 +510,7 @@ class Letters(Window):
         self.letter = self.letter if self.letter in names else (names or [''])[0]
         self.getControl(900).selectItem(names.index(self.letter) if self.letter in names else 0)
         self.show()
-        self.focus(910)
+        self.focus(910 if self.getControl(910).size() else 900)
 
     def show(self):
         self.setProperty('letter', self.letter)
@@ -515,7 +523,7 @@ class Letters(Window):
         """Hinter einem Buchstaben können Tausende Titel stecken: nachladen, sobald man sich dem Ende nähert."""
         rows = library.page(self.area, self.genre, self.letter, 'name', self.PART, self.loaded)
         self.loaded += self.PART
-        self.getControl(910).addItems([items.title_item(e) for e in rows])
+        self.getControl(910).addItems([items.title_item(e) for e in lists.shown(rows)])
 
     def onAction(self, action):
         super().onAction(action)

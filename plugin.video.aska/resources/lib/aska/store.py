@@ -80,6 +80,21 @@ def toggle_fav(entry):
     return entry['key'] in favs
 
 
+def is_hidden(key):
+    return key in read('hidden', {})
+
+
+def toggle_hidden(entry):
+    """Selbst ausgeblendete Titel: nur noch über die Suche zu finden."""
+    hidden = dict(read('hidden', {}))
+    if entry['key'] in hidden:
+        del hidden[entry['key']]
+    else:
+        hidden[entry['key']] = {'title': entry['title'], 'at': time.time()}
+    write('hidden', hidden)
+    return entry['key'] in hidden
+
+
 def progress(key):
     return read('history', {}).get(key)
 
