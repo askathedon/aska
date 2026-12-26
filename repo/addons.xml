@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <addons>
-<addon id="plugin.video.aska" name="Aska Helfer" version="0.3.3" provider-name="Aska">
+<addon id="plugin.video.aska" name="Aska Helfer" version="0.3.4" provider-name="Aska">
 	<requires>
 		<import addon="xbmc.python" version="3.0.1"/>
 	</requires>

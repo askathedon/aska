@@ -4,7 +4,7 @@ import time
 from . import store
 
 SHORT, LONG = 8, 180      # alles andere ist kein Intro
-REST = 8                  # so viele Sekunden nach dem letzten Sprung gilt das Überspringen als fertig
+REST = 15                 # so viele Sekunden nach dem letzten Sprung gilt das Überspringen als fertig
 
 
 def length(key):
