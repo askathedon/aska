@@ -19,7 +19,7 @@ class File:
 
 
 module('xbmcvfs', translatePath=lambda p: p, File=File); module('xbmcaddon', Addon=object)
-from aska import asking, outro, probe, store  # noqa: E402
+from aska import asking, marks, outro, probe, store  # noqa: E402
 
 
 class Memory(unittest.TestCase):
@@ -103,6 +103,39 @@ class Memory(unittest.TestCase):
     def test_spare(self):
         rows = ['voe deutsch', 'voe english', 'vidoza deutsch', 'trailer', 'mixdrop']
         self.assertEqual(probe.spare(rows, 'voe deutsch', ['voe deutsch']), ['vidoza deutsch', 'mixdrop'])
+
+
+    def test_show(self):
+        row = lambda name, imdb, year, kind='Scripted': {'show': {'name': name, 'type': kind, 'premiered': '%d-01-01' % year, 'averageRuntime': 50, 'externals': {'imdb': imdb}}}
+        self.assertEqual(marks.show([row('La Casa de Papel', 'tt1', 2017)], 'Haus des Geldes', 0, False)['imdb'], 'tt1')
+        dark = [row('Dark Matter', 'tt2', 2015), row('Dark', 'tt3', 2017)]
+        self.assertEqual(marks.show(dark, 'Dark', 0, False)['imdb'], 'tt3')
+        self.assertEqual(marks.show(dark, 'Finsternis', 0, False), {})        # mehrere, keine passt: lieber nichts
+        self.assertEqual(marks.show(dark, 'Dark', 0, True), {})               # Anime muss gezeichnet sein
+        self.assertEqual(marks.show([row('Totserie', 'a', 2019), row('Totserie', 'b', 2023)], 'Totserie', 2023, False)['imdb'], 'b')
+
+    def test_anime(self):
+        row = lambda mal, form, year, english, *more: {'idMal': mal, 'format': form, 'episodes': 12, 'seasonYear': year, 'title': {'romaji': 'X', 'english': english}, 'synonyms': more}
+        rows = [row(1, 'TV_SHORT', 2016, 'Onigiri', 'Demon Slayer'), row(3, 'TV', 2021, 'Demon Slayer: Mugen Train Arc'), row(2, 'TV', 2019, 'Demon Slayer: Kimetsu no Yaiba')]
+        self.assertEqual(marks.anime(rows, 'Demon Slayer'), [2, 12])
+        self.assertEqual(marks.anime(rows, 'Naruto'), [])
+
+    def test_fit(self):
+        self.assertEqual(marks.fit({'intro': [[47.4, 137.4, 1420]], 'end': [[1330, 1419, 1420]]}, 1421), ((47.4, 137.4), 91))
+        self.assertEqual(marks.fit({'intro': [[100, 190, 1420]]}, 1362)[0][0], 100 * 1362 / 1420)       # 25 Bilder je Sekunde
+        self.assertEqual(marks.fit({'intro': [[100, 190, 1420]]}, 2000), (None, 0))                      # anderes Video
+        self.assertEqual(marks.fit({'intro': [[314.5, 331]], 'end': [[2848, None]], 'runtime': 60}, 2900), ((314.5, 331), 52))
+        self.assertEqual(marks.fit({'end': [[1300, 1370]]}, 1420), (None, 0))                            # danach kommt noch eine Szene
+        self.assertEqual(marks.fit({'end': [[1300, None]], 'runtime': 60}, 1400), (None, 0))             # Folge viel kürzer als üblich
+        self.assertEqual(marks.fit({}, 1400), (None, 0))
+        self.assertEqual(marks.fit({'intro': [[10, 100, 2000], [50, 140]]}, 1420)[0], (50, 140))            # die erste gehört zu einer anderen Fassung
+
+    def test_choose(self):
+        self.assertEqual(outro.choose('a', 80), 80)
+        outro.learn('a', 1310, 1400)
+        self.assertEqual((outro.choose('a', 0), outro.choose('a', 60), outro.choose('a', 200)), (90, 60, 90))
+        outro.answer('a', False), outro.answer('a', False)
+        self.assertEqual(outro.choose('a', 60), 0)
 
 
 unittest.main(argv=['x'], exit=False, verbosity=0)

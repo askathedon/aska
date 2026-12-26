@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import finder, health, items, library, lists, loader, remote, seasons, store
+from . import finder, health, items, library, lists, loader, marks, remote, seasons, store
 from . import titles as T
 
 BACK = (9, 10, 92, 216, 247, 257, 275, 61467, 61448)
@@ -583,6 +583,24 @@ class Outro(xbmcgui.WindowXMLDialog):
         self.said = 'next' if control == 600 else 'stay'
 
 
+class Intro(xbmcgui.WindowXMLDialog):
+    """„Intro überspringen“ über dem Video. Jede andere Taste schließt den Knopf und wirkt wie sonst."""
+    said = ''
+    KEYS = {1: 'Action(StepBack)', 2: 'Action(StepForward)', 3: 'Action(OSD)', 4: 'Action(OSD)'}
+
+    def onInit(self):
+        self.setFocusId(600)
+
+    def onAction(self, action):
+        if action.getId() in BACK:
+            self.said = self.said or 'zu'
+        elif action.getId() in self.KEYS:
+            self.said = self.said or self.KEYS[action.getId()]
+
+    def onClick(self, control):
+        self.said = 'go'
+
+
 def phone():
     dialog = Phone('script-aska-phone.xml', store.addon_path(), 'Default', '1080i')
     dialog.doModal()
@@ -655,6 +673,7 @@ class Settings(Window):
         ('phone', 'Handy verbinden', 'smartphone',
          'Bediene Aska mit deinem Handy: stöbern, suchen, auf dem Fernseher starten, Pause und spulen. '
          'Drücke OK und halte die Kamera auf den Code.[CR][CR]Es funktioniert nur im eigenen WLAN und solange Kodi offen ist.'),
+        ('marks', 'Intro automatisch finden', 'fast-forward', ''),
         ('reload', 'Inhalte neu laden', 'refresh-cw',
          'Liest alle Quellen komplett neu ein. Aska sieht sonst einmal am Tag nach Neuem und liest einmal im Monat alles.'),
         ('history', 'Verlauf löschen', 'history',
@@ -678,9 +697,16 @@ class Settings(Window):
         about = ('Aska %s (Testversion)[CR][CR]Aska zeigt nur, was deine installierten Add-ons liefern, und enthält '
                  'selbst keine Filme oder Serien.[CR][CR]Der Skin basiert auf Estuary von phil65 und Ichabod Fletchman '
                  '(CC BY-SA 4.0). Schrift: Inter (OFL). Symbole: Lucide (ISC).[CR][CR]%s' % (version, self.status()))
-        self.fill(800, [_item(label, id=key, icon='aska/icons/%s.png' % icon, text=text or about)
+        self.fill(800, [_item(label, id=key, icon='aska/icons/%s.png' % icon, text=text or (self.marks_text() if key == 'marks' else about))
                         for key, label, icon, text in self.ENTRIES])
         self.focus(810 if not store.sources() else 800)
+
+    @staticmethod
+    def marks_text():
+        return ('%s[CR][CR]Aska sieht in freien Datenbanken nach, wann bei einer Folge das Intro und der Abspann beginnen, und zeigt dann den Knopf. '
+                'Dafür schickt Aska Serientitel, Staffel und Folge an TVmaze, TheIntroDB und IntroDB, bei Anime auch an AniList und AniSkip.[CR][CR]'
+                'Drücke OK zum %s. Ausgeschaltet lernt Aska nur aus dem, was du selbst überspringst.'
+                % (('Eingeschaltet.', 'Ausschalten') if marks.on() else ('Ausgeschaltet.', 'Einschalten')))
 
     @staticmethod
     def status():
@@ -752,6 +778,9 @@ class Settings(Window):
                 setup.edit_finders()
             elif key == 'phone':
                 phone()
+            elif key == 'marks':
+                store.write('marks_on', {'on': not marks.on()})
+                self.getControl(800).getSelectedItem().setProperty('text', self.marks_text())
             elif key == 'reload':
                 loader.request_refresh(True)
                 xbmcgui.Dialog().notification('Aska', 'Inhalte werden neu geladen …', xbmcgui.NOTIFICATION_INFO, 3000)

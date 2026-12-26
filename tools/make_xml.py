@@ -458,6 +458,12 @@ def build_outro():
            folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
 
 
+def build_intro():
+    """Auch im Helfer: „Intro überspringen“ über dem Video, siehe ui.Intro."""
+    window('script-aska-intro.xml', 600, button(600, 1490, 330, 'Intro überspringen', 'aska/icons/fast-forward.png', '', y=836, h=72), dialog=True,
+           folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
+
+
 def build_search():
     on = lambda n: f'!String.IsEmpty({W(n)})'
     def key(f):
@@ -627,7 +633,7 @@ def build_player():
     return seek
 
 
-build_home(); build_detail(); build_source(); build_phone(); build_outro(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
+build_home(); build_detail(); build_source(); build_phone(); build_outro(); build_intro(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
 there = 'System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(%s)' % (HOME % 'aska.pause')
 feeds = ''.join(f'\t<variable name="AskaFeed{i}">\n\t\t<value condition="{there}">{feed}</value>\n\t</variable>\n' for i, feed in enumerate(FEEDS))
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:
