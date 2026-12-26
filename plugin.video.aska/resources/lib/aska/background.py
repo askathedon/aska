@@ -403,6 +403,7 @@ def main(window):
     """Läuft als Dienst oder vom Skin gestartet. Der zuletzt gestartete Lauf löst einen älteren ab."""
     me = '%d' % time.time_ns()
     window.setProperty('aska.alive', me)
+    window.clearProperty('aska.pause')
     monitor, player = Monitor(), Player()
     phone = remote.Remote(player)
     announce(window)
@@ -450,5 +451,8 @@ def main(window):
             # Eigener Faden: Das Lesen dauert Minuten, so lange muss diese Schleife weiter aufpassen
             reader = threading.Thread(target=read, args=(window, monitor, me, everything), daemon=True)
             reader.start()
+    if monitor.abortRequested():
+        # Kodi tauscht den Helfer gleich aus: Die Reihen dürfen ihn so lange nicht fragen
+        window.setProperty('aska.pause', '1')
     phone.stop()
     player.finish(False)

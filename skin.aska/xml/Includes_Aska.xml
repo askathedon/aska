@@ -5,5 +5,107 @@
 		<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>
 		<value>aska/icons/heart.png</value>
 	</variable>
+	<variable name="AskaFeed0">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=featured&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed1">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=continue&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
+	<variable name="AskaFeed2">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=suggest&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
+	<variable name="AskaFeed3">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed4">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed5">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=top&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed6">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=top&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed7">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=anime_series&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed8">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=anime_movies&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed9">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genres&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed10">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=continue&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
+	<variable name="AskaFeed11">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed12">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=top&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed13">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed14">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed15">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed16">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=letters&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed17">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genres&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed18">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=continue&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
+	<variable name="AskaFeed19">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed20">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=top&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed21">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed22">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed23">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed24">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=letters&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed25">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genres&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed26">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=continue&amp;area=anime&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
+	<variable name="AskaFeed27">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=new&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed28">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=top&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed29">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed30">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed31">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed32">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=letters&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</value>
+	</variable>
+	<variable name="AskaFeed33">
+		<value condition="System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(Window(home).Property(aska.pause))">plugin://plugin.video.aska/?list=favs&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</value>
+	</variable>
 	<include name="AskaSeekBar"><control type="group"><left>0</left><top>0</top><visible>Window.IsActive(fullscreenvideo) + !VideoPlayer.Content(livetv) + !Player.HasGame + !Window.IsVisible(videoosd)</visible><animation effect="fade" start="0" end="100" time="250">Visible</animation><control type="image"><left>-40</left><top>520</top><width>2000</width><height>600</height><texture colordiffuse="F0040409">aska/fade_bottom.png</texture></control><control type="group"><left>0</left><top>90</top><control type="label"><left>100</left><top>716</top><width>1500</width><height>64</height><font>aska_title</font><textcolor>aska_text</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Window(home).Property(aska.now.title)]</label><visible>!String.IsEmpty(Window(home).Property(aska.now.title))</visible></control><control type="label"><left>100</left><top>716</top><width>1500</width><height>64</height><font>aska_title</font><textcolor>aska_text</textcolor><align>left</align><aligny>center</aligny><label>$INFO[VideoPlayer.Title]</label><visible>!!String.IsEmpty(Window(home).Property(aska.now.title))</visible></control><control type="label"><left>100</left><top>784</top><width>1500</width><height>40</height><font>aska_meta</font><textcolor>aska_soft</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Window(home).Property(aska.now.sub)]</label><visible>!String.IsEmpty(Window(home).Property(aska.now.title))</visible></control><control type="progress"><left>100</left><top>851</top><width>1720</width><height>6</height><info>Player.ProgressCache</info><texturebg colordiffuse="38FFFFFF">aska/line1720.png</texturebg><lefttexture colordiffuse="50FFFFFF">aska/line_l.png</lefttexture><midtexture colordiffuse="50FFFFFF">aska/line_m.png</midtexture><righttexture colordiffuse="50FFFFFF">aska/line_r.png</righttexture><overlaytexture/></control><control type="progress"><left>100</left><top>851</top><width>1720</width><height>6</height><info>Player.SeekBar</info><texturebg colordiffuse="00FFFFFF">aska/line1720.png</texturebg><lefttexture colordiffuse="aska_bar">aska/line_l.png</lefttexture><midtexture colordiffuse="aska_bar">aska/line_m.png</midtexture><righttexture colordiffuse="aska_bar">aska/line_r.png</righttexture><overlaytexture/></control><control type="slider"><left>90</left><top>844</top><width>1740</width><height>20</height><texturesliderbar colordiffuse="00FFFFFF">aska/white.png</texturesliderbar><textureslidernib colordiffuse="FFFFFFFF">aska/knob.png</textureslidernib><textureslidernibfocus colordiffuse="FFFFFFFF">aska/knob.png</textureslidernibfocus><info>Player.SeekBar</info><visible>Player.SeekEnabled</visible></control><control type="label"><left>100</left><top>872</top><width>500</width><height>36</height><font>aska_info</font><textcolor>aska_text</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Player.Time]$INFO[Player.Duration,  [COLOR=aska_dim]/ ,[/COLOR]]</label><visible>![Player.Seeking | Player.HasPerformedSeek(1)]</visible></control><control type="label"><left>100</left><top>872</top><width>500</width><height>36</height><font>aska_info</font><textcolor>aska_text</textcolor><align>left</align><aligny>center</aligny><label>$INFO[Player.SeekTime]$INFO[Player.SeekOffset,   [COLOR=aska_violet_light],[/COLOR]]</label><visible>Player.Seeking | Player.HasPerformedSeek(1)</visible></control><control type="label"><left>1120</left><top>872</top><width>700</width><height>36</height><font>aska_info</font><textcolor>aska_text</textcolor><align>right</align><aligny>center</aligny><label>$INFO[Player.TimeRemaining,noch ]$INFO[Player.FinishTime,  [COLOR=aska_dim]·  endet um ,[/COLOR]]</label></control></control></control></include>
 </includes>

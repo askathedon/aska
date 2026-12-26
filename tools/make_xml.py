@@ -279,7 +279,7 @@ def build_home():
         label(158, 250, 1200, 104, 'Der Aska Helfer fehlt', 'aska_hero')
         + label(158, 376, 900, 170, 'Installiere die Datei plugin.video.aska und starte Kodi neu. Ohne sie kann Aska keine Inhalte anzeigen.', 'aska_body', 'aska_soft', kind='textbox')
         + button(5751, 158, 340, 'Add-ons verwalten', 'aska/icons/puzzle.png', moves(9000, 'noop', 'noop', 'noop'), 'ActivateWindow(addonbrowser)', y=570),
-        id=5750, vis=f'!{helper}')
+        id=5750, vis=f'!{helper} + {none}')
     status = HOME % 'aska.step'
     error = HOME % 'aska.error'
     waiting = group(
@@ -313,7 +313,7 @@ def build_home():
                  + label(158, 170, 1100, 100, 'Noch keine Favoriten. Öffne einen Titel und wähle „Favorit“.', 'aska_body', 'aska_soft', kind='textbox', vis='Integer.IsEqual(Container(4100).NumItems,0) + !Container(4100).IsUpdating'),
                  id=4999, vis=f'String.IsEqual({HOME % "aska.section"},favs)', extra=IN)
     is_ = lambda s: f'String.IsEqual({HOME % "aska.section"},{s})'
-    right = [(f'!{helper}', 5750), (f'!{ready}', 5760), (f'{start} + {none}', 5700), (start, 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
+    right = [(f'!{helper} + {none}', 5750), (f'!{ready}', 5760), (f'{start} + {none}', 5700), (start, 5000), (is_('movies'), 6000), (is_('series'), 7000), (is_('anime'), 8000), (is_('favs'), 4100)]
     def nothing(sec, text):
         empty = lambda area: f'String.IsEqual({HOME % ("aska.count." + area)},0)'
         vis = empty(sec) if sec != 'anime' else ' | '.join(f'[String.IsEqual({HOME % "aska.anime"},{a}) + {empty(a)}]' for a in ('anime_series', 'anime_movies'))
@@ -346,12 +346,23 @@ def shift(inner):
     return group(inner, extra='<animation effect="slide" end="212,0" time="220" tween="cubic" easing="out" condition="ControlGroup(9000).HasFocus">Conditional</animation>')
 
 
+FEEDS = []
+
+
+def safe(found):
+    """Reihen fragen den Helfer nur, solange er da ist. Sonst meldet Kodi bei jedem Update „Add-on required“."""
+    if found.group(1) not in FEEDS:
+        FEEDS.append(found.group(1))
+    return f'<content>$VAR[AskaFeed{FEEDS.index(found.group(1))}]</content>'
+
+
 def window(name, default, inner, head='', always='', dialog=False, bg=True, folder=X):
     base = '' if dialog else '<backgroundcolor>aska_bg</backgroundcolor>'
     video = '' if dialog else ('<control type="videowindow"><left>0</left><top>0</top><width>1920</width><height>1080</height><visible>Player.HasVideo</visible></control>'
                                + img(-40, -40, 2000, 1160, 'aska/white.png', 'D00A0B1A', vis='Player.HasVideo') + img(-40, -40, 2000, 1160, 'aska/white.png', 'aska_bg', vis='!Player.HasVideo'))
     xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Erzeugt von tools/make_xml.py -->\n<window>'
            f'<defaultcontrol always="{"true" if always else "false"}">{always or default}</defaultcontrol>{base}{head}<controls>{video}{inner}</controls></window>\n')
+    xml = re.sub(r'<content>(plugin://plugin\.video\.aska/[^<]*)</content>', safe, xml)
     import xml.dom.minidom as d
     text = d.parseString(xml).toprettyxml(indent='\t', encoding='UTF-8').decode()
     with open(os.path.join(folder, name), 'w', encoding='utf-8') as fh: fh.write(text)
@@ -603,7 +614,9 @@ def build_player():
 
 
 build_home(); build_detail(); build_source(); build_phone(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
+there = 'System.AddonIsEnabled(plugin.video.aska) + String.IsEmpty(%s)' % (HOME % 'aska.pause')
+feeds = ''.join(f'\t<variable name="AskaFeed{i}">\n\t\t<value condition="{there}">{feed}</value>\n\t</variable>\n' for i, feed in enumerate(FEEDS))
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Erzeugt von tools/make_xml.py -->\n<includes>\n\t<variable name="AskaFavIcon">\n'
-             '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n\t<include name="AskaSeekBar">' + seek + '</include>\n</includes>\n')
+             '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n' + feeds + '\t<include name="AskaSeekBar">' + seek + '</include>\n</includes>\n')
 print('ok')

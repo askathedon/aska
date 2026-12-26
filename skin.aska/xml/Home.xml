@@ -196,7 +196,7 @@
 							<visible>Control.HasFocus(5900)</visible>
 						</control>
 					</focusedlayout>
-					<content>plugin://plugin.video.aska/?list=featured&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+					<content>$VAR[AskaFeed0]</content>
 				</control>
 				<control type="grouplist" id="5000">
 					<left>100</left>
@@ -716,7 +716,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=continue&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+						<content>$VAR[AskaFeed1]</content>
 					</control>
 					<control type="label" id="52006">
 						<left>58</left>
@@ -880,7 +880,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=suggest&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+						<content>$VAR[AskaFeed2]</content>
 					</control>
 					<control type="label" id="53006">
 						<left>58</left>
@@ -1044,7 +1044,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed3]</content>
 					</control>
 					<control type="label" id="53506">
 						<left>58</left>
@@ -1208,7 +1208,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed4]</content>
 					</control>
 					<control type="label" id="54006">
 						<left>58</left>
@@ -1372,7 +1372,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=top&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed5]</content>
 					</control>
 					<control type="label" id="54506">
 						<left>58</left>
@@ -1536,7 +1536,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=top&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed6]</content>
 					</control>
 					<control type="label" id="55006">
 						<left>58</left>
@@ -1700,7 +1700,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=anime_series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed7]</content>
 					</control>
 					<control type="label" id="55506">
 						<left>58</left>
@@ -1864,7 +1864,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=anime_movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed8]</content>
 					</control>
 					<visible>Integer.IsGreater(Window(home).Property(aska.titles),0)</visible>
 				</control>
@@ -2034,7 +2034,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genres&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed9]</content>
 					</control>
 					<control type="label" id="61006">
 						<left>58</left>
@@ -2248,7 +2248,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=continue&amp;area=movies&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+						<content>$VAR[AskaFeed10]</content>
 					</control>
 					<control type="label" id="62006">
 						<left>58</left>
@@ -2412,7 +2412,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed11]</content>
 					</control>
 					<control type="label" id="63006">
 						<left>58</left>
@@ -2576,7 +2576,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=top&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed12]</content>
 					</control>
 					<control type="label" id="64006">
 						<left>58</left>
@@ -2740,7 +2740,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed13]</content>
 					</control>
 					<control type="label" id="65006">
 						<left>58</left>
@@ -2904,7 +2904,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed14]</content>
 					</control>
 					<control type="label" id="66006">
 						<left>58</left>
@@ -3068,7 +3068,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed15]</content>
 					</control>
 					<control type="label" id="67006">
 						<left>58</left>
@@ -3212,7 +3212,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=letters&amp;area=movies&amp;genre=$INFO[Window(home).Property(aska.genre.movies)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed16]</content>
 					</control>
 				</control>
 			</control>
@@ -3381,7 +3381,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genres&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed17]</content>
 					</control>
 					<control type="label" id="71006">
 						<left>58</left>
@@ -3595,7 +3595,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=continue&amp;area=series&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+						<content>$VAR[AskaFeed18]</content>
 					</control>
 					<control type="label" id="72006">
 						<left>58</left>
@@ -3759,7 +3759,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed19]</content>
 					</control>
 					<control type="label" id="73006">
 						<left>58</left>
@@ -3923,7 +3923,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=top&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed20]</content>
 					</control>
 					<control type="label" id="74006">
 						<left>58</left>
@@ -4087,7 +4087,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed21]</content>
 					</control>
 					<control type="label" id="75006">
 						<left>58</left>
@@ -4251,7 +4251,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed22]</content>
 					</control>
 					<control type="label" id="76006">
 						<left>58</left>
@@ -4415,7 +4415,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed23]</content>
 					</control>
 					<control type="label" id="77006">
 						<left>58</left>
@@ -4559,7 +4559,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=letters&amp;area=series&amp;genre=$INFO[Window(home).Property(aska.genre.series)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed24]</content>
 					</control>
 				</control>
 			</control>
@@ -4861,7 +4861,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genres&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed25]</content>
 					</control>
 					<control type="label" id="81006">
 						<left>58</left>
@@ -5075,7 +5075,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=continue&amp;area=anime&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+						<content>$VAR[AskaFeed26]</content>
 					</control>
 					<control type="label" id="82006">
 						<left>58</left>
@@ -5239,7 +5239,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=new&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed27]</content>
 					</control>
 					<control type="label" id="83006">
 						<left>58</left>
@@ -5403,7 +5403,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=top&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed28]</content>
 					</control>
 					<control type="label" id="84006">
 						<left>58</left>
@@ -5567,7 +5567,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=0&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed29]</content>
 					</control>
 					<control type="label" id="85006">
 						<left>58</left>
@@ -5731,7 +5731,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=1&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed30]</content>
 					</control>
 					<control type="label" id="86006">
 						<left>58</left>
@@ -5895,7 +5895,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=genre&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;n=2&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed31]</content>
 					</control>
 					<control type="label" id="87006">
 						<left>58</left>
@@ -6039,7 +6039,7 @@
 								</control>
 							</control>
 						</focusedlayout>
-						<content>plugin://plugin.video.aska/?list=letters&amp;area=$INFO[Window(home).Property(aska.anime)]&amp;genre=$INFO[Window(home).Property(aska.genre.anime)]&amp;r=$INFO[Window(home).Property(aska.rev)]</content>
+						<content>$VAR[AskaFeed32]</content>
 					</control>
 				</control>
 			</control>
@@ -6202,7 +6202,7 @@
 							<visible>Control.HasFocus(4100)</visible>
 						</control>
 					</focusedlayout>
-					<content>plugin://plugin.video.aska/?list=favs&amp;r=$INFO[Window(home).Property(aska.rev)]-$INFO[Window(home).Property(aska.hist)]</content>
+					<content>$VAR[AskaFeed33]</content>
 				</control>
 				<control type="textbox">
 					<left>158</left>
@@ -6436,7 +6436,7 @@
 			<control type="group" id="5750">
 				<left>0</left>
 				<top>0</top>
-				<visible>!System.AddonIsEnabled(plugin.video.aska)</visible>
+				<visible>!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)</visible>
 				<control type="label">
 					<left>158</left>
 					<top>250</top>
@@ -6855,7 +6855,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -6948,7 +6948,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7041,7 +7041,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7134,7 +7134,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7227,7 +7227,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7320,7 +7320,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7413,7 +7413,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
@@ -7506,7 +7506,7 @@
 					<texturefocus colordiffuse="FFFFFFFF" border="32,0,32,0">aska/pill64.png</texturefocus>
 					<texturenofocus/>
 					<onleft>noop</onleft>
-					<onright condition="!System.AddonIsEnabled(plugin.video.aska)">5750</onright>
+					<onright condition="!System.AddonIsEnabled(plugin.video.aska) + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5750</onright>
 					<onright condition="!!String.IsEmpty(Window(home).Property(aska.ready))">5760</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)] + !Integer.IsGreater(Window(home).Property(aska.titles),0)">5700</onright>
 					<onright condition="![String.IsEqual(Window(home).Property(aska.section),movies) | String.IsEqual(Window(home).Property(aska.section),series) | String.IsEqual(Window(home).Property(aska.section),anime) | String.IsEqual(Window(home).Property(aska.section),favs)]">5000</onright>
