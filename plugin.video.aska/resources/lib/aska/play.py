@@ -10,6 +10,7 @@ from . import health, loader, outro, seasons, store
 from . import titles as T
 
 KEEP = 300  # Sekunden
+START = 90  # Sekunden, so lange darf ein Video zum Starten brauchen
 TRIES = 8   # so viele Links nacheinander, dann ist Schluss
 
 
@@ -218,6 +219,31 @@ def carry_on(key):
         target = resolve(entry, saved['path'], saved.get('dir', False), saved.get('folder', ''), saved.get('label', ''))
         return bool(target) and _start(entry, target, _own(entry, saved.get('source', '')), saved['episode'], saved.get('queue'), saved['pos'])
     return movie(entry, resume=True)
+
+
+def left(key):
+    """Wartet, bis das Video aus „Weiterschauen“ verlassen wird. -> True, wenn jetzt die Seite der Serie kommen soll.
+    Nie zwischen zwei Folgen: Ein Fenster, das genau dann aufgeht, bliebe unsichtbar hängen."""
+    home, monitor, mine = loader.home(), xbmc.Monitor(), '%s %s' % (key, time.time())
+    see = xbmc.getCondVisibility
+    home.setProperty('aska.return', mine)
+    seen, idle, calm = False, 0, 0
+    while not monitor.waitForAbort(.2):
+        if home.getProperty('aska.return') != mine:   # inzwischen wurde etwas anderes gestartet
+            return False
+        if see('Window.IsActive(fullscreenvideo)'):
+            seen, idle, calm = True, 0, 0
+            continue
+        idle += .2
+        if idle > START or home.getProperty('aska.busy'):   # kein Video mehr, oder es geht schon woanders weiter
+            return False
+        waiting = home.getProperty('aska.play')
+        calm = calm + .2 if see('Player.HasVideo') and not waiting else 0   # läuft im Hintergrund weiter
+        gone = home.getProperty('aska.left') and not see('Player.HasVideo') and not waiting
+        if seen and see('Window.IsActive(home)') and (gone or calm >= 1):
+            home.clearProperty('aska.return')
+            return store.read('now', {}).get('key', key) == key
+    return False
 
 
 def other(info, free=lambda: True):

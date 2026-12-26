@@ -42,6 +42,7 @@ class Player(xbmc.Player):
         window = loader.home()
         raw = window.getProperty('aska.play')
         window.clearProperty('aska.play')
+        window.clearProperty('aska.left')
         if not raw:
             return
         info = json.loads(raw)
@@ -132,7 +133,7 @@ class Player(xbmc.Player):
             exact = go and self.spot and self.spot[0] - 2 <= self.position < self.spot[1]
             if exact:   # die Stelle steht fest, zu lernen gibt es nichts
                 learner.over, self.own, go = True, 1, False
-                self.leap(self.spot[1] - self.getTime())
+                self.leap(max(0, self.spot[1] - EARLY - self.getTime()))
                 pressed = False
             if go:
                 learner.restart()
@@ -143,7 +144,7 @@ class Player(xbmc.Player):
                 self.leap(intro.length(info['key']))
             if learner.over:
                 self.over = (info['key'], info['episode'].get('id'))
-        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - 3
+        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - 2 * EARLY
         seconds = round(self.spot[1] - self.spot[0]) if inside else intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
         text = str(seconds or '')
         if window.getProperty('aska.now.intro') != text:
@@ -314,6 +315,13 @@ class Player(xbmc.Player):
 
     def onPlayBackStopped(self):
         self.finish(False)
+        self.left()
+
+    @staticmethod
+    def left():
+        """Es kommt nichts mehr nach: Darauf wartet play.left."""
+        if not loader.home().getProperty('aska.play'):
+            loader.home().setProperty('aska.left', '1')
 
     def onPlayBackEnded(self):
         info, position, duration, ahead = self.play_info, self.position, self.duration, self.ahead
@@ -332,6 +340,8 @@ class Player(xbmc.Player):
             play.go_ahead(ahead)
         elif info.get('episode') and loader.idle() < ALONE:
             threading.Thread(target=self.follow, args=(info,), daemon=True).start()
+        else:
+            self.left()
 
     def onPlayBackError(self):
         info, position = self.play_info, self.position
@@ -357,9 +367,10 @@ class Player(xbmc.Player):
             if not info.get('queue') and info.get('own'):   # die nächste Staffel war noch nicht nachgesehen
                 info['queue'] = seasons.after(info['own'], info['episode'])
             if not info.get('queue'):
-                return   # letzte Folge der Serie
+                return self.left()   # letzte Folge der Serie
             if self.free() and not play.follow(info, self.free) and self.free():
                 self.silent('Die nächste Folge lässt sich gerade nicht abspielen.')
+                self.left()
         except Exception as error:
             loader.log('Nächste Folge: %r' % error, xbmc.LOGERROR)
 
@@ -451,6 +462,7 @@ class Player(xbmc.Player):
             threading.Thread(target=self.broken, args=(info,), daemon=True).start()
 
 
+EARLY = 3   # so viele Sekunden vor dem Ende des Intros geht es weiter: Nicht jede Fassung ist gleich geschnitten
 CALM = 'VideoPlayer.IsFullscreen + !System.HasModalDialog + !Window.IsVisible(videoosd) + !Player.Paused + !Player.Caching + !Player.Seeking'
 
 
@@ -532,7 +544,7 @@ class Beginning:
 
         Steht die Stelle fest, zählt nur sie: Wer zurückspult, bekommt den Knopf wieder, auch wenn er das Intro schon einmal übersprungen hat."""
         player, spot, home = self.player, self.player.spot, loader.home()
-        inside = spot and player.learner and spot[0] <= player.position < spot[1] - 5 and not home.getProperty('aska.play')
+        inside = spot and player.learner and spot[0] <= player.position < spot[1] - 2 * EARLY and not home.getProperty('aska.play')
         if not inside or self.over:
             self.over = self.over and bool(inside)
             return self.close()

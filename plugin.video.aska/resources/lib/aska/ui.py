@@ -96,6 +96,8 @@ def pick(entry, text, rows):
 
 
 class Detail(Window):
+    after = False   # kommt direkt nach einem Video
+
     def setup(self, entry):
         entry = dict(entry, src=health.usable(entry['src']))   # ausgefallene Anbieter gar nicht erst zeigen
         self.entry, self.other, self.ready = entry, '', False
@@ -136,6 +138,9 @@ class Detail(Window):
             self.load_source()
         else:
             self.vendors()
+        if self.after:   # die letzte Stelle wird gerade erst gespeichert
+            xbmc.sleep(400)
+            self.update_buttons()
 
     # Anbieter und Links bei Filmen -------------------------------------------------------
     def vendors(self):
@@ -836,8 +841,8 @@ def _open(cls, xml):
     return cls('script-aska-%s.xml' % xml, store.addon_path(), 'Default', '1080i')
 
 
-def detail(key):
-    """Zeigt einen Titel, auch weiter zu ähnlichen Titeln und zurück. -> gewählter Menüpunkt"""
+def detail(key, after=False):
+    """Zeigt einen Titel (after: gleich nach dem Video), auch weiter zu ähnlichen Titeln und zurück. -> gewählter Menüpunkt"""
     trail = [key]
     while trail:
         entry = store.title(trail[-1])
@@ -845,6 +850,7 @@ def detail(key):
             xbmcgui.Dialog().notification('Aska', 'Dieser Titel ist nicht mehr verfügbar.', xbmcgui.NOTIFICATION_WARNING)
             return ''
         window = _open(Detail, 'detail').setup(entry)
+        window.after, after = after, False
         window.doModal()
         target, other = window.target, window.other
         del window
