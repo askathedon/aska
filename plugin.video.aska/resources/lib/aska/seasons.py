@@ -49,6 +49,22 @@ def _number(season, label):
     return int(found.group(1) or found.group(2)) if found else 0
 
 
+def pick(found, season, episode, now=''):
+    """Sucht „Staffel 2 Folge 3“. now: Staffel, bei der man gerade ist. -> (Nummer der Staffel, der Folge) in den Listen oder None"""
+    tabs_ = [n for n, t in enumerate(found) if not season or _number(t['season'], t['label']) == season]
+    if not tabs_ and season == 1 and len(found) == 1:
+        tabs_ = [0]
+    if not season:   # nur eine Folge genannt: erst in der Staffel suchen, bei der man ist
+        tabs_.sort(key=lambda n: found[n]['label'] != now)
+        tabs_ = tabs_[:1]
+    for n in tabs_:
+        rows = episodes(found[n]) or []
+        at = next((i for i, e in enumerate(rows) if e['number'] == (episode or rows[0]['number'])), None)
+        if at is not None:
+            return n, at
+    return None
+
+
 def after(path, episode):
     """Was kommt nach dieser Folge? Erst der Rest der Staffel, dann die nächste Staffel. -> Folgen"""
     found = tabs(path)

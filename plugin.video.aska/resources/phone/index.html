@@ -169,6 +169,11 @@ input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:v
 .steuer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 #seite,.reihe,.chips{-webkit-overflow-scrolling:touch}
 button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.schritte{margin:6px 0 10px;padding-left:22px;font-size:16px;line-height:1.5}
+.schritte li{margin-bottom:10px}
+.schritte li::marker{color:var(--light);font-weight:700}
+.schritte .knopf{display:flex;margin-top:8px;width:100%}
+#ruf{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -199,6 +204,8 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 <symbol id="undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
 <symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
 <symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" /> <path d="M19 10v2a7 7 0 0 1-14 0v-2" /> <line x1="12" x2="12" y1="19" y2="22" /></symbol>
+<symbol id="copy" viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2" ry="2" /> <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" /></symbol>
 </svg>
 <div id="app">
   <main id="seite" tabindex="-1"></main>
@@ -206,7 +213,7 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
   <nav id="nav" aria-label="Bereiche"></nav>
   <div class="blatt" id="fern" role="dialog" aria-label="Fernbedienung" inert></div>
   <div class="blatt" id="tvblatt" role="dialog" aria-label="Dein Fernseher" inert></div>
-  <div class="blatt" id="spuren" role="dialog" aria-label="Untertitel und Ton" inert></div>
+  <div class="blatt" id="spuren" role="dialog" aria-label="Auswahl" inert></div>
   <div id="weg" role="status">Keine Verbindung zum Fernseher. Ist Kodi offen und das Handy im selben Netz?</div>
   <div id="ruf" role="status"></div>
 </div>
@@ -234,7 +241,7 @@ async function ask(path,body){
   finally{clearTimeout(timer)}
   linked(true)
   if(!answer.ok)throw new Error(answer.status)
-  return answer.json()}
+  return answer.headers.get('Content-Type').startsWith('text')?answer.text():answer.json()}
 function linked(yes){
   misses=yes?0:misses+1
   $('#app').classList.toggle('aus',misses>1)
@@ -311,8 +318,9 @@ async function more(mine,name){
 async function hits(){
   const now=word.trim(),box=$('#treffer')
   if(!now){box.innerHTML='';return}
+  const say=command.test(now)?`<button class="knopf" data-say style="width:100%;margin-bottom:16px">${icon('tv')}An den Fernseher senden</button>`:''
   try{const d=await get('search',{q:now});if(now!=word.trim()||!$('#treffer'))return
-    box.innerHTML=d.items.length?`<div class="raster">${d.items.map(cover).join('')}</div>`:`<p class="klein" style="font-size:16px">Kein Treffer für „${esc(now)}“.</p>`}
+    box.innerHTML=say+(d.items.length?`<div class="raster">${d.items.map(cover).join('')}</div>`:say?'':`<p class="klein" style="font-size:16px">Kein Treffer für „${esc(now)}“.</p>`)}
   catch{box.innerHTML=failed()}}
 
 async function seasons(mine){
@@ -367,7 +375,7 @@ async function poll(){
       film=s.playing||s.loading?s:null
       if(film&&target!=null)film.pos=target
       if(!film){if(was){sheet('#fern',false);sheet('#spuren',false);refresh()}mini()}
-      else if(!was||['title','sub','loading','paused','intro','next','image'].some(k=>was[k]!=film[k])){remote();mini();if(was&&was.sub!=film.sub)refresh()}
+      else if(!was||['title','sub','loading','ask','paused','intro','next','image'].some(k=>was[k]!=film[k])){remote();mini();if(was&&was.sub!=film.sub)refresh()}
       else stand()
     }
   }catch{}
@@ -386,7 +394,7 @@ function remote(){
   if(!film)return
   const off=film.loading?'disabled':''
   $('#fern').innerHTML=`<div class="leiste"><button class="rund" data-close aria-label="Schließen">${icon('chevron-down')}</button><span>${film.loading?'Startet …':'Läuft auf dem Fernseher'}</span><button class="rund" data-tv aria-label="Dein Fernseher">${icon('tv')}</button></div>
-  <div class="szene">${pic(film.image,1)}${film.loading?'<span><i class="kreis"></i>Wird auf dem Fernseher geladen</span>':film.paused?`<span>${icon('pause',1)}Pause</span>`:''}</div>
+  <div class="szene">${pic(film.image,1)}${film.loading?'<span><i class="kreis"></i>'+(film.ask?'Bitte auf dem Fernseher wählen':'Wird auf dem Fernseher geladen')+'</span>':film.paused?`<span>${icon('pause',1)}Pause</span>`:''}</div>
   <div class="steuer"><div><h1>${esc(film.title)}</h1><span class="meta">${esc(film.sub)||'&nbsp;'}</span></div>
   <div><input type="range" id="stelle" min="0" max="${film.length||1}" value="${film.pos||0}" aria-label="Stelle im Video" ${off}><div class="zeit"><span id="jetzt"></span><span id="rest"></span></div></div>
   <div class="gross"><button data-jump="-10" aria-label="10 Sekunden zurück" ${off}>${icon('rotate-ccw')}<b>10</b></button><button class="mitte" data-pause aria-label="${film.paused?'Weiter':'Pause'}" ${off}>${icon(film.paused?'play':'pause',1)}</button><button data-jump="10" aria-label="10 Sekunden vor" ${off}>${icon('rotate-cw')}<b>10</b></button></div>
@@ -413,11 +421,34 @@ async function tracks(){
     ${d.audio.length>1?`<h2>Ton</h2>${rows('audio',d.audio,d.track)}`:''}</div>`
   sheet('#spuren',true)}
 
+// Siri ---------------------------------------------------------------------------------
+const base=location.href.split('#')[0].replace(/[^/]*$/,'')
+function siri(){
+  const own=where.startsWith('title/')&&shown
+  $('#spuren').innerHTML=`<div><div class="leiste"><span>Mit Siri steuern</span><button class="rund" data-shut="#spuren" aria-label="Schließen">${icon('x')}</button></div>
+    <span class="klein">Richte das einmal in der App „Kurzbefehle“ auf dem iPhone ein. Kodi muss offen sein, wenn du es benutzt.</span>
+    <h2>Für alles</h2><ol class="schritte"><li>Tippe in „Kurzbefehle“ auf <b>+</b> und füge <b>Text diktieren</b> hinzu.</li>
+    <li>Füge <b>Inhalte von URL abrufen</b> hinzu und setze diese Adresse ein:<button class="knopf" data-copy="${esc(base)}sag">${icon('copy')}Adresse kopieren</button></li>
+    <li>Klappe die Aktion auf. Methode: <b>POST</b>, Anfragetext: <b>JSON</b>. Füge ein Feld „Text“ hinzu: links <b>text</b>, rechts <b>Diktierter Text</b>.</li>
+    <li>Füge <b>Text sprechen</b> hinzu und nenne den Kurzbefehl <b>Aska</b>.</li></ol>
+    <span class="klein">Dann sagst du „Hey Siri, Aska“ und danach zum Beispiel „Signal 9, Folge 3“, „Pause“, „Nächste Folge“ oder „5 Minuten vor“.</span>
+    <h2>Eine Serie mit einem Satz</h2>${own?`<ol class="schritte"><li>Neuer Kurzbefehl, nur mit <b>Inhalte von URL abrufen</b> und dieser Adresse:<button class="knopf" data-copy="${esc(base+'sag?text='+encodeURIComponent('spiele '+own.title))}">${icon('copy')}Adresse kopieren</button></li>
+    <li>Nenne ihn <b>${esc(own.title)}</b>. Dann reicht „Hey Siri, ${esc(own.title)}“.</li></ol>`:'<span class="klein">Öffne hier zuerst die Serie und dann wieder „Mit Siri steuern“.</span>'}</div>`
+  sheet('#tvblatt',false);sheet('#spuren',true)}
+function copy(text){   // navigator.clipboard gibt es nur mit https
+  const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;opacity:0;font-size:16px'
+  document.body.append(box);box.select();box.setSelectionRange(0,text.length)
+  const done=document.execCommand('copy');box.remove();call(done?'Kopiert.':'Kopieren geht hier nicht.')}
+const command=/(^|\s)(folge|staffel|pause|stopp|weiter|minuten?|sekunden?|lauter|leiser|spiele?|starte|öffne|mache?|intro)(\s|$)/i
+async function say(text){
+  try{const answer=await ask('sag',{text});call(answer);look(150)}catch{call('Das hat nicht geklappt.')}}
+
 function sheet(id,open){$(id).classList.toggle('auf',open);$(id).inert=!open}
 $('#tvblatt').innerHTML=`<div><div class="leiste"><span>Dein Fernseher</span><button class="rund" data-shut="#tvblatt" aria-label="Schließen">${icon('x')}</button></div>
   <span class="klein">Mit dem Kreuz steuerst du Aska direkt auf dem Fernseher.</span>
   <div class="kreuz"><button data-do="back" aria-label="Zurück">${icon('undo-2')}</button><button data-do="up" aria-label="Hoch">${icon('chevron-up')}</button><button data-do="home" aria-label="Startseite">${icon('house')}</button>
   <button data-do="left" aria-label="Links">${icon('chevron-left')}</button><button class="ok" data-do="ok">OK</button><button data-do="right" aria-label="Rechts">${icon('chevron-right')}</button><span></span><button data-do="down" aria-label="Runter">${icon('chevron-down')}</button><span></span></div>
+  <button class="knopf" style="width:100%;margin-bottom:10px" data-siri>${icon('mic')}Mit Siri steuern</button>
   <button class="knopf" style="width:100%" data-off>${icon('power')}<span>Ausschalten</span></button></div>`
 
 document.addEventListener('click',e=>{
@@ -445,6 +476,9 @@ document.addEventListener('click',e=>{
   else if('tv'in d)sheet('#tvblatt',true)
   else if('shut'in d)sheet(d.shut,false)
   else if('do'in d)send({do:d.do})
+  else if('siri'in d)siri()
+  else if('copy'in d)copy(d.copy)
+  else if('say'in d)say(word)
   else if(film){
     if('pause'in d){film.paused=!film.paused;remote();mini();hold=Date.now()+700;send({do:'pause',value:film.paused})}
     else if('jump'in d)seek((target??film.pos)+ +d.jump)

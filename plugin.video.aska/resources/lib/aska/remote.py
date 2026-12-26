@@ -19,9 +19,10 @@ import urllib.parse
 import zlib
 
 import xbmc
+import xbmcgui
 import xbmcvfs
 
-from . import health, lists, loader, play, seasons, speech, store
+from . import health, library, lists, loader, play, seasons, speech, store, voice
 from . import titles as T
 
 PORT = 8765
@@ -175,7 +176,6 @@ class Pages:
 
     def list(self, args):
         areas, genre, skip = GROUPS[args.get('group', 'movies')], args.get('genre', ''), int(args.get('skip', 0))
-        from . import library
         names = {}
         for area in areas:
             for gid, label in lists.genres(area):
@@ -271,6 +271,11 @@ class Control:
     def say(self, text):
         self.note = self.note[0] + 1, text
 
+    def tell(self, text, args):
+        self.say(text)
+        if args.get('spoken'):   # auf das Handy schaut dann niemand
+            xbmcgui.Dialog().notification('Aska', text, xbmcgui.NOTIFICATION_INFO, 5000)
+
     # Starten
     def play(self, args):
         entry = store.title(args.get('key', ''))
@@ -283,17 +288,36 @@ class Control:
 
     def _play(self, job, entry, args):
         try:
-            started = self._start(entry, args, lambda: job == self.job)
+            started = self._start(entry, args, lambda: self.clear(job))
         except Exception as error:   # das Add-on antwortet anders als erwartet
             loader.log('Start vom Handy: %r' % error, xbmc.LOGERROR)
             started = False
         if job == self.job:
             self.wish = None
             if not started:
-                self.say('Dazu funktioniert gerade kein Link.')
+                self.tell('Dazu funktioniert gerade kein Link.', args)
+
+    def clear(self, job):
+        """Beendet, was noch läuft, erst wenn der neue Link da ist. Sonst liefe es hinter dem neuen Titel weiter."""
+        if job == self.job and self.player.isPlayingVideo():
+            self.player.stop()
+            for _ in range(40):
+                xbmc.sleep(100)
+                if not self.player.isPlaying() and not self.player.play_info:
+                    break
+        return job == self.job
 
     def _start(self, entry, args, free):
         saved = store.progress(entry['key']) or {}
+        if args.get('season') or args.get('number'):
+            names = [own['name'] for own in health.usable(entry['src'])]
+            source = names.index(saved['source']) if saved.get('source') in names else 0
+            _, _, tabs = self.pages.tabs(entry['key'], source)
+            found = seasons.pick(tabs, args['season'], args['number'], (saved.get('episode') or {}).get('tab', ''))
+            if not found:
+                self.tell('Diese Folge finde ich nicht.', args)
+                return True
+            args = {'key': entry['key'], 'source': source, 'tab': found[0], 'episode': found[1]}
         if 'episode' in args:
             _, own, rows = self.pages.rows(args)
             at = int(args['episode'])
@@ -312,6 +336,67 @@ class Control:
             return play.direct(entry, own, rows[0], rows[1:31], 0, free)
         usable = health.usable(entry['src'])
         return play.direct(entry, usable[min(source, len(usable) - 1)], free=free)
+
+    # Gesprochenes
+    def find(self, said):
+        """Welcher Titel ist gemeint? -> Titel oder None"""
+        norms = voice.spellings(said['title'])
+        if not norms:
+            return None
+        rows = [e for n in norms for part in lists.search(n, 20).values() for e in part]
+        rows += [e for e in map(store.title, voice.similar(norms, library.names())) if e] if not any(voice.closeness(e['title'], norms) > .9 for e in rows) else []
+        rows = {e['key']: e for e in lists.lively(rows)}
+        wanted = {'film': 'movies', 'serie': 'series', 'anime': 'anime'}.get(said['kind'], '')
+
+        def rate(entry):
+            value = voice.closeness(entry['title'], norms)
+            fits = wanted and wanted in entry['area'] or (said['season'] or said['episode']) and is_series(entry)
+            return value + (.1 if fits else 0) + (.05 if store.progress(entry['key']) else 0) + (.02 if store.is_fav(entry['key']) else 0) + (.01 if is_series(entry) else 0)
+
+        best = max(rows.values(), key=rate, default=None)
+        return best if best and voice.closeness(best['title'], norms) >= .62 else None
+
+    def spoken(self, args):
+        """Ein Satz von Siri oder aus dem Suchfeld. -> Antwort zum Vorlesen"""
+        said = voice.understand(args.get('text', '')[:200])
+        what, player = said.get('do'), self.player
+        running = player.isPlayingVideo()
+        if what == 'last' or what == 'go' and not running:
+            row = next(iter(lists.continue_rows()), None)
+            if not row:
+                return 'Es gibt gerade nichts zum Weiterschauen.'
+            self.play({'key': row['title']['key'], 'spoken': True})
+            return '%s geht weiter.' % row['title']['title']
+        if what in ('louder', 'softer', 'home', 'off', 'stop'):
+            self.do({'do': what})
+            return {'louder': 'Lauter.', 'softer': 'Leiser.', 'home': 'Startseite.', 'off': 'Tschüss.', 'stop': 'Beendet.'}[what]
+        if what:
+            if not running:
+                return 'Es läuft gerade nichts.'
+            if what in ('pause', 'go'):
+                self.do({'do': 'pause', 'value': what == 'pause'})
+                return 'Pause.' if what == 'pause' else 'Weiter gehts.'
+            if what == 'jump':
+                self.do({'do': 'seek', 'value': player.getTime() + said['by']})
+                return 'Okay.'
+            if not loader.home().getProperty('aska.now.' + what):
+                return 'Es gibt keine nächste Folge.' if what == 'next' else 'Hier kenne ich kein Intro.'
+            self.do({'do': what})
+            return 'Nächste Folge.' if what == 'next' else 'Intro übersprungen.'
+        if not said['title']:
+            if not (said['season'] or said['episode']) or not running or not player.play_info:
+                return 'Das habe ich nicht verstanden.'
+            entry = store.title(player.play_info['key'])   # „Folge 5“ meint die Serie, die gerade läuft
+        else:
+            entry = self.find(said)
+        if not entry:
+            return '%s finde ich nicht.' % (said['title'][:1].upper() + said['title'][1:])
+        series = is_series(entry)
+        if not series and (said['season'] or said['episode']):
+            return '%s ist keine Serie.' % entry['title']
+        self.play({'key': entry['key'], 'spoken': True, 'season': said['season'], 'number': said['episode']})
+        extra = ''.join(' %s %d' % (name, n) for name, n in (('Staffel', said['season']), ('Folge', said['episode'])) if n)
+        return '%s%s startet.' % (entry['title'], extra)
 
     # Fernbedienung
     def do(self, args):
@@ -368,7 +453,7 @@ class Control:
                 info = json.loads(raw)
                 entry = store.title(info['key'])
                 wish = {'title': entry['title'], 'sub': lists.episode_code(info.get('episode')), 'image': wide(entry)} if entry else {'title': '', 'sub': '', 'image': ''}
-            return dict(out, loading=True, title=wish['title'], sub=wish['sub'], image=wish['image'])
+            return dict(out, loading=True, ask=bool(xbmc.getCondVisibility('Window.IsActive(selectdialog)')), title=wish['title'], sub=wish['sub'], image=wish['image'])
         try:
             if not player.isPlayingVideo():
                 return out
@@ -450,6 +535,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except Exception as error:
             loader.log('Handy, %s: %r' % (self.path.split('/', 2)[-1].split('?')[0], error), xbmc.LOGWARNING)
             return self.answer(500)
+        if isinstance(result, str):   # zum Vorlesen
+            return self.answer(200, result.encode('utf-8'), 'text/plain; charset=utf-8')
         self.answer(404 if result is None else 200, json.dumps(result, ensure_ascii=False).encode('utf-8'))
 
 
@@ -490,8 +577,8 @@ class Remote:
         self.player.tell = control.say
         server.token = token
         server.reads = {'start': pages.start, 'list': pages.list, 'search': pages.search, 'title': pages.title, 'seasons': pages.seasons,
-                        'episodes': pages.episodes, 'state': control.state, 'tracks': control.tracks}
-        server.writes = {'play': control.play, 'do': control.do}
+                        'episodes': pages.episodes, 'state': control.state, 'tracks': control.tracks, 'sag': control.spoken}
+        server.writes = {'play': control.play, 'do': control.do, 'sag': control.spoken}
         self.server = server
         threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .25}, daemon=True).start()
         loader.home().setProperty('aska.phone', '%d %s' % (port, token[:4]))

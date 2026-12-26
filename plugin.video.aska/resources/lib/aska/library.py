@@ -173,6 +173,11 @@ def search(area, query, limit, deep=False):
     return [_unpack(data[pos]) for pos in marks if pos in data]
 
 
+def names():
+    """Schlüssel und vereinfachter Name von allem, für Gesprochenes"""
+    return ask('SELECT key, norm FROM t')
+
+
 def sources():
     """-> {Quelle: {count, busy, failed, waits}}"""
     out = {source: {'count': 0, 'busy': not done, 'failed': bool(failed)} for source, done, failed in ask('SELECT source, done, failed FROM p')}
