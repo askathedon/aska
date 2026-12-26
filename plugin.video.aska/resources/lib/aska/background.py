@@ -33,6 +33,7 @@ class Player(xbmc.Player):
         self.learner, self.own = None, 0   # own: so viele Sprünge macht Aska gleich selbst
         self.ahead = None   # die vorbereitete nächste Folge
         self.asked = asking.Watcher()
+        self.early, self.jumped = marks.early(), None   # jumped: Sprung über das Intro, der noch nicht notiert ist
         self.marks, self.spot = {}, None   # Zeiten dieser Folge aus der Datenbank, spot: Intro von, bis
         self.leaving = None   # läuft noch, soll aber der nächsten Folge Platz machen
         self.begun = 0   # Startzeit des letzten Versuchs, der ein Bild brachte
@@ -54,6 +55,7 @@ class Player(xbmc.Player):
         self.learner, self.own = intro.Learner(info['key']) if info.get('episode') else None, 0
         if self.learner:   # dieselbe Folge fortgesetzt: der Knopf bleibt weg
             self.learner.over = info.get('resume', 0) > 5 and self.over == (info['key'], info['episode'].get('id'))
+        self.early, self.jumped = marks.early(), None
         self.marks, self.spot = {}, None
         self.announce(info)
         if info.get('episode'):
@@ -85,6 +87,9 @@ class Player(xbmc.Player):
                     break
             self.tick()
             self.opening(info)
+            if self.jumped and time.time() - self.jumped[2] > 1.5 and not xbmc.getCondVisibility('Player.Caching | Player.Seeking'):
+                marks.landed(*self.jumped[:2], self.position)
+                self.jumped = None
             ending.look()
             beginning.look()
             if not trusted and self.position - info.get('resume', 0) > asking.TRUST:
@@ -133,7 +138,9 @@ class Player(xbmc.Player):
             exact = go and self.spot and self.spot[0] - 2 <= self.position < self.spot[1]
             if exact:   # die Stelle steht fest, zu lernen gibt es nichts
                 learner.over, self.own, go = True, 1, False
-                self.leap(max(0, self.spot[1] - EARLY - self.getTime()))
+                target = max(self.position, self.spot[1] - self.early)
+                self.jumped = self.position, target, time.time()
+                self.leap(target - self.getTime())
                 pressed = False
             if go:
                 learner.restart()
@@ -144,7 +151,7 @@ class Player(xbmc.Player):
                 self.leap(intro.length(info['key']))
             if learner.over:
                 self.over = (info['key'], info['episode'].get('id'))
-        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - 2 * EARLY
+        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - self.early - 3
         seconds = round(self.spot[1] - self.spot[0]) if inside else intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
         text = str(seconds or '')
         if window.getProperty('aska.now.intro') != text:
@@ -462,7 +469,6 @@ class Player(xbmc.Player):
             threading.Thread(target=self.broken, args=(info,), daemon=True).start()
 
 
-EARLY = 3   # so viele Sekunden vor dem Ende des Intros geht es weiter: Nicht jede Fassung ist gleich geschnitten
 CALM = 'VideoPlayer.IsFullscreen + !System.HasModalDialog + !Window.IsVisible(videoosd) + !Player.Paused + !Player.Caching + !Player.Seeking'
 
 
@@ -544,7 +550,7 @@ class Beginning:
 
         Steht die Stelle fest, zählt nur sie: Wer zurückspult, bekommt den Knopf wieder, auch wenn er das Intro schon einmal übersprungen hat."""
         player, spot, home = self.player, self.player.spot, loader.home()
-        inside = spot and player.learner and spot[0] <= player.position < spot[1] - 2 * EARLY and not home.getProperty('aska.play')
+        inside = spot and player.learner and spot[0] <= player.position < spot[1] - player.early - 3 and not home.getProperty('aska.play')
         if not inside or self.over:
             self.over = self.over and bool(inside)
             return self.close()

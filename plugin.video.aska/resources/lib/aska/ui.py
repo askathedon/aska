@@ -725,8 +725,10 @@ class Settings(Window):
         last = store.read('marks_last', {}).get('text', '') if marks.on() else ''
         return ('%s[CR][CR]Aska sieht in freien Datenbanken nach, wann bei einer Folge das Intro und der Abspann beginnen, und zeigt dann den Knopf. '
                 'Dafür schickt Aska Serientitel, Staffel und Folge an TVmaze, TheIntroDB und IntroDB, bei Anime auch an AniList und AniSkip.[CR][CR]'
-                'Drücke OK zum %s. Ausgeschaltet lernt Aska nur aus dem, was du selbst überspringst.'
-                % (('Eingeschaltet.', 'Ausschalten') if marks.on() else ('Ausgeschaltet.', 'Einschalten'))
+                '%s Ausgeschaltet lernt Aska nur aus dem, was du selbst überspringst.'
+                % (('Eingeschaltet, nach dem Intro geht es %s weiter.' % ('%d Sekunden früher' % marks.early() if marks.early() else 'genau am Ende'),
+                    'Kommst du zu spät oder zu früh raus? Drücke OK, um das zu ändern oder auszuschalten.')
+                   if marks.on() else ('Ausgeschaltet.', 'Drücke OK zum Einschalten.'))
                 + (('[CR][CR]Zuletzt: ' + last) if last else ''))
 
     @staticmethod
@@ -800,10 +802,15 @@ class Settings(Window):
             elif key == 'phone':
                 phone()
             elif key == 'marks':
-                # Ein OK beim Nachschauen soll nichts ausschalten
-                if marks.on() and not xbmcgui.Dialog().yesno('Intro automatisch finden', 'Ist eingeschaltet. Soll Aska keine Intros mehr suchen?', nolabel='Anlassen', yeslabel='Ausschalten'):
-                    return
-                store.write('marks_on', {'on': not marks.on()})
+                if marks.on():   # vorn steht, was schon gilt: Ein OK beim Nachschauen ändert nichts
+                    steps = [marks.early()] + [s for s in sorted(marks.EARLY) if s != marks.early()]
+                    names = ['%d Sekunden vor dem Ende weiter' % s if s else 'Genau am Ende weiter' for s in steps]
+                    index = xbmcgui.Dialog().select('Intro überspringen', [names[0] + ' (jetzt)'] + names[1:] + ['Keine Intros mehr suchen'])
+                    if index < 0:
+                        return
+                    marks.choose(**({'early': steps[index]} if index < len(steps) else {'on': False}))
+                else:
+                    marks.choose(on=True)
                 self.getControl(800).getSelectedItem().setProperty('text', self.marks_text())
             elif key == 'reload':
                 loader.request_refresh(True)

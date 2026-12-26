@@ -147,6 +147,11 @@ class Memory(unittest.TestCase):
         self.assertEqual(marks.fit({'end': [[1300, None]], 'runtime': 60}, 1400), (None, 0))             # Folge viel kürzer als üblich
         self.assertEqual(marks.fit({}, 1400), (None, 0))
         self.assertEqual(marks.fit({'intro': [[10, 100, 2000], [50, 140]]}, 1420)[0], (50, 140))            # die erste gehört zu einer anderen Fassung
+        titan = {'intro': [[54.3, 144.3, 1450], [43.2, 135.7]]}   # Attack on Titan 2: Die Datenbanken meinen zwei Fassungen
+        self.assertEqual([marks.fit(titan, d)[0] for d in (1451, 1444, 1420)], [(54.3, 144.3), (43.2, 135.7), (43.2, 135.7)])
+        self.assertEqual(marks.fit({'intro': [[62.6, 156.9, 1422]]}, 1422)[0], (62.6, 152.6))               # Intro eines Anime dauert 90 Sekunden
+        self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1416)[0], (54, 144))                       # vorn gekürzt
+        self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1400)[0], (60, 150))
 
     def test_choose(self):
         self.assertEqual(outro.choose('a', 80), 80)

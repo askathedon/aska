@@ -20,6 +20,10 @@ AGAIN = 3 * 86400    # unbekannt: so lange nicht noch einmal fragen
 KEEP = 400           # so viele Folgen merkt sich Aska
 SHORT, LONG = 5, 180           # Sekunden, alles andere ist kein Intro
 CREDITS = 10, 240              # Beginn des Abspanns vor dem Ende
+EARLY = (3, 6, 9, 12, 0)       # zur Auswahl in den Einstellungen, vorn der Standard
+SAME = 3                       # so nah beieinander ist es dieselbe Fassung
+SHIFT = 15                     # fehlt so wenig, wurde vermutlich vorn gekürzt
+OPENING = 90                   # so lang ist das Intro eines Anime
 PREVIEW = 35                   # was nach dem Abspann noch kommt, ist so kurz nur die Vorschau
 VERSION = 2          # ältere Einträge ohne Treffer werden neu gesucht
 _ADDED = re.compile(r'\s*[(\[]?\b(?:(?:19|20)\d\d(?=[)\]])|(?:ger(?:man)?|deutsch|eng(?:lisch)?|jap(?:anisch)?)?[\s.\-]*(?:dub(?:bed)?|sub(?:bed)?|omu)|uncut)\b[)\]]?\s*$', re.I)
@@ -30,6 +34,15 @@ _ANILIST = ('query($s:String){Page(perPage:10){media(search:$s,type:ANIME){idMal
 
 def on():
     return store.read('marks_on', {}).get('on', True)
+
+
+def early():
+    """So viele Sekunden vor dem Ende des Intros geht es weiter: Nicht jede Fassung ist gleich geschnitten."""
+    return store.read('marks_on', {}).get('early', EARLY[0])
+
+
+def choose(**what):
+    store.write('marks_on', dict(store.read('marks_on', {}), **what))
 
 
 def _get(url, body=None):
@@ -212,10 +225,29 @@ def _here(span, duration):
     return span[:2] if abs(duration - span[2]) <= 90 else None
 
 
+def _trust(span, duration):
+    """Zuerst die Zeiten, die sicher zu dieser Fassung gehören, dann die ohne Länge, dann die aus einer etwas anderen."""
+    return 1 if len(span) < 3 else 0 if _here(span, duration) and (abs(duration - span[2]) <= SAME or _here(span, duration) != span[:2]) else 2
+
+
+def _opening(span, duration):
+    """Wie _here, aber lieber etwas zu früh weiter als zu spät."""
+    here = _here(span, duration)
+    if not here or not here[1] or len(span) < 3:
+        return here
+    start, end = here
+    if OPENING + 2 < end - start < OPENING + 15:   # ungenau eingetragen. Längenangaben gibt es nur bei Anime
+        end = start + OPENING
+    missing = span[2] - duration
+    if SAME < missing <= SHIFT:
+        start, end = max(0, start - missing), end - missing
+    return [start, end]
+
+
 def fit(row, duration):
     """-> (Intro von, bis) oder None, Sekunden Abspann vor dem Ende oder 0"""
     usual, intro, rest = row.get('runtime', 0) * 60, None, 0
-    for span in filter(None, (_here(s, duration) for s in row.get('intro') or [])):
+    for span in filter(None, (_opening(s, duration) for s in sorted(row.get('intro') or [], key=lambda s: _trust(s, duration)))):
         if not intro and span[1] and SHORT <= span[1] - span[0] <= LONG and span[1] < duration * .7:
             intro = tuple(span)
     # Die nächste Folge startet von selbst, da muss alles passen: die Länge und dass nach dem Abspann höchstens eine Vorschau kommt
@@ -242,3 +274,9 @@ def note(title, episode, row, duration, spot):
     else:
         text = 'kein Intro bekannt'
     store.write('marks_last', {'text': '%s, %s, %s lang: %s.' % (title, episode, _clock(duration), text)})
+
+
+def landed(before, target, at):
+    """Ergänzt, wohin „Intro überspringen“ geführt hat."""
+    last = store.read('marks_last', {}).get('text', '').split(' Übersprungen')[0]
+    store.write('marks_last', {'text': '%s Übersprungen bei %s, Ziel %s, gelandet bei %s.' % (last, _clock(before), _clock(target), _clock(at))})
