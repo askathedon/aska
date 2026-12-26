@@ -437,6 +437,7 @@ def build_phone():
     text = ''.join(img(0, y, 52, 52, 'aska/pill.png', 'aska_violet') + label(0, y, 52, 52, f'$NUMBER[{n + 1}]', 'aska_button', 'aska_text', 'center')
                    + label(76, y - 6, 700, 40, a, 'aska_button') + label(76, y + 34, 700, 36, b, 'aska_info', 'aska_dim') for n, (y, (a, b)) in enumerate(zip((0, 98, 196), steps)))
     box = (img(0, 0, 1400, 620, 'aska/r24.png', 'aska_dialog', '26') + img(60, 90, 440, 440, 'aska/r16.png', 'FFFFFFFF', '18') + img(70, 100, 420, 420, f'$INFO[{W("code")}]')
+           + label(90, 110, 380, 400, f'$INFO[{W("wait")}]', 'aska_button', 'aska_bg', 'center', kind='textbox', extra='<aligny>center</aligny>')
            + label(560, 82, 780, 60, 'Aska auf dem Handy', 'aska_dialog') + group(text, 560, 168, 780, 300)
            + button(600, 560, 200, 'Fertig', 'aska/icons/check.png', moves('noop', 601, 'noop', 'noop'), y=462)
            + button(601, 776, 360, 'Handys abmelden', 'aska/icons/log-out.png', moves(600, 'noop', 'noop', 'noop'), y=462))

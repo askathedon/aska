@@ -551,7 +551,7 @@ class Remote:
     """Wird vom Dienst jede Sekunde gefragt, ob der Server laufen soll."""
 
     def __init__(self, player):
-        self.player, self.server, self.tried = player, None, 0
+        self.player, self.server, self.tried, self.mark = player, None, 0, ''
 
     def tick(self):
         data = settings()
@@ -561,6 +561,8 @@ class Remote:
         if token and not self.server and time.time() - self.tried > 5:
             self.tried = time.time()
             self.start(token)
+        if self.server and loader.home().getProperty('aska.phone') != self.mark:
+            loader.home().setProperty('aska.phone', self.mark)   # manche Add-ons löschen alles auf der Startseite
 
     def start(self, token):
         for port in range(PORT, PORT + 5):
@@ -581,7 +583,8 @@ class Remote:
         server.writes = {'play': control.play, 'do': control.do, 'sag': control.spoken}
         self.server = server
         threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .25}, daemon=True).start()
-        loader.home().setProperty('aska.phone', '%d %s' % (port, token[:4]))
+        self.mark = '%d %s' % (port, token[:4])
+        loader.home().setProperty('aska.phone', self.mark)
         loader.log('Handysteuerung läuft, Anschluss %d' % port)
 
     def stop(self):

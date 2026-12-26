@@ -36,6 +36,17 @@
 				<height>420</height>
 				<texture background="true">$INFO[Window.Property(code)]</texture>
 			</control>
+			<control type="textbox">
+				<left>90</left>
+				<top>110</top>
+				<width>380</width>
+				<height>400</height>
+				<font>aska_button</font>
+				<textcolor>aska_bg</textcolor>
+				<align>center</align>
+				<label>$INFO[Window.Property(wait)]</label>
+				<aligny>center</aligny>
+			</control>
 			<control type="label">
 				<left>560</left>
 				<top>82</top>

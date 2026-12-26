@@ -509,32 +509,40 @@ class Phone(xbmcgui.WindowXMLDialog):
     """QR-Code, mit dem sich ein Handy verbindet"""
     closed = False
 
+    shown = False
+
     def onInit(self):
-        self.show_code(remote.enable())
-
-    def show_code(self, token):
-        host, port = remote.own_address(), ''
-        for _ in range(40):   # der Dienst sieht jede Sekunde nach, ob er den Server starten soll
-            port = loader.home().getProperty('aska.phone')
-            if port.endswith(token[:4]):
-                break
-            xbmc.sleep(150)
-        if not host or not port.endswith(token[:4]):
-            self.setProperty('address', 'Der Fernseher ist gerade in keinem Netz.' if not host else 'Das startet gerade nicht. Öffne Kodi neu.')
+        if self.shown:
             return
-        port = port.split(' ')[0]
-        self.setProperty('address', 'Adresse: %s:%s' % (host, port))
-        self.setProperty('code', remote.qr_image('http://%s:%s/%s/' % (host, port, token)))
-        threading.Thread(target=self.wait, daemon=True).start()
+        self.shown = True
+        threading.Thread(target=self.watch, args=(remote.enable(),), daemon=True).start()
 
-    def wait(self):
-        """Sobald ein Handy die Seite öffnet, verschwindet der Code von selbst."""
-        home, monitor = loader.home(), xbmc.Monitor()
-        before = home.getProperty('aska.phone.seen')
-        while not self.closed and not monitor.waitForAbort(.5):
-            if home.getProperty('aska.phone.seen') != before:
+    def watch(self, token):
+        """Zeigt den Code, sobald Netz und Server da sind, und schließt das Fenster, wenn ein Handy die Seite öffnet."""
+        home, monitor, since = loader.home(), xbmc.Monitor(), time.time()
+        before, current = home.getProperty('aska.phone.seen'), None
+        while not self.closed:
+            port, host = home.getProperty('aska.phone'), remote.own_address()   # der Dienst setzt den Anschluss jede Sekunde neu
+            if host and port.endswith(token[:4]):
+                port = port.split(' ')[0]
+                if current != (host, port):
+                    current = host, port
+                    self.setProperty('code', remote.qr_image('http://%s:%s/%s/' % (host, port, token)))
+                    self.setProperty('address', 'Adresse: %s:%s' % (host, port))
+                    self.setProperty('wait', '')
+            elif not host:
+                current = None
+                self.setProperty('code', '')
+                self.setProperty('address', '')
+                self.setProperty('wait', 'Kein Netz[CR]Verbinde den Fernseher mit dem WLAN, dann erscheint der Code von selbst.')
+            elif not current:
+                self.setProperty('wait', 'Einen Moment …' if time.time() - since < 15 else 'Das dauert zu lange.[CR]Öffne Kodi neu.')
+            seen = home.getProperty('aska.phone.seen')
+            if seen and seen != before:
                 xbmcgui.Dialog().notification('Aska', 'Handy verbunden', xbmcgui.NOTIFICATION_INFO, 3000)
                 return self.close()
+            if monitor.waitForAbort(.4):
+                return
 
     def close(self):
         self.closed = True
