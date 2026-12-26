@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Aska</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a0b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Aska">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+@font-face{font-family:Aska;font-weight:400 500;font-display:swap;src:url(aska-400.woff2)}
+@font-face{font-family:Aska;font-weight:600;font-display:swap;src:url(aska-600.woff2)}
+@font-face{font-family:Aska;font-weight:700 800;font-display:swap;src:url(aska-700.woff2)}
+:root{color-scheme:dark;--bg:#0a0b1a;--panel:#15172e;--field:#22243f;--violet:#5a3df0;--light:#b9aeff;--bar:#7c62ff;--ink:#f3f3fa;--soft:#d5d6e6;--dim:#a9abc6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#05060f;color:var(--ink);font:16px/1.45 Aska,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+:focus-visible{outline:2px solid var(--light);outline-offset:2px}
+h1,h2,p{margin:0}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg.voll{fill:currentColor}
+
+#app{position:relative;height:100%;max-width:440px;margin:auto;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+#seite{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-width:none}
+#seite::-webkit-scrollbar,.reihe::-webkit-scrollbar{display:none}
+
+.kopf{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:12px 16px}
+.kopf::before{content:"";position:absolute;inset:0 0 -14px;z-index:-1;background:linear-gradient(var(--bg) 62%,#0a0b1a00);opacity:0;transition:opacity .2s;pointer-events:none}
+.gescrollt .kopf::before{opacity:1}
+.logo{font-weight:800;font-size:22px;letter-spacing:.01em}
+.tv{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:22px;background:rgb(10 11 26/.62);font-weight:600;font-size:14px}
+.tv svg{width:18px;height:18px}
+.punkt{flex:none;width:8px;height:8px;border-radius:50%;background:#58d68d}
+
+.hero{position:relative;aspect-ratio:1/1.12;display:flex;align-items:flex-end;background-size:cover;background-position:62% 0}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(#0a0b1a66,#0a0b1a00 25%,#0a0b1a00 38%,#0a0b1ad9 78%,#0a0b1a)}
+.hero>div{position:relative;z-index:2;width:100%;padding:0 16px}
+.art{color:var(--light);font-weight:600;font-size:14px}
+.hero h1{font-size:38px;line-height:1.05;font-weight:800;margin:4px 0 8px}
+.meta{color:var(--soft);font-size:15px}
+.knoepfe{display:flex;gap:10px;margin-top:16px}
+.knopf{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 18px;border-radius:12px;background:#ffffff24;font-weight:600}
+.knopf.haupt{flex:1;background:#fff;color:#0a0b1a}
+.knopf svg{width:22px;height:22px}
+
+section{padding-top:26px}
+section h2{font-size:20px;font-weight:700;padding:0 16px 10px}
+.reihe{display:flex;gap:12px;overflow-x:auto;padding:0 16px 2px;scroll-padding:16px;scroll-snap-type:x proximity;scrollbar-width:none}
+.reihe>*{flex:none;scroll-snap-align:start}
+.cover{display:block;position:relative;width:118px;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--field) center/cover;transition:transform .15s}
+.cover:active,.breit:active .bild{transform:scale(.96)}
+.cover b{position:absolute;inset:auto 0 0;padding:26px 10px 9px;font-size:14px;line-height:1.15;font-weight:700;background:linear-gradient(#0000,#05060fd9)}
+.breit{width:218px}
+.bild{display:block;position:relative;aspect-ratio:16/9;border-radius:10px;background:center/cover;overflow:hidden;transition:transform .15s}
+.bild svg{position:absolute;inset:0;margin:auto;width:42px;height:42px;padding:12px;border-radius:50%;background:#05060f99}
+.bild i{position:absolute;left:0;bottom:0;height:4px;background:var(--bar)}
+.breit strong{display:block;margin-top:8px;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.breit small,.klein{color:var(--dim);font-size:13px}
+.hinweis{color:var(--dim);font-size:13px;padding:28px 16px 26px}
+
+.liste{padding:70px 16px 24px}
+.liste h1{font-size:32px;font-weight:800;line-height:1.1;margin-bottom:14px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 16px;padding:0 16px;scrollbar-width:none}
+.chip{flex:none;min-height:44px;padding:0 18px;border-radius:22px;background:var(--field);font-weight:600;font-size:15px}
+.chip.an{background:var(--violet)}
+.raster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.raster .cover{width:100%}
+.feld{display:flex;align-items:center;gap:10px;background:var(--field);border-radius:14px;padding:0 14px;margin-bottom:18px}
+.feld:focus-within{outline:2px solid var(--bar)}
+.feld input{flex:1;height:52px;background:none;border:0;outline:0;font-size:17px}
+.feld input::placeholder{color:var(--dim)}
+
+.titel .hero{aspect-ratio:1/.92}
+.rund{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgb(10 11 26/.62)}
+.inhalt{padding:0 16px 28px}
+.inhalt p{color:var(--soft);margin-top:18px}
+.inhalt h2{font-size:18px;margin:24px 0 10px}
+.inhalt .chips{margin-bottom:0}
+.folge{display:grid;grid-template-columns:128px minmax(0,1fr);gap:12px;align-items:center;width:100%;padding:8px 0}
+.folge strong{font-weight:600;font-size:15px;display:block}
+
+#mini{display:flex;align-items:center;gap:12px;margin:0 8px 6px;padding:8px;border-radius:14px;background:var(--violet);position:relative;overflow:hidden}
+#mini[hidden]{display:none}
+#mini .vorne{flex:1;display:flex;align-items:center;gap:12px}
+#mini .vorschau{width:70px;aspect-ratio:16/9;border-radius:7px;background:center/cover;flex:none}
+#mini strong,#mini small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#mini strong{font-size:15px;font-weight:600}
+#mini small{font-size:13px;color:#e6e1ff}
+#mini .pause{width:44px;height:44px;display:grid;place-items:center}
+#mini i{position:absolute;left:0;bottom:0;height:3px;background:#fff}
+
+nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+nav button{display:grid;justify-items:center;gap:3px;padding:7px 0;color:var(--dim);font-size:13px;font-weight:500;border-radius:12px}
+nav button.an{color:#fff}
+nav button.an svg{color:var(--light)}
+
+.blatt{position:absolute;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;transform:translateY(102%);visibility:hidden;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+.blatt.auf{transform:none;visibility:visible;transition:transform .32s cubic-bezier(.2,.8,.2,1)}
+.leiste{display:flex;align-items:center;justify-content:space-between;padding:12px 16px;font-size:14px;font-weight:600}
+.leiste .rund{background:var(--field)}
+.szene{margin:4px 16px 0;aspect-ratio:16/9;border-radius:16px;background:center/cover;display:grid;place-items:center;position:relative;overflow:hidden}
+.szene span{display:flex;align-items:center;gap:10px;padding:10px 16px;border-radius:24px;background:#05060fb8;font-size:14px;font-weight:600}
+.kreis{width:18px;height:18px;border-radius:50%;border:3px solid #ffffff44;border-top-color:#fff;animation:dreh .8s linear infinite}
+@keyframes dreh{to{transform:rotate(1turn)}}
+.steuer{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:18px 20px 22px}
+.steuer h1{font-size:26px;font-weight:800;line-height:1.1}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:none;display:block}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--bar) var(--p,0%),var(--field) var(--p,0%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-7px;border-radius:50%;background:#fff;border:0}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:var(--field)}
+input[type=range]::-moz-range-progress{height:6px;border-radius:3px;background:var(--bar)}
+.zeit{display:flex;justify-content:space-between;color:var(--dim);font-size:14px;font-variant-numeric:tabular-nums}
+.gross{display:flex;align-items:center;justify-content:center;gap:26px}
+.gross button{display:grid;place-items:center;width:68px;height:68px;border-radius:50%;background:var(--field);position:relative}
+.gross button:active,.kreuz button:active{background:var(--violet)}
+.gross svg{width:30px;height:30px}
+.gross .mitte{width:88px;height:88px;background:#fff;color:#0a0b1a}
+.gross .mitte svg{width:36px;height:36px}
+.gross b{position:absolute;font-size:12px;font-weight:700}
+.zwei{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.zwei .knopf{background:var(--field);padding:0 6px;gap:6px;font-size:14px}
+.zwei svg{width:20px;height:20px}
+.zwei .knopf.intro{background:var(--violet)}
+.zwei .knopf:disabled{opacity:.38}
+.vier{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vier button{display:grid;justify-items:center;gap:6px;color:var(--soft);font-size:13px;padding:8px 0;border-radius:12px}
+
+#tvblatt{justify-content:flex-end;background:#05060fb3}
+#tvblatt>div{background:var(--panel);border-radius:22px 22px 0 0;padding:8px 20px 26px}
+#tvblatt .leiste{padding:10px 0 4px;font-size:18px}
+.kreuz{display:grid;grid-template:repeat(3,72px)/repeat(3,72px);justify-content:center;gap:6px;margin:16px 0 20px}
+.kreuz button{display:grid;place-items:center;border-radius:18px;background:var(--field);font-weight:700}
+.kreuz .ok{background:#fff;color:#0a0b1a;border-radius:50%}
+@media(min-width:700px){#app{margin-block:0;box-shadow:0 0 0 1px #22243f}}
+@media(max-height:700px){.szene{margin-inline:52px}.steuer{padding-block:8px 12px;gap:8px}.gross .mitte{width:76px;height:76px}.gross button{width:60px;height:60px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.hero>img,.cover img,.bild img,.szene img,.vorschau img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero>img{object-position:62% 20%}
+.hero{background:var(--panel);overflow:hidden}
+.hero::after{z-index:1}
+.bild,.vorschau,.szene{background-color:var(--field)}
+.bild svg,.bild i,.szene span{z-index:1}
+#mini .vorschau{position:relative;overflow:hidden}
+.titel .hero h1{font-size:34px;overflow-wrap:anywhere}
+.folge .bild svg{width:36px;height:36px;padding:10px}
+.warte{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:15px;padding:18px 0}
+.mitte-leer{padding:40px 16px;color:var(--dim)}
+#weg{position:absolute;z-index:8;left:8px;right:8px;top:8px;padding:12px 16px;border-radius:14px;background:#8f2440;font-size:15px;font-weight:600;transition:transform .25s;transform:translateY(-140%)}
+#weg.auf{transform:none}
+#ruf{position:absolute;z-index:9;left:16px;right:16px;bottom:96px;padding:13px 16px;border-radius:14px;background:#f3f3fa;color:#0a0b1a;font-weight:600;font-size:15px;text-align:center;opacity:0;pointer-events:none;transition:opacity .25s}
+#ruf.auf{opacity:1}
+.aus .punkt{background:#ff6b81}
+#spuren{justify-content:flex-end;background:#05060fb3;z-index:7}
+#tvblatt{z-index:6}
+#spuren>div{background:var(--panel);border-radius:22px 22px 0 0;padding:8px 20px calc(26px + env(safe-area-inset-bottom,0px));max-height:75%;overflow-y:auto}
+#tvblatt>div{padding-bottom:calc(26px + env(safe-area-inset-bottom,0px))}
+#spuren .leiste{padding:10px 0 4px;font-size:18px}
+#spuren h2{font-size:15px;color:var(--dim);margin:16px 0 4px;font-weight:600}
+.wahl{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:50px;font-size:17px;border-top:1px solid #ffffff14}
+.wahl svg{color:var(--light)}
+.steuer{padding-bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+#seite,.reihe,.chips{-webkit-overflow-scrolling:touch}
+button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
+</style>
+</head>
+<body>
+<!-- Symbole: Lucide (ISC) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="house" viewBox="0 0 24 24"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /> <path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></symbol>
+<symbol id="clapperboard" viewBox="0 0 24 24"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z" /> <path d="m6.2 5.3 3.1 3.9" /> <path d="m12.4 3.4 3.1 4" /> <path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z" /></symbol>
+<symbol id="tv" viewBox="0 0 24 24"><rect width="20" height="15" x="2" y="7" rx="2" ry="2" /> <polyline points="17 2 12 7 7 2" /></symbol>
+<symbol id="sparkles" viewBox="0 0 24 24"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" /> <path d="M20 3v4" /> <path d="M22 5h-4" /> <path d="M4 17v2" /> <path d="M5 18H3" /></symbol>
+<symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /> <path d="m21 21-4.3-4.3" /></symbol>
+<symbol id="play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" /></symbol>
+<symbol id="pause" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1" /> <rect x="6" y="4" width="4" height="16" rx="1" /></symbol>
+<symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M12 16v-4" /> <path d="M12 8h.01" /></symbol>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" /></symbol>
+<symbol id="chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+<symbol id="chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+<symbol id="chevron-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6" /></symbol>
+<symbol id="chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+<symbol id="rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+<symbol id="rotate-cw" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" /> <path d="M21 3v5h-5" /></symbol>
+<symbol id="fast-forward" viewBox="0 0 24 24"><polygon points="13 19 22 12 13 5 13 19" /> <polygon points="2 19 11 12 2 5 2 19" /></symbol>
+<symbol id="skip-forward" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4" /> <line x1="19" x2="19" y1="5" y2="19" /></symbol>
+<symbol id="volume-1" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /></symbol>
+<symbol id="volume-2" viewBox="0 0 24 24"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /> <path d="M16 9a5 5 0 0 1 0 6" /> <path d="M19.364 18.364a9 9 0 0 0 0-12.728" /></symbol>
+<symbol id="captions" viewBox="0 0 24 24"><rect width="18" height="14" x="3" y="5" rx="2" ry="2" /> <path d="M7 15h4M15 15h2M7 11h2M13 11h4" /></symbol>
+<symbol id="square" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" /></symbol>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 2v10" /> <path d="M18.4 6.6a9 9 0 1 1-12.77.04" /></symbol>
+<symbol id="undo-2" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+</svg>
+<div id="app">
+  <main id="seite" tabindex="-1"></main>
+  <div id="mini" hidden></div>
+  <nav id="nav" aria-label="Bereiche"></nav>
+  <div class="blatt" id="fern" role="dialog" aria-label="Fernbedienung" inert></div>
+  <div class="blatt" id="tvblatt" role="dialog" aria-label="Dein Fernseher" inert></div>
+  <div class="blatt" id="spuren" role="dialog" aria-label="Untertitel und Ton" inert></div>
+  <div id="weg" role="status">Keine Verbindung zum Fernseher. Ist Kodi offen und das Handy im selben Netz?</div>
+  <div id="ruf" role="status"></div>
+</div>
+<script>
+{
+const $=s=>document.querySelector(s)
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`)
+const icon=(n,full)=>`<svg class="i ${full?'voll':''}" aria-hidden="true"><use href="#${n}"/></svg>`
+const pic=(code,now)=>code?`<img src="image/${esc(code)}" alt="" decoding="async" ${now?'':'loading="lazy"'}>`:''
+const wait=text=>`<div class="warte"><i class="kreis"></i>${text}</div>`
+const clock=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s%60).padStart(2,'0')}
+const cover=x=>`<button class="cover" data-title="${esc(x.key)}">${pic(x.poster)}<b>${esc(x.title)}</b></button>`
+const tv=()=>`<button class="tv" data-tv><span class="punkt"></span>${icon('tv')}Fernseher</button>`
+const head=left=>`<div class="kopf">${left||'<span class="logo">ASKA</span>'}${tv()}</div>`
+const sections=[['start','Start','house'],['movies','Filme','clapperboard'],['series','Serien','tv'],['anime','Anime','sparkles'],['search','Suche','search']]
+const page=$('#seite')
+
+// Verbindung ---------------------------------------------------------------------------
+let misses=0
+async function ask(path,body){
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),path.startsWith('state')?5000:90000)
+  let answer
+  try{answer=await fetch(path,{signal:stop.signal,...(body?{method:'POST',body:JSON.stringify(body)}:{})})}
+  catch(error){linked(false);throw error}
+  finally{clearTimeout(timer)}
+  linked(true)
+  if(!answer.ok)throw new Error(answer.status)
+  return answer.json()}
+function linked(yes){
+  misses=yes?0:misses+1
+  $('#app').classList.toggle('aus',misses>1)
+  $('#weg').classList.toggle('auf',misses>1)}
+const get=(name,args={})=>ask(name+'?'+new URLSearchParams(args))
+function call(text){$('#ruf').textContent=text;$('#ruf').classList.add('auf');clearTimeout(call.timer);call.timer=setTimeout(()=>$('#ruf').classList.remove('auf'),3500)}
+const send=async args=>{try{await ask('do',args)}catch{call('Das hat nicht geklappt.')}look(150)}
+
+// Seiten -------------------------------------------------------------------------------
+let where='',turn=0          // turn: welche Seite zuletzt geöffnet wurde, ältere Antworten zählen nicht mehr
+let word='',shown=null
+const places={},lists={}     // Rollstellen und geladene Titel je Bereich
+const failed=again=>`<div class="mitte-leer"><p>Das lädt gerade nicht.</p><div class="knoepfe"><button class="knopf" data-again>${icon('rotate-cw')}Noch einmal</button></div></div>`
+
+const views={
+  async start(mine){
+    if(!lists.start)page.innerHTML=head()+`<div class="liste">${wait('Wird geladen …')}</div>`
+    else draw(lists.start)
+    function draw(d){
+      const h=d.hero
+      page.innerHTML=head()+(h?`<div class="hero">${pic(h.image,1)}<div><span class="art">Empfehlung für dich</span><h1>${esc(h.title)}</h1><span class="meta">${esc(h.facts)}</span>
+        <div class="knoepfe"><button class="knopf haupt" data-play="${esc(h.key)}">${icon('play',1)}Auf TV abspielen</button><button class="knopf" data-title="${esc(h.key)}" aria-label="Mehr Infos">${icon('info')}</button></div></div></div>`
+        :'<div class="liste"><h1>Willkommen</h1><p class="klein" style="font-size:16px">Aska liest gerade deine Add-ons ein, oder es ist noch keine Quelle gewählt. Schau auf dem Fernseher unter Einstellungen, Quellen.</p></div>')+
+        (d.going.length?`<section><h2>Weiterschauen</h2><div class="reihe">${d.going.map(g=>`<button class="breit" data-play="${esc(g.key)}"><span class="bild">${pic(g.image)}${icon('play',1)}<i style="width:${g.done*100}%"></i></span><strong>${esc(g.title)}</strong><small>${esc(g.sub)}</small></button>`).join('')}</div></section>`:'')+
+        d.rows.map(r=>`<section><h2>${esc(r.name)}</h2><div class="reihe">${r.items.map(cover).join('')}</div></section>`).join('')+'<div style="height:26px"></div>'}
+    const old=JSON.stringify(lists.start),fresh=await get('start')
+    lists.start=fresh
+    if(mine==turn&&JSON.stringify(fresh)!=old){const at=page.scrollTop;draw(fresh);page.scrollTop=at}},
+
+  async group(mine,name){
+    const l=lists[name]??={genre:'',items:[],genres:[],next:0,keys:new Set}
+    const draw=()=>{page.innerHTML=head()+`<div class="liste"><h1>${sections.find(s=>s[0]==name)[1]}</h1>${l.genres.length?`<div class="chips">${[['','Alle'],...l.genres].map(([id,n])=>`<button class="chip ${id==l.genre?'an':''}" data-genre="${esc(id)}">${esc(n)}</button>`).join('')}</div>`:''}
+      <div class="raster" id="raster">${l.items.map(cover).join('')}</div><div id="mehr"></div></div>`}
+    draw()
+    if(!l.items.length)await more(mine,name)},
+
+  async search(mine){
+    page.innerHTML=head()+`<div class="liste"><h1>Suche</h1><label class="feld">${icon('search')}<input id="wort" type="search" enterkeyhint="search" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Film, Serie oder Anime" aria-label="Suchen"></label><div id="treffer"></div></div>`
+    $('#wort').value=word
+    if(word)hits()},
+
+  async title(mine,key){
+    page.innerHTML=head(back())+`<div class="liste">${wait('Wird geladen …')}</div>`
+    const x=shown={...await get('title',{key}),tab:0,tabs:[]}
+    if(mine!=turn)return
+    page.innerHTML=head(back())+`<div class="titel"><div class="hero">${pic(x.image,1)}<div><span class="art">${esc(x.kind)}</span><h1>${esc(x.title)}</h1><span class="meta">${esc(x.facts)}</span></div></div>
+      <div class="inhalt"><div class="knoepfe"><button class="knopf haupt" data-main>${icon('play',1)}${x.going?esc(x.going):'Auf TV abspielen'}</button><button class="knopf" data-fav aria-label="Favorit" aria-pressed="${x.fav}">${icon('heart',x.fav)}</button></div>
+      ${x.plot?`<p>${esc(x.plot)}</p>`:''}${x.cast?`<p class="klein">Mit ${esc(x.cast)}</p>`:''}
+      ${x.sources.length>1?`<h2>Anbieter</h2><div class="chips" id="anbieter">${x.sources.map((n,i)=>`<button class="chip ${i==x.source?'an':''}" data-source="${i}">${esc(n)}</button>`).join('')}</div>`:''}
+      ${x.series?'<h2>Folgen</h2><div class="chips" id="staffeln"></div><div id="folgen" style="margin-top:8px"></div>':''}
+      ${x.similar.length?`<h2>Ähnliche Titel</h2><div class="raster">${x.similar.map(cover).join('')}</div>`:''}</div></div>`
+    if(x.series)seasons(mine)}
+}
+const back=()=>`<button class="rund" data-back aria-label="Zurück">${icon('chevron-left')}</button>`
+
+async function more(mine,name){
+  const l=lists[name],box=$('#mehr')
+  if(l.busy||!box)return
+  l.busy=true
+  box.innerHTML=wait('Wird geladen …')
+  try{
+    const d=await get('list',{group:name,genre:l.genre,skip:l.next}),fresh=d.items.filter(x=>!l.keys.has(x.key))
+    fresh.forEach(x=>l.keys.add(x.key))
+    const first=!l.items.length
+    l.items.push(...fresh);l.next=d.next;l.genres=d.genres
+    l.busy=false
+    if(mine!=turn)return
+    if(first)return l.items.length?views.group(mine,name):($('#mehr').innerHTML='<p class="klein" style="font-size:16px">Hier ist noch nichts eingelesen.</p>')
+    $('#raster').insertAdjacentHTML('beforeend',fresh.map(cover).join(''))
+    box.innerHTML=''
+    if(l.next&&!fresh.length)more(mine,name)
+  }catch{l.busy=false;if(mine==turn)box.innerHTML=failed()}}
+
+async function hits(){
+  const now=word.trim(),box=$('#treffer')
+  if(!now){box.innerHTML='';return}
+  try{const d=await get('search',{q:now});if(now!=word.trim()||!$('#treffer'))return
+    box.innerHTML=d.items.length?`<div class="raster">${d.items.map(cover).join('')}</div>`:`<p class="klein" style="font-size:16px">Kein Treffer für „${esc(now)}“.</p>`}
+  catch{box.innerHTML=failed()}}
+
+async function seasons(mine){
+  const x=shown,source=x.source,box=$('#folgen')
+  $('#staffeln').innerHTML='';box.innerHTML=wait('Folgen werden geladen …')
+  try{const d=await get('seasons',{key:x.key,source})
+    if(mine!=turn||source!=x.source)return
+    x.tabs=d.tabs;x.tab=d.tab
+    if(!d.tabs.length)return box.innerHTML='<p class="klein" style="font-size:16px">Das Add-on liefert gerade keine Folgen.</p>'
+    episodes(mine)}
+  catch{if(mine==turn&&source==x.source)box.innerHTML=failed()}}
+async function episodes(mine){
+  const x=shown,{source,tab}=x,box=$('#folgen')
+  $('#staffeln').innerHTML=x.tabs.map((n,i)=>`<button class="chip ${i==tab?'an':''}" data-tab="${i}">${esc(n)}</button>`).join('')
+  $('#staffeln .an')?.scrollIntoView({block:'nearest',inline:'center'})
+  box.innerHTML=wait('Folgen werden geladen …')
+  try{const d=await get('episodes',{key:x.key,source,tab})
+    if(mine!=turn||source!=x.source||tab!=x.tab)return
+    box.innerHTML=d.items.length?d.items.map((e,i)=>`<button class="folge" data-episode="${i}"><span class="bild">${pic(e.image)}${icon('play',1)}<i style="width:${e.done*100}%"></i></span><span><strong>${esc(e.name)}</strong><span class="klein">${esc(e.sub)}</span></span></button>`).join(''):'<p class="klein" style="font-size:16px">Das Add-on liefert gerade keine Folgen.</p>'}
+  catch{if(mine==turn&&source==x.source&&tab==x.tab)box.innerHTML=failed()}}
+
+function menu(){$('#nav').innerHTML=sections.map(([k,n,i])=>`<button data-go="${k}" class="${k==where?'an':''}">${icon(i)}${n}</button>`).join('')}
+async function open(){
+  if(where)places[where]=page.scrollTop
+  where=decodeURIComponent(location.hash.slice(1))||'start'
+  const mine=++turn,title=where.startsWith('title/')
+  if(!title&&!sections.some(s=>s[0]==where))where='start'
+  sheet('#fern',false);sheet('#tvblatt',false);sheet('#spuren',false);menu()
+  try{
+    const work=title?views.title(mine,where.slice(6)):where=='start'?views.start(mine):where=='search'?views.search(mine):views.group(mine,where)
+    page.scrollTop=title?0:places[where]||0
+    await work
+  }catch{if(mine==turn&&!(where=='start'&&lists.start))page.innerHTML=head(title&&back())+`<div style="height:60px"></div>`+failed()}}
+const go=name=>{const h='#'+encodeURIComponent(name);if(location.hash==h||name=='start'&&!location.hash){places[name]=0;page.scrollTo({top:0,behavior:'smooth'});if(name!='search')open()}else location.hash=h}
+
+// Wiedergabe ---------------------------------------------------------------------------
+let film=null,seen=null,hold=0,target=null,seekTimer=0,timer=0
+async function play(args,title,image){
+  hold=Date.now()+4000;film={loading:true,title,image,sub:''};remote();mini();sheet('#fern',true)
+  try{await ask('play',args)}catch{film=null;mini();sheet('#fern',false);call('Das hat nicht geklappt.')}
+  hold=0;look(100)}
+
+function look(ms){clearTimeout(timer);timer=setTimeout(poll,ms)}
+async function poll(){
+  if(document.hidden)return
+  try{
+    const s=await get('state')
+    if(seen==null)seen=s.note[0]
+    if(s.note[0]!=seen){seen=s.note[0];if(s.note[1])call(s.note[1])}
+    if(Date.now()>hold){
+      const was=film
+      film=s.playing||s.loading?s:null
+      if(film&&target!=null)film.pos=target
+      if(!film){if(was){sheet('#fern',false);sheet('#spuren',false);refresh()}mini()}
+      else if(!was||['title','sub','loading','paused','intro','next','image'].some(k=>was[k]!=film[k])){remote();mini();if(was&&was.sub!=film.sub)refresh()}
+      else stand()
+    }
+  }catch{}
+  look(film?.loading?600:1000)}
+function refresh(){   // Gesehenes und „Weiterschauen“ nachziehen
+  if(where=='start')views.start(turn).catch(()=>{})
+  else if(where.startsWith('title/')&&shown?.series&&shown.tabs.length)episodes(turn)}
+
+function mini(){
+  $('#mini').hidden=!film
+  if(!film)return
+  $('#mini').innerHTML=`<button class="vorne" data-remote aria-label="Fernbedienung öffnen"><span class="vorschau">${pic(film.image,1)}</span><span><strong>${esc(film.title)}</strong><small>${film.loading?'Startet auf dem Fernseher …':film.paused?'Pause':'Läuft auf dem Fernseher'}</small></span></button>
+    ${film.loading?'':`<button class="pause" data-pause aria-label="${film.paused?'Weiter':'Pause'}">${icon(film.paused?'play':'pause',1)}</button>`}<i></i>`
+  stand()}
+function remote(){
+  if(!film)return
+  const off=film.loading?'disabled':''
+  $('#fern').innerHTML=`<div class="leiste"><button class="rund" data-close aria-label="Schließen">${icon('chevron-down')}</button><span>${film.loading?'Startet …':'Läuft auf dem Fernseher'}</span><button class="rund" data-tv aria-label="Dein Fernseher">${icon('tv')}</button></div>
+  <div class="szene">${pic(film.image,1)}${film.loading?'<span><i class="kreis"></i>Wird auf dem Fernseher geladen</span>':film.paused?`<span>${icon('pause',1)}Pause</span>`:''}</div>
+  <div class="steuer"><div><h1>${esc(film.title)}</h1><span class="meta">${esc(film.sub)||'&nbsp;'}</span></div>
+  <div><input type="range" id="stelle" min="0" max="${film.length||1}" value="${film.pos||0}" aria-label="Stelle im Video" ${off}><div class="zeit"><span id="jetzt"></span><span id="rest"></span></div></div>
+  <div class="gross"><button data-jump="-10" aria-label="10 Sekunden zurück" ${off}>${icon('rotate-ccw')}<b>10</b></button><button class="mitte" data-pause aria-label="${film.paused?'Weiter':'Pause'}" ${off}>${icon(film.paused?'play':'pause',1)}</button><button data-jump="10" aria-label="10 Sekunden vor" ${off}>${icon('rotate-cw')}<b>10</b></button></div>
+  ${film.series?`<div class="zwei"><button class="knopf ${film.intro?'intro':''}" data-intro ${film.intro?'':'disabled'}>${icon('fast-forward')}Intro überspringen</button><button class="knopf" data-next ${film.next?'':'disabled'}>${icon('skip-forward')}Nächste Folge</button></div>`:''}
+  <div class="vier"><button data-do="softer">${icon('volume-1')}Leiser</button><button data-do="louder">${icon('volume-2')}Lauter</button><button data-tracks ${off}>${icon('captions')}Untertitel</button><button data-stop>${icon('square')}Stopp</button></div></div>`
+  stand()}
+function stand(){
+  if(!film)return
+  const part=film.length?film.pos/film.length*100+'%':'0%',r=$('#stelle'),line=$('#mini i')
+  if(line)line.style.width=part
+  if(!r)return
+  if(!r.matches(':active'))r.value=film.pos||0
+  r.style.setProperty('--p',part)
+  $('#jetzt').textContent=film.loading?'':clock(film.pos)
+  $('#rest').textContent=film.loading?'':'−'+clock(film.length-film.pos)}
+function seek(to){   // mehrere Tipper hintereinander werden ein Sprung
+  target=film.pos=Math.min(film.length-5,Math.max(0,to));stand()
+  clearTimeout(seekTimer);seekTimer=setTimeout(async()=>{const value=target;await send({do:'seek',value});setTimeout(()=>{if(target==value)target=null},900)},350)}
+async function tracks(){
+  let d;try{d=await get('tracks')}catch{return call('Das hat nicht geklappt.')}
+  const rows=(name,list,now)=>list.map(([i,n])=>`<button class="wahl" data-pick="${name}" data-value="${i}">${esc(n)}${i==now?icon('check'):''}</button>`).join('')
+  $('#spuren').innerHTML=`<div><div class="leiste"><span>Untertitel und Ton</span><button class="rund" data-shut="#spuren" aria-label="Schließen">${icon('x')}</button></div>
+    <h2>Untertitel</h2>${d.subtitles.length?rows('subtitle',[[-1,'Aus'],...d.subtitles],d.subtitle):'<p class="klein" style="font-size:16px">Dieses Video hat keine Untertitel.</p>'}
+    ${d.audio.length>1?`<h2>Ton</h2>${rows('audio',d.audio,d.track)}`:''}</div>`
+  sheet('#spuren',true)}
+
+function sheet(id,open){$(id).classList.toggle('auf',open);$(id).inert=!open}
+$('#tvblatt').innerHTML=`<div><div class="leiste"><span>Dein Fernseher</span><button class="rund" data-shut="#tvblatt" aria-label="Schließen">${icon('x')}</button></div>
+  <span class="klein">Mit dem Kreuz steuerst du Aska direkt auf dem Fernseher.</span>
+  <div class="kreuz"><button data-do="back" aria-label="Zurück">${icon('undo-2')}</button><button data-do="up" aria-label="Hoch">${icon('chevron-up')}</button><button data-do="home" aria-label="Startseite">${icon('house')}</button>
+  <button data-do="left" aria-label="Links">${icon('chevron-left')}</button><button class="ok" data-do="ok">OK</button><button data-do="right" aria-label="Rechts">${icon('chevron-right')}</button><span></span><button data-do="down" aria-label="Runter">${icon('chevron-down')}</button><span></span></div>
+  <button class="knopf" style="width:100%" data-off>${icon('power')}<span>Ausschalten</span></button></div>`
+
+document.addEventListener('click',e=>{
+  if(e.target.id=='tvblatt'||e.target.id=='spuren')return sheet('#'+e.target.id,false)
+  const b=e.target.closest('button');if(!b)return
+  const d=b.dataset,name=b.closest('.hero')?.querySelector('h1')?.textContent||b.querySelector('strong,b')?.textContent||''
+  if('off'in d){
+    if(b.dataset.off)return b.dataset.off='',b.lastChild.textContent='Ausschalten',sheet('#tvblatt',false),send({do:'off'})
+    b.dataset.off='1';b.lastChild.textContent='Noch einmal tippen zum Ausschalten'
+    return setTimeout(()=>{b.dataset.off='';b.lastChild.textContent='Ausschalten'},4000)}
+  if('go'in d)go(d.go)
+  else if('title'in d)go('title/'+d.title)
+  else if('back'in d)history.length>1?history.back():go('start')
+  else if('again'in d)open()
+  else if('play'in d){const x=lists.start?.going.find(g=>g.key==d.play)||lists.start?.hero;play({key:d.play},x?.title||name,x?.image)}
+  else if('main'in d)play({key:shown.key,source:shown.source},shown.title,shown.image)
+  else if('episode'in d)play({key:shown.key,source:shown.source,tab:shown.tab,episode:+d.episode},shown.title,shown.image)
+  else if('genre'in d){const l=lists[where];if(l.genre!=d.genre){Object.assign(l,{genre:d.genre,items:[],next:0,keys:new Set,busy:false});open()}}
+  else if('source'in d){shown.source=+d.source;$('#anbieter .an').classList.remove('an');b.classList.add('an')
+    if(shown.series)seasons(turn);else{shown.going='';$('[data-main]').innerHTML=icon('play',1)+'Auf TV abspielen'}}
+  else if('tab'in d){shown.tab=+d.tab;episodes(turn)}
+  else if('fav'in d){shown.fav=!shown.fav;b.innerHTML=icon('heart',shown.fav);b.setAttribute('aria-pressed',shown.fav);send({do:'fav',key:shown.key})}
+  else if('remote'in d)sheet('#fern',true)
+  else if('close'in d)sheet('#fern',false)
+  else if('tv'in d)sheet('#tvblatt',true)
+  else if('shut'in d)sheet(d.shut,false)
+  else if('do'in d)send({do:d.do})
+  else if(film){
+    if('pause'in d){film.paused=!film.paused;remote();mini();hold=Date.now()+700;send({do:'pause',value:film.paused})}
+    else if('jump'in d)seek((target??film.pos)+ +d.jump)
+    else if('intro'in d){film.intro=false;remote();hold=Date.now()+700;send({do:'intro'})}
+    else if('next'in d){film={...film,loading:true};remote();mini();hold=Date.now()+1500;send({do:'next'})}
+    else if('stop'in d){film=null;mini();sheet('#fern',false);hold=Date.now()+1200;send({do:'stop'}).then(()=>setTimeout(refresh,900))}
+    else if('tracks'in d)tracks()
+    else if('pick'in d){sheet('#spuren',false);send({do:d.pick,value:+d.value})}
+  }})
+let typing=0
+document.addEventListener('input',e=>{
+  if(e.target.id=='wort'){word=e.target.value;clearTimeout(typing);typing=setTimeout(hits,250)}
+  if(e.target.id=='stelle'&&film){film.pos=target=+e.target.value;stand()}})
+document.addEventListener('change',e=>{if(e.target.id=='stelle'&&film)seek(+e.target.value)})
+document.addEventListener('keydown',e=>{
+  if(e.key=='Enter'&&e.target.id=='wort')e.target.blur()
+  if(e.key=='Escape')for(const id of['#spuren','#tvblatt','#fern'])if($(id).classList.contains('auf'))return sheet(id,false)})
+document.addEventListener('error',e=>{if(e.target.tagName=='IMG')e.target.remove()},true)
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)look(0)})
+page.addEventListener('scroll',()=>{
+  page.classList.toggle('gescrollt',page.scrollTop>24)
+  if(lists[where]?.next&&page.scrollTop+page.clientHeight*2>page.scrollHeight)more(turn,where)},{passive:true})
+addEventListener('hashchange',open)
+open();poll()
+}
+</script>
+</body>
+</html>

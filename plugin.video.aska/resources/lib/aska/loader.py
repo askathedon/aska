@@ -30,6 +30,14 @@ def rpc(method, **params):
     return data.get('result')
 
 
+touched = 0   # wann zuletzt ein Handy etwas ausgelöst hat
+
+
+def idle():
+    """So viele Sekunden hat niemand etwas gedrückt, weder auf der Fernbedienung noch auf dem Handy."""
+    return min(xbmc.getGlobalIdleTime(), time.time() - touched)
+
+
 def home():
     return xbmcgui.Window(HOME)
 

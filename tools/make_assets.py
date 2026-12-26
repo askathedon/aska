@@ -41,7 +41,7 @@ from PIL import ImageChops
 a = ImageChops.multiply(m.getchannel('A'), mask.getchannel('A')); o = Image.new('RGBA', a.size, (255,)*4); o.putalpha(a); o.save(f'{M}/poster_shade.png')
 Image.new('RGBA', (64, 64), (255,)*4).save(f'{M}/white.png')
 
-icons = 'search house clapperboard tv sparkles heart settings power play info plus check rotate-ccw layers history star space delete x list film palette refresh-cw trash-2 puzzle folder chevron-right chevron-down circle-check moon log-out'.split()
+icons = 'search house clapperboard tv sparkles heart settings power play info plus check rotate-ccw layers history star space delete x list film palette refresh-cw trash-2 puzzle folder chevron-right chevron-down circle-check moon log-out smartphone'.split()
 fill = {'play', 'star'}
 svgs = {}
 for i in icons:

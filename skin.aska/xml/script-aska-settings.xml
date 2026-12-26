@@ -46,7 +46,7 @@
 				<left>158</left>
 				<top>170</top>
 				<width>440</width>
-				<height>640</height>
+				<height>720</height>
 				<onleft>9000</onleft>
 				<onright condition="String.IsEqual(Container(800).ListItem.Property(id),sources)">810</onright>
 				<onright>800</onright>

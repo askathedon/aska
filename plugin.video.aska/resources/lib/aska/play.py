@@ -167,6 +167,24 @@ def following():
     return follow(store.read('now', {}))
 
 
+def direct(entry, own, item=None, queue=None, resume=0, free=lambda: True):
+    """Vom Handy gestartet: ohne Nachfrage auf dem Fernseher, der erste Link des Anbieters, der geht."""
+    start = item or own
+    target = first(start['path'], start['dir'])
+    if not target:
+        return other(describe(entry, {'path': start['path']}, own, item, queue, resume), free)
+    return free() and _start(entry, target, own, item, queue, resume)
+
+
+def resume(entry, saved, free=lambda: True):
+    """Weiterschauen vom Handy"""
+    own = _own(entry, saved.get('source', ''))
+    target = first(saved['path'], saved.get('dir', False), (), saved.get('label', ''), saved.get('folder', ''), saved.get('label', ''))
+    if not target:
+        return other(describe(entry, saved, own, saved.get('episode'), saved.get('queue'), saved['pos']), free)
+    return free() and _start(entry, target, own, saved.get('episode'), saved.get('queue'), saved['pos'])
+
+
 def carry_on(key):
     """Weiterschauen direkt aus der Reihe."""
     saved = store.progress(key)

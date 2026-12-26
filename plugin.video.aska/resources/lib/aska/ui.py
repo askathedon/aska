@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import finder, health, items, library, lists, loader, seasons, store
+from . import finder, health, items, library, lists, loader, remote, seasons, store
 from . import titles as T
 
 BACK = (9, 10, 92, 216, 247, 257, 275, 61467, 61448)
@@ -505,6 +505,60 @@ class Search(Window):
                 self.close()
 
 
+class Phone(xbmcgui.WindowXMLDialog):
+    """QR-Code, mit dem sich ein Handy verbindet"""
+    closed = False
+
+    def onInit(self):
+        self.show_code(remote.enable())
+
+    def show_code(self, token):
+        host, port = remote.own_address(), ''
+        for _ in range(40):   # der Dienst sieht jede Sekunde nach, ob er den Server starten soll
+            port = loader.home().getProperty('aska.phone')
+            if port.endswith(token[:4]):
+                break
+            xbmc.sleep(150)
+        if not host or not port.endswith(token[:4]):
+            self.setProperty('address', 'Der Fernseher ist gerade in keinem Netz.' if not host else 'Das startet gerade nicht. Öffne Kodi neu.')
+            return
+        port = port.split(' ')[0]
+        self.setProperty('address', 'Adresse: %s:%s' % (host, port))
+        self.setProperty('code', remote.qr_image('http://%s:%s/%s/' % (host, port, token)))
+        threading.Thread(target=self.wait, daemon=True).start()
+
+    def wait(self):
+        """Sobald ein Handy die Seite öffnet, verschwindet der Code von selbst."""
+        home, monitor = loader.home(), xbmc.Monitor()
+        before = home.getProperty('aska.phone.seen')
+        while not self.closed and not monitor.waitForAbort(.5):
+            if home.getProperty('aska.phone.seen') != before:
+                xbmcgui.Dialog().notification('Aska', 'Handy verbunden', xbmcgui.NOTIFICATION_INFO, 3000)
+                return self.close()
+
+    def close(self):
+        self.closed = True
+        super().close()
+
+    def onAction(self, action):
+        if action.getId() in BACK:
+            self.close()
+
+    def onClick(self, control):
+        if control == 600:
+            self.close()
+        elif control == 601 and xbmcgui.Dialog().yesno('Handys abmelden', 'Kein Handy kann den Fernseher dann noch steuern, bis du „Handy verbinden“ wieder öffnest.',
+                                                       nolabel='Abbrechen', yeslabel='Abmelden'):
+            remote.disable()
+            self.close()
+
+
+def phone():
+    dialog = Phone('script-aska-phone.xml', store.addon_path(), 'Default', '1080i')
+    dialog.doModal()
+    del dialog
+
+
 def number(n):
     return '{:,}'.format(n).replace(',', '.')
 
@@ -568,6 +622,9 @@ class Settings(Window):
          'Hat ein Add-on eine eigene Suche, zum Beispiel eine „Global Search“, sucht Aska dort im Hintergrund mit. '
          'Tippe in der Suche einen Titel ein und drücke auf „Suchen“.[CR][CR]Bei deinen Quellen verbindet Aska die Suche '
          'von selbst. Drücke OK, um Such-Add-ons hinzuzufügen oder zu entfernen.'),
+        ('phone', 'Handy verbinden', 'smartphone',
+         'Bediene Aska mit deinem Handy: stöbern, suchen, auf dem Fernseher starten, Pause und spulen. '
+         'Drücke OK und halte die Kamera auf den Code.[CR][CR]Es funktioniert nur im eigenen WLAN und solange Kodi offen ist.'),
         ('reload', 'Inhalte neu laden', 'refresh-cw',
          'Liest alle Quellen komplett neu ein. Aska sieht sonst einmal am Tag nach Neuem und liest einmal im Monat alles.'),
         ('history', 'Verlauf löschen', 'history',
@@ -663,6 +720,8 @@ class Settings(Window):
                 self.focus(810)
             elif key == 'finders':
                 setup.edit_finders()
+            elif key == 'phone':
+                phone()
             elif key == 'reload':
                 loader.request_refresh(True)
                 xbmcgui.Dialog().notification('Aska', 'Inhalte werden neu geladen …', xbmcgui.NOTIFICATION_INFO, 3000)

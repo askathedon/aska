@@ -346,7 +346,7 @@ def shift(inner):
     return group(inner, extra='<animation effect="slide" end="212,0" time="220" tween="cubic" easing="out" condition="ControlGroup(9000).HasFocus">Conditional</animation>')
 
 
-def window(name, default, inner, head='', always='', dialog=False, bg=True):
+def window(name, default, inner, head='', always='', dialog=False, bg=True, folder=X):
     base = '' if dialog else '<backgroundcolor>aska_bg</backgroundcolor>'
     video = '' if dialog else ('<control type="videowindow"><left>0</left><top>0</top><width>1920</width><height>1080</height><visible>Player.HasVideo</visible></control>'
                                + img(-40, -40, 2000, 1160, 'aska/white.png', 'D00A0B1A', vis='Player.HasVideo') + img(-40, -40, 2000, 1160, 'aska/white.png', 'aska_bg', vis='!Player.HasVideo'))
@@ -354,7 +354,7 @@ def window(name, default, inner, head='', always='', dialog=False, bg=True):
            f'<defaultcontrol always="{"true" if always else "false"}">{always or default}</defaultcontrol>{base}{head}<controls>{video}{inner}</controls></window>\n')
     import xml.dom.minidom as d
     text = d.parseString(xml).toprettyxml(indent='\t', encoding='UTF-8').decode()
-    with open(os.path.join(X, name), 'w', encoding='utf-8') as fh: fh.write(text)
+    with open(os.path.join(folder, name), 'w', encoding='utf-8') as fh: fh.write(text)
 
 
 W = lambda n: f'Window.Property({n})'
@@ -416,6 +416,21 @@ def build_source():
            + '<control type="list" id="600"><left>392</left><top>158</top><width>804</width><height>360</height>' + moves('noop', 'noop', 600, 600)
            + f'<orientation>vertical</orientation><scrolltime>200</scrolltime><itemlayout width="804" height="72">{one(False)}</itemlayout><focusedlayout width="804" height="72">{one(True)}</focusedlayout></control>')
     window('script-aska-source.xml', 600, img(-40, -40, 2000, 1160, 'aska/white.png', 'CC05060F') + group(box, 340, 260, 1240, 560), dialog=True)
+
+
+def build_phone():
+    """Liegt im Helfer statt im Skin: So geht es auch, bevor der Skin erneuert ist."""
+    steps = (('Handy und Fernseher müssen im selben WLAN sein.', 'Bekommt der Fernseher sein Internet vom Handy, passt es schon.'),
+             ('Halte die Kamera auf den Code und tippe auf den Link.', '$INFO[%s]' % W('address')),
+             ('Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.', 'Dann liegt Aska wie eine App auf deinem Handy.'))
+    text = ''.join(img(0, y, 52, 52, 'aska/pill.png', 'aska_violet') + label(0, y, 52, 52, f'$NUMBER[{n + 1}]', 'aska_button', 'aska_text', 'center')
+                   + label(76, y - 6, 700, 40, a, 'aska_button') + label(76, y + 34, 700, 36, b, 'aska_info', 'aska_dim') for n, (y, (a, b)) in enumerate(zip((0, 98, 196), steps)))
+    box = (img(0, 0, 1400, 620, 'aska/r24.png', 'aska_dialog', '26') + img(60, 90, 440, 440, 'aska/r16.png', 'FFFFFFFF', '18') + img(70, 100, 420, 420, f'$INFO[{W("code")}]')
+           + label(560, 82, 780, 60, 'Aska auf dem Handy', 'aska_dialog') + group(text, 560, 168, 780, 300)
+           + button(600, 560, 200, 'Fertig', 'aska/icons/check.png', moves('noop', 601, 'noop', 'noop'), y=462)
+           + button(601, 776, 360, 'Handys abmelden', 'aska/icons/log-out.png', moves(600, 'noop', 'noop', 'noop'), y=462))
+    window('script-aska-phone.xml', 600, img(-40, -40, 2000, 1160, 'aska/white.png', 'CC05060F') + group(box, 260, 230, 1400, 620), dialog=True,
+           folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
 
 
 def build_search():
@@ -491,7 +506,7 @@ def build_settings():
                 + group(img(8, 8, 1124, 96, 'aska/outline.png', 'aska_line', '18') + img(40, 41, 30, 30, 'aska/icons/plus.png', 'aska_text') + label(90, 8, 600, 96, '$INFO[ListItem.Label]', 'aska_button'), vis=add) + foc)
     lst = lambda id, x, y, w, h, iw, ih, fn, mv, vis='': (f'<control type="list" id="{id}"><left>{x}</left><top>{y}</top><width>{w}</width><height>{h}</height>{mv}<orientation>vertical</orientation><scrolltime>200</scrolltime>'
         f'<itemlayout width="{iw}" height="{ih}">{fn(False)}</itemlayout><focusedlayout width="{iw}" height="{ih}">{fn(True)}</focusedlayout>' + (f'<visible>{vis}</visible>' if vis else '') + '</control>')
-    inner = (label(158, 46, 600, 84, 'Einstellungen', 'aska_title') + lst(800, 158, 170, 440, 640, 440, 80, left, moves(9000, [(first, 810), 800], 800, 800))
+    inner = (label(158, 46, 600, 84, 'Einstellungen', 'aska_title') + lst(800, 158, 170, 440, 720, 440, 80, left, moves(9000, [(first, 810), 800], 800, 800))
              + group(label(8, 0, 800, 50, 'Quellen', 'aska_dialog') + label(8, 60, 1120, 36, 'Lege fest, welche Add-ons Inhalte liefern und in welchen Bereichen sie erscheinen.', 'aska_info', 'aska_dim')
                      + lst(810, 0, 122, 1140, 812, 1140, 116, src, moves(800, 'noop', 810, 810)), 680, 60, vis=first)
              + group(label(8, 0, 1100, 50, '$INFO[Container(800).ListItem.Label]', 'aska_dialog') + label(8, 76, 1000, 500, '$INFO[Container(800).ListItem.Property(text)]', 'aska_body', 'aska_soft', kind='textbox'), 680, 60, vis='!' + first))
@@ -587,7 +602,7 @@ def build_player():
     return seek
 
 
-build_home(); build_detail(); build_source(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
+build_home(); build_detail(); build_source(); build_phone(); build_search(); build_letters(); build_settings(); build_power(); seek = build_player()
 with open(os.path.join(X, 'Includes_Aska.xml'), 'w') as fh:
     fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<!-- Erzeugt von tools/make_xml.py -->\n<includes>\n\t<variable name="AskaFavIcon">\n'
              '\t\t<value condition="!String.IsEmpty(Window.Property(fav))">aska/icons/heart-fill.png</value>\n\t\t<value>aska/icons/heart.png</value>\n\t</variable>\n\t<include name="AskaSeekBar">' + seek + '</include>\n</includes>\n')

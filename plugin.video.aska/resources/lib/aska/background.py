@@ -7,7 +7,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import crawler, health, intro, keys, lists, loader, play, seasons, speech, store, switch
+from . import crawler, health, intro, keys, lists, loader, play, remote, seasons, speech, store, switch
 
 LOOK = 600           # so oft nachsehen, ob wieder etwas zu lesen ist
 START_WINDOW = 180   # so lange darf ein Add-on brauchen, bis das Video läuft
@@ -82,9 +82,9 @@ class Player(xbmc.Player):
                 threading.Thread(target=self.look_ahead, args=(info,), daemon=True).start()
             if not prepared and info.get('queue') and self.duration and self.duration - self.position < min(AHEAD, self.duration / 3):
                 prepared = True
-                if xbmc.getGlobalIdleTime() + AHEAD < ALONE:
+                if loader.idle() + AHEAD < ALONE:
                     threading.Thread(target=self.prepare, args=(info,), daemon=True).start()
-            if self.ahead and self.duration and self.position > self.duration - 1 and xbmc.getGlobalIdleTime() < ALONE:
+            if self.ahead and self.duration and self.position > self.duration - 1 and loader.idle() < ALONE:
                 play.go_ahead(self.ahead)   # solange das Bild noch steht: So blitzt die Startseite nicht auf
                 self.ahead = None
             xbmc.sleep(150)
@@ -252,9 +252,9 @@ class Player(xbmc.Player):
             return
         if position <= WORKS:
             self.works(info)
-        if ahead and self.free() and xbmc.getGlobalIdleTime() < ALONE:   # früher zu Ende als angegeben
+        if ahead and self.free() and loader.idle() < ALONE:   # früher zu Ende als angegeben
             play.go_ahead(ahead)
-        elif info.get('episode') and xbmc.getGlobalIdleTime() < ALONE:
+        elif info.get('episode') and loader.idle() < ALONE:
             threading.Thread(target=self.follow, args=(info,), daemon=True).start()
 
     def onPlayBackError(self):
@@ -308,8 +308,11 @@ class Player(xbmc.Player):
         except Exception as error:
             loader.log('Nächster Link: %r' % error, xbmc.LOGERROR)
 
-    @staticmethod
-    def silent(text):
+    tell = None   # gibt Meldungen ans Handy weiter
+
+    def silent(self, text):
+        if self.tell:
+            self.tell(text)
         xbmcgui.Dialog().notification('Aska', text, xbmcgui.NOTIFICATION_INFO, 4000, False)
 
     def attend(self, running):
@@ -401,6 +404,7 @@ def main(window):
     me = '%d' % time.time_ns()
     window.setProperty('aska.alive', me)
     monitor, player = Monitor(), Player()
+    phone = remote.Remote(player)
     announce(window)
     threading.Thread(target=switch.check, daemon=True).start()
     intro.tidy()
@@ -438,6 +442,7 @@ def main(window):
         if typing.isdigit() and time.time() - int(typing) > 15:
             window.clearProperty('aska.typing')  # Suche abgebrochen: Tastatur wieder sichtbar machen
         player.tick()
+        phone.tick()
         if reader and reader.is_alive():
             continue
         if monitor.wanted or time.time() - last > LOOK and not player.isPlaying():
@@ -445,4 +450,5 @@ def main(window):
             # Eigener Faden: Das Lesen dauert Minuten, so lange muss diese Schleife weiter aufpassen
             reader = threading.Thread(target=read, args=(window, monitor, me, everything), daemon=True)
             reader.start()
+    phone.stop()
     player.finish(False)

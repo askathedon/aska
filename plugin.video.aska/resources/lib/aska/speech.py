@@ -22,7 +22,7 @@ def _state():
     for player in loader.rpc('Player.GetActivePlayers') or []:
         if player.get('type') == 'video':
             return loader.rpc('Player.GetProperties', playerid=player['playerid'],
-                              properties=['currentaudiostream', 'currentsubtitle', 'subtitleenabled', 'subtitles']) or {}
+                              properties=['currentaudiostream', 'audiostreams', 'currentsubtitle', 'subtitleenabled', 'subtitles']) or {}
     return {}
 
 
@@ -30,10 +30,20 @@ def current(name):
     return (_state().get('current' + name) or {}).get('index', -1)
 
 
-def _label(stream):
+def _label(stream, plain='Untertitel'):
     code = xbmc.convertLanguage(stream.get('language') or '', xbmc.ISO_639_1)
-    name = _NAMES.get(code) or xbmc.convertLanguage(stream.get('language') or '', xbmc.ENGLISH_NAME) or 'Untertitel %d' % (stream['index'] + 1)
+    name = _NAMES.get(code) or xbmc.convertLanguage(stream.get('language') or '', xbmc.ENGLISH_NAME) or '%s %d' % (plain, stream['index'] + 1)
     return name + (' (nur Schilder und Fremdsprache)' if stream.get('isforced') else ' (für Hörgeschädigte)' if stream.get('isimpaired') else '')
+
+
+def tracks():
+    """Untertitel und Tonspuren zur Auswahl auf dem Handy"""
+    state = _state()
+    order = lambda streams: sorted(streams or [], key=lambda s: not _GERMAN.match(s.get('language') or ''))
+    now = (state.get('currentsubtitle') or {}).get('index', -1) if state.get('subtitleenabled') else -1
+    return {'subtitles': [[s['index'], _label(s)] for s in order(state.get('subtitles'))], 'subtitle': now,
+            'audio': [[s['index'], _label(s, 'Ton')] for s in order(state.get('audiostreams'))],
+            'track': (state.get('currentaudiostream') or {}).get('index', -1)}
 
 
 def choose_subtitles():
