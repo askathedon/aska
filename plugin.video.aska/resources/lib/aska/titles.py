@@ -34,6 +34,7 @@ _SKIP = re.compile(r'^\W*(?:suche\w*|search|einstellungen|settings|login|anmelde
                    r'downloads?|tools|update\w*|live\b.*|trailers?)\b', re.I)
 _SEASON = re.compile(r'^\W*(?:(?:staffel|season|folge|episode)\W*\d+|\d+\W*(?:staffel|season|folge|episode)|s\d+\W*e\d+|specials?)\b', re.I)
 
+_PART = re.compile(r'(?<=\S)[\s\-–:|,(\[]+(?:(?:staffel|season)\s*\d+|\d+\.?\s*staffel|s\d+(?:\s*e\d+)?|\d+x\d+)\b.*$', re.I)
 _SEARCH = re.compile(r'\b(\w*suche|suchen|search)\b', re.I)
 _GLOBAL = re.compile(r'\b(global\w*|gesamt\w*|alle[ns]?|all|(?:ü|ue)berall|(?:ü|ue)bergreifend\w*|multi\w*|everywhere)\b', re.I)
 _SEARCH_WORD = re.compile(r'^(?:\w*suchen?|search|find(?:en)?|global\w*|gesamt\w*|alle[ns]?|all|(?:ü|ue)berall|(?:ü|ue)bergreifend\w*|multi\w*|everywhere|'
@@ -85,6 +86,11 @@ def norm(title):
     text = unicodedata.normalize('NFKD', text)
     text = ''.join(c for c in text if not unicodedata.combining(c))
     return re.sub(r'[\W_]+', '', text)
+
+
+def base(title):
+    """Serienname ohne „Staffel 3“ oder „S02E05“ am Ende, zum Vergleichen"""
+    return norm(_PART.sub('', title)) or norm(title) or title
 
 
 def slug(text):

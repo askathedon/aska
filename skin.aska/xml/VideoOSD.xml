@@ -398,8 +398,8 @@
 						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">Seek(-120)</ondown>
 						<ondown condition="System.HasAlarm(aska_runter) + Player.SeekEnabled">AlarmClock(aska_schnell,noop,00:02,silent)</ondown>
 						<ondown condition="!System.HasAlarm(aska_schnell) + !System.HasAlarm(aska_runter)">noop</ondown>
-						<onclick>SetProperty(aska.now.skip,1,home)</onclick>
 						<onclick>Seek($INFO[Window(home).Property(aska.now.intro)])</onclick>
+						<onclick>SetProperty(aska.now.skip,1,home)</onclick>
 						<onclick>Dialog.Close(videoosd)</onclick>
 					</control>
 					<control type="image">

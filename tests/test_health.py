@@ -132,9 +132,9 @@ class Intro(unittest.TestCase):
     def test_learn(self):
         store.write('intros', {})
         self.assertEqual(intro.length('s1'), 0)
-        store.write('intros', {'a1': 85, 'a2': 90})
+        store.write('intros', {'a1': 75, 'a2': 85})
         intro.tidy()
-        self.assertEqual((intro.length('a1'), intro.length('a2')), (0, 90))
+        self.assertEqual((intro.length('a1'), intro.length('a2')), (0, 0))
         store.write('intros', {'a1': 85})
         intro.tidy()                                      # nur einmal
         self.assertEqual(intro.length('a1'), 85)
@@ -143,6 +143,15 @@ class Intro(unittest.TestCase):
         self.assertFalse(early.done(False))
         self.assertTrue(early.done(False, True))         # sofort danach aufgehört
         self.assertEqual(intro.length('s2'), 90)
+        self.assertTrue(early.over)                      # selbst übersprungen: kein Knopf mehr in dieser Folge
+        later = intro.Learner('s2')
+        later.done(False)
+        self.assertFalse(later.over)
+        later.jump(30)
+        later.done(False, True)
+        self.assertFalse(later.over)                     # nur ein Stück vorgespult: Knopf bleibt
+        later.done(True)
+        self.assertTrue(later.over)
 
         def skip(*jumps, button=False):
             one = intro.Learner('s1')
@@ -167,13 +176,29 @@ class Ausblenden(unittest.TestCase):
         store.write('health', {})
         rows = [entry('m1', src('A', 'a')), entry('m2', src('A', 'b'))]
         for e in rows:
-            e['title'] = e['key']
+            e.update(title=e['key'], area='movies', year=0, art={})
         self.assertTrue(store.toggle_hidden(rows[0]))
         self.assertEqual(lists.lively(rows), rows[1:])
-        store.write('history', {k: {'title': {'key': k, 'area': 'movies'}, 'at': 1, 'path': 'x'} for k in ('m1', 'm2')})
+        store.write('history', {k: {'title': {'key': k, 'title': k, 'area': 'movies'}, 'at': 1, 'path': 'x'} for k in ('m1', 'm2')})
         self.assertEqual([r['title']['key'] for r in lists.continue_rows(('movies',))], ['m2'])
         self.assertFalse(store.toggle_hidden(rows[0]))
         self.assertEqual(lists.shown(rows), rows)
+
+
+    def test_unique(self):
+        def one(title, year=0, poster='', area='series'):
+            return {'key': title + str(year), 'title': title, 'year': year, 'area': area, 'art': {'poster': poster}, 'src': []}
+        pick = lambda *rows: [e['key'] for e in lists.unique(list(rows))]
+        long = 'https://%s/t/p/w500/kqjL17yufvn9OVLyXYpvtyrFfak.jpg'
+        self.assertEqual(pick(one('Dark', 2017), one('Dark', 2020), one('Dark'), one('Dark - Staffel 3'), one('Dark S02E05'), one('Dark Matter')), ['Dark2017', 'Dark Matter0'])
+        self.assertEqual(pick(one('Dune', 1984, area='movies'), one('Dune', 2021, area='movies'), one('Dune', 2020, area='movies')), ['Dune1984', 'Dune2021'])
+        self.assertEqual(pick(one('Titan', 0, long % 'a'), one('Titan Final', 0, long % 'b'), one('Anders', 0, long % 'a')), ['Titan0', 'Anders0'])
+        self.assertEqual(pick(one('Saw', 0, 'http://x/no_cover.jpg', 'movies'), one('Saw 2', 0, 'http://x/no_cover.jpg', 'movies')), ['Saw0', 'Saw 20'])
+        self.assertEqual(pick(one('Staffel 9'), one('Season 1'), one('24'), one('1x1')), ['Staffel 90', 'Season 10', '240', '1x10'])
+        store.write('hidden', {})
+        store.toggle_hidden(one('Dark', 2017))                          # der Zwilling rückt nicht nach
+        self.assertEqual([e['key'] for e in lists.lively([one('Dark', 2020), one('Dune')])], ['Dune0'])
+        store.write('hidden', {})
 
 
 if __name__ == '__main__':

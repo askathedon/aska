@@ -2,6 +2,7 @@
 import collections
 import datetime
 import random
+import re
 
 from . import health, library, store
 from . import titles as T
@@ -12,12 +13,38 @@ LIMIT = 60  # je Reihe; alles andere steht unter „Alle von A bis Z“
 def shown(entries):
     """Ohne selbst ausgeblendete Titel"""
     hidden = store.read('hidden', {})
-    return [e for e in entries if e['key'] not in hidden] if hidden else entries
+    return [e for e in entries if store.hidden_id(e) not in hidden] if hidden else entries
 
 
 def lively(entries):
-    """Außerdem ohne Titel, zu denen gerade kein Link funktioniert"""
-    return shown(health.alive(entries))
+    """Außerdem ohne Titel, zu denen gerade kein Link funktioniert, und jeden nur einmal"""
+    return unique(shown(health.alive(entries)))
+
+
+def picture(entry):
+    """Dateiname des Plakats; Platzhalter zählen nicht, die haben viele Titel."""
+    url = entry['art'].get('poster') or ''
+    name = url.split('?')[0].rstrip('/').rsplit('/', 1)[-1]
+    if re.search(r'no.?(?:cover|image|poster|pic)|default|placeholder|missing|dummy|blank', url, re.I):
+        return ''
+    return name if len(name) > 20 else url
+
+
+def unique(entries):
+    """Schreibt ein Add-on Jahr oder Staffel anders, steht derselbe Titel mehrfach in der Sammlung. In einer Reihe reicht einer."""
+    names, pictures, out = {}, {}, []
+    for entry in entries:
+        name, image, year = T.base(entry['title']), picture(entry), entry['year']
+        rows = names.setdefault((entry['area'], name), [])
+        if any(entry['area'].endswith('series') or not year or not y or abs(y - year) < 2 for y in rows):
+            continue
+        twins = pictures.setdefault(image, []) if image else []
+        if any(name.startswith(other) or other.startswith(name) for other in twins):
+            continue
+        rows.append(year)
+        twins.append(name)
+        out.append(entry)
+    return out
 
 
 def runtime(seconds):
@@ -101,6 +128,7 @@ def shelf(area, name, genre):
         known = {e['key'] for e in rows}
         rows += [e for e in lively(library.page(area, genre, order='pos' if name == 'new' else 'top', limit=LIMIT))
                  if e['key'] not in known and (name == 'new' or e['rating'])]
+        rows = unique(rows)
     return rows
 
 
@@ -129,7 +157,7 @@ def get(name, area='', genre='', index=0):
 
 
 def unfinished():
-    return [r for r in store.read('history', {}).values() if not r.get('done') and r.get('path') and not store.is_hidden(r['title']['key'])]
+    return [r for r in store.read('history', {}).values() if not r.get('done') and r.get('path') and not store.is_hidden(r['title'])]
 
 
 def continue_rows(areas=None):

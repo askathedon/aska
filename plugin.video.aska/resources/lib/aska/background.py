@@ -24,6 +24,7 @@ class Player(xbmc.Player):
         super().__init__()
         self.play_info = None
         self.position = self.duration = 0
+        self.over = None   # Folge, deren Intro schon übersprungen ist
         self.learner, self.own = None, 0   # own: so viele Sprünge macht Aska gleich selbst
         self.begun = 0   # Startzeit des letzten Versuchs, der ein Bild brachte
 
@@ -40,6 +41,8 @@ class Player(xbmc.Player):
         self.begun = info['at']
         self.play_info, self.position, self.duration = info, 0, 0
         self.learner, self.own = intro.Learner(info['key']) if info.get('episode') else None, 0
+        if self.learner:   # dieselbe Folge fortgesetzt: der Knopf bleibt weg
+            self.learner.over = info.get('resume', 0) > 5 and self.over == (info['key'], info['episode'].get('id'))
         self.announce(info)
         self.german()
         threading.Thread(target=self.watch, args=(info,), daemon=True).start()
@@ -82,16 +85,19 @@ class Player(xbmc.Player):
     def opening(self, info):
         """„Intro überspringen“: Der Skin springt um so viele Sekunden, wie in aska.now.intro stehen."""
         window = loader.home()
-        seconds = intro.length(info['key']) if self.learner and self.position < INTRO < self.duration else 0
-        text = str(seconds or '')
-        if window.getProperty('aska.now.intro') != text:
-            window.setProperty('aska.now.intro', text)
-        if self.learner:
+        learner = self.learner
+        if learner:
             pressed = bool(window.getProperty('aska.now.skip'))
             if pressed:
                 window.clearProperty('aska.now.skip')
-            if self.learner.done(pressed):
+            if learner.done(pressed):
                 loader.log('Intro dieser Serie: %d Sekunden' % intro.length(info['key']))
+            if learner.over:
+                self.over = (info['key'], info['episode'].get('id'))
+        seconds = intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
+        text = str(seconds or '')
+        if window.getProperty('aska.now.intro') != text:
+            window.setProperty('aska.now.intro', text)
 
     def onPlayBackSeek(self, at, offset):
         if self.own:

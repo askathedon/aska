@@ -200,7 +200,7 @@ class Detail(Window):
         self.setProperty('play', label)
         self.setProperty('going', '1' if going and saved.get('pos') else '')
         self.setProperty('fav', '1' if store.is_fav(self.entry['key']) else '')
-        hidden = store.is_hidden(self.entry['key'])
+        hidden = store.is_hidden(self.entry)
         self.setProperty('hide', 'Einblenden' if hidden else 'Ausblenden')
         self.setProperty('hideicon', 'aska/icons/%s.png' % ('plus' if hidden else 'x'))
         self.setProperty('source', self.entry['src'][self.source]['name'])

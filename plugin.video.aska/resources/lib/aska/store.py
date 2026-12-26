@@ -80,19 +80,24 @@ def toggle_fav(entry):
     return entry['key'] in favs
 
 
-def is_hidden(key):
-    return key in read('hidden', {})
+def hidden_id(entry):
+    """Serien am Namen: Sonst rückt derselbe Titel mit anderem Jahr nach, wenn man ihn ausblendet."""
+    return '%s|%s' % (entry['area'], T.base(entry['title'])) if entry['area'].endswith('series') else entry['key']
+
+
+def is_hidden(entry):
+    return hidden_id(entry) in read('hidden', {})
 
 
 def toggle_hidden(entry):
     """Selbst ausgeblendete Titel: nur noch über die Suche zu finden."""
-    hidden = dict(read('hidden', {}))
-    if entry['key'] in hidden:
-        del hidden[entry['key']]
+    hidden, own = dict(read('hidden', {})), hidden_id(entry)
+    if own in hidden:
+        del hidden[own]
     else:
-        hidden[entry['key']] = {'title': entry['title'], 'at': time.time()}
+        hidden[own] = {'title': entry['title'], 'at': time.time()}
     write('hidden', hidden)
-    return entry['key'] in hidden
+    return own in hidden
 
 
 def progress(key):
