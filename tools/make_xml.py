@@ -413,8 +413,14 @@ def build_detail():
             + label(x, 292, 900, 120, f'$INFO[{W("plot")}]', 'aska_body', 'aska_soft', kind='textbox', extra='<autoscroll delay="6000" time="2500" repeat="8000">true</autoscroll>')
             + label(x, 424, 1100, 34, f'$INFO[{W("cast")},[COLOR=aska_text]Besetzung[/COLOR]   ]', 'aska_info', 'aska_dim'))
     msg = (label(x, 700, 900, 40, 'Folgen werden geladen …', 'aska_body', 'aska_dim', vis=on('busy') + ' + ' + on('series')) + label(1100, 494, 600, 40, 'Links werden geladen …', 'aska_info', 'aska_dim', vis=on('busy') + ' + ' + on('film')) + label(x, 700, 1300, 40, 'Dieser Anbieter liefert hier keine Folgen. Versuche einen anderen.', 'aska_body', 'aska_dim', vis=f'{on("empty")} + {off("busy")} + {on("series")}') + label(1100, 494, 700, 40, 'Dieser Anbieter hat hier kein Video.', 'aska_info', 'aska_dim', vis=f'{on("empty")} + {off("busy")} + {on("film")}'))
-    window('script-aska-detail.xml', 201, shift(backdrop(f'$INFO[{W("fanart")}]', deep) + group(info + acts + tabs + eps + films + msg + sim, extra=slide))
+    # Ladebild beim Weiterschauen: verdeckt die ganze Seite, bis das Video läuft
+    cover = group(img(-40, -40, 2000, 1160, 'aska/white.png', 'aska_bg') + backdrop(f'$INFO[{W("fanart")}]')
+                  + label(x - 2, 440, 1500, 104, f'$INFO[{W("title")}]', 'aska_hero') + label(x, 560, 1100, 40, f'$INFO[{W("starting")}]', 'aska_body', 'aska_soft')
+                  + '<control type="button" id="290"><left>0</left><top>0</top><width>1</width><height>1</height><texturefocus/><texturenofocus/><onclick>noop</onclick></control>', vis=on('starting'))
+    page = (shift(backdrop(f'$INFO[{W("fanart")}]', deep) + group(info + acts + tabs + eps + films + msg + sim, extra=slide))
            + nav(200, 'none'))
+    window('script-aska-detail.xml', 201, page)
+    window('script-aska-weiter.xml', 201, page + cover, folder=os.path.join(HELPER, '1080i'))   # liegt im Helfer: So bleibt der Skin, wie er ist
 
 
 def build_source():

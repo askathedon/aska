@@ -27,6 +27,8 @@ def _start(*args, **more):
 
 
 def _launch(info):
+    loader.home().clearProperty('aska.left')
+    loader.home().clearProperty('aska.stop')
     loader.home().setProperty('aska.play', json.dumps(info))
     # 'noresume': Aska springt selbst an die gemerkte Stelle, sonst fragt Kodi zusätzlich nach
     xbmc.executebuiltin('PlayMedia("%s",noresume)' % info['path'].replace('"', '%22'))
@@ -156,9 +158,18 @@ def follow(info, free=lambda: True):
     return free() and _start(entry, target, own, queue[0], queue[1:])
 
 
+def cancel():
+    """Bricht einen Start ab. Kodi holt das Video trotzdem noch, background.Player hält es dann gleich an."""
+    home = loader.home()
+    if home.getProperty('aska.play'):
+        home.clearProperty('aska.play')
+        home.setProperty('aska.stop', str(time.time()))
+
+
 def go_ahead(info):
     """Startet die vorbereitete Folge. Sie wartet schon fertig in Kodis Wiedergabeliste."""
     loader.home().clearProperty('aska.ahead.ready')
+    loader.home().clearProperty('aska.left')
     loader.home().setProperty('aska.play', json.dumps(dict(info, at=time.time())))
     xbmc.Player().play(xbmc.PlayList(xbmc.PLAYLIST_VIDEO), startpos=0)   # wechselt, ohne das laufende Video vorher zu beenden
     return True
@@ -210,40 +221,20 @@ def resume(entry, saved, free=lambda: True):
 
 
 def carry_on(key):
-    """Weiterschauen direkt aus der Reihe."""
+    """Weiterschauen direkt aus der Reihe. -> True, wenn etwas startet"""
     saved = store.progress(key)
     if not saved or not saved.get('path'):
         return False
     entry = store.title(key) or saved['title']
     if saved.get('episode'):
+        if saved.get('dir') and not links(saved['path']):   # dieser Anbieter hat die Folge gerade nicht
+            if other(describe(entry, saved, _own(entry, saved.get('source', '')), saved['episode'], saved.get('queue'), saved['pos'])):
+                return True
+            xbmcgui.Dialog().notification('Aska', 'Dazu funktioniert gerade kein Link.', xbmcgui.NOTIFICATION_INFO, 4000, False)
+            return False
         target = resolve(entry, saved['path'], saved.get('dir', False), saved.get('folder', ''), saved.get('label', ''))
         return bool(target) and _start(entry, target, _own(entry, saved.get('source', '')), saved['episode'], saved.get('queue'), saved['pos'])
     return movie(entry, resume=True)
-
-
-def left(key):
-    """Wartet, bis das Video aus „Weiterschauen“ verlassen wird. -> True, wenn jetzt die Seite der Serie kommen soll.
-    Nie zwischen zwei Folgen: Ein Fenster, das genau dann aufgeht, bliebe unsichtbar hängen."""
-    home, monitor, mine = loader.home(), xbmc.Monitor(), '%s %s' % (key, time.time())
-    see = xbmc.getCondVisibility
-    home.setProperty('aska.return', mine)
-    seen, idle, calm = False, 0, 0
-    while not monitor.waitForAbort(.2):
-        if home.getProperty('aska.return') != mine:   # inzwischen wurde etwas anderes gestartet
-            return False
-        if see('Window.IsActive(fullscreenvideo)'):
-            seen, idle, calm = True, 0, 0
-            continue
-        idle += .2
-        if idle > START or home.getProperty('aska.busy'):   # kein Video mehr, oder es geht schon woanders weiter
-            return False
-        waiting = home.getProperty('aska.play')
-        calm = calm + .2 if see('Player.HasVideo') and not waiting else 0   # läuft im Hintergrund weiter
-        gone = home.getProperty('aska.left') and not see('Player.HasVideo') and not waiting
-        if seen and see('Window.IsActive(home)') and (gone or calm >= 1):
-            home.clearProperty('aska.return')
-            return store.read('now', {}).get('key', key) == key
-    return False
 
 
 def other(info, free=lambda: True):

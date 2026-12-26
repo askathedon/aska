@@ -9,6 +9,7 @@ import xbmcgui
 from . import finder, health, items, library, lists, loader, marks, remote, seasons, store
 from . import titles as T
 
+COVER = 290   # hält die Auswahl, solange das Ladebild steht
 BACK = (9, 10, 92, 216, 247, 257, 275, 61467, 61448)
 NAV = {9001: 'search', 9002: 'start', 9003: 'movies', 9004: 'series', 9005: 'anime', 9006: 'favs',
        9007: 'settings', 9008: 'power'}
@@ -96,9 +97,9 @@ def pick(entry, text, rows):
 
 
 class Detail(Window):
-    after = False   # kommt direkt nach einem Video
-
-    def setup(self, entry):
+    def setup(self, entry, going=False):
+        """going: gleich weiterschauen. Statt der Seite steht dann ein Ladebild da, bis das Video läuft. Beim Rausgehen ist die Seite schon da."""
+        self.going, self.cover, self.closed = going, False, False
         entry = dict(entry, src=health.usable(entry['src']))   # ausgefallene Anbieter gar nicht erst zeigen
         self.entry, self.other, self.ready = entry, '', False
         self.is_series = entry['area'] in ('series', 'anime_series') and entry['src'][0]['dir']
@@ -110,7 +111,11 @@ class Detail(Window):
 
     # Aufbau ------------------------------------------------------------------------------
     def onInit(self):
+        if self.cover:   # das Video war gleich wieder weg: accompany entscheidet
+            return
         if self.ready:  # zurück aus der Wiedergabe
+            if self.getFocusId() in (0, COVER):
+                self.focus(201)
             xbmc.sleep(300)
             self.update_buttons()
             if self.is_series and self.tabs:
@@ -129,18 +134,60 @@ class Detail(Window):
                             ('series', '1' if self.is_series else ''),
                             ('many', '1' if len(entry['src']) > 1 else '')):
             self.setProperty(name, str(value))
+        if self.going:
+            self.start()
+        else:
+            self.present()
+
+    def present(self):
+        self.setProperty('starting', '')
         self.update_buttons()
         self.focus(201)
-        rows = [items.title_item(e) for e in lists.similar(entry)]
+        rows = [items.title_item(e) for e in lists.similar(self.entry)]
         self.setProperty('similar', '1' if rows else '')
         self.fill(500, rows)
         if self.is_series:
             self.load_source()
         else:
             self.vendors()
-        if self.after:   # die letzte Stelle wird gerade erst gespeichert
-            xbmc.sleep(400)
-            self.update_buttons()
+
+    def start(self):
+        """Aus „Weiterschauen“: sofort die Folge"""
+        from . import play
+        self.going, self.cover = False, True
+        code = lists.episode_code((store.progress(self.entry['key']) or {}).get('episode') or {})
+        self.setProperty('starting', '%s wird geladen …' % code if code else 'Wird geladen …')
+        self.focus(COVER)
+        if play.carry_on(self.entry['key']):
+            threading.Thread(target=self.accompany, args=(play.START,), daemon=True).start()
+        else:
+            self.close()
+
+    def accompany(self, longest):
+        """Nimmt das Ladebild weg, sobald das Video davor liegt. Startet keines, geht es zurück zum Start."""
+        home, monitor, see = loader.home(), xbmc.Monitor(), xbmc.getCondVisibility
+        ran = idle = 0
+        while ran < 5:
+            if monitor.waitForAbort(.2) or self.closed:
+                return
+            if see('Window.IsActive(fullscreenvideo)'):
+                ran, idle = ran + .2, 0
+                continue
+            left, idle = home.getProperty('aska.left'), idle + .2
+            if left == 'fail' or idle > longest:
+                self.close()
+                return
+            if left and not home.getProperty('aska.play') and not see('Player.HasVideo'):   # gleich wieder verlassen
+                break
+        self.cover = False
+        self.present()
+
+    def close(self):
+        if self.cover and not self.closed:   # „Zurück“ beim Laden: Das Video soll nicht später doch noch aufgehen
+            from . import play
+            play.cancel()
+        self.closed = True
+        super().close()
 
     # Anbieter und Links bei Filmen -------------------------------------------------------
     def vendors(self):
@@ -304,7 +351,7 @@ class Detail(Window):
     # Bedienung ---------------------------------------------------------------------------
     def onAction(self, action):
         super().onAction(action)
-        if self.is_series:   # wer kurz auf einer Folge stehen bleibt, startet sie wohl gleich
+        if self.is_series and not self.cover:   # wer kurz auf einer Folge stehen bleibt, startet sie wohl gleich
             self.steps += 1
             timer = threading.Timer(1, self.warm, (self.steps,))
             timer.daemon = True
@@ -324,6 +371,8 @@ class Detail(Window):
 
     def clicked(self, control):
         from . import play
+        if self.cover:
+            return
         saved = store.progress(self.entry['key']) or {}
         going = bool(saved.get('path')) and not saved.get('done')
         if control == 201:
@@ -848,16 +897,16 @@ def _open(cls, xml):
     return cls('script-aska-%s.xml' % xml, store.addon_path(), 'Default', '1080i')
 
 
-def detail(key, after=False):
-    """Zeigt einen Titel (after: gleich nach dem Video), auch weiter zu ähnlichen Titeln und zurück. -> gewählter Menüpunkt"""
+def detail(key, going=False):
+    """Zeigt einen Titel (going: und schaut gleich weiter), auch weiter zu ähnlichen Titeln und zurück. -> gewählter Menüpunkt"""
     trail = [key]
     while trail:
         entry = store.title(trail[-1])
         if not entry:
             xbmcgui.Dialog().notification('Aska', 'Dieser Titel ist nicht mehr verfügbar.', xbmcgui.NOTIFICATION_WARNING)
             return ''
-        window = _open(Detail, 'detail').setup(entry)
-        window.after, after = after, False
+        window = _open(Detail, 'weiter' if going else 'detail').setup(entry, going)
+        going = False
         window.doModal()
         target, other = window.target, window.other
         del window

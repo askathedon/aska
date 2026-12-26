@@ -9,7 +9,7 @@ from . import loader, store
 from . import titles as T
 
 LINES = 60    # so viele Zeilen einer Auswahl liest Aska höchstens
-TRUST = 180   # läuft ein Video so lange, war der gemerkte Anbieter richtig
+TRUST = 8     # läuft ein Video so lange, war der gemerkte Anbieter richtig. Wer früher abbricht, wird beim nächsten Mal gefragt
 OPEN = 'Window.IsActive(selectdialog)'
 _EXTRA = re.compile(r'\b(?:\d{3,4}\s?[pi]|\d+(?:[.,]\d+)?\s?[gm]i?b|[48]k|uhd|fhd|full\s?hd|hd|sd|hdr)\b')
 

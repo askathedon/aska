@@ -33,13 +33,33 @@ class Player(xbmc.Player):
         self.learner, self.own = None, 0   # own: so viele Sprünge macht Aska gleich selbst
         self.ahead = None   # die vorbereitete nächste Folge
         self.asked = asking.Watcher()
+        self.landing = 0   # hier ging es nach dem Intro weiter
         self.early, self.jumped = marks.early(), None   # jumped: Sprung über das Intro, der noch nicht notiert ist
         self.marks, self.spot = {}, None   # Zeiten dieser Folge aus der Datenbank, spot: Intro von, bis
         self.leaving = None   # läuft noch, soll aber der nächsten Folge Platz machen
         self.begun = 0   # Startzeit des letzten Versuchs, der ein Bild brachte
 
+    @staticmethod
+    def hush():
+        """Fragt das Add-on nach dem Abbruch noch nach dem Anbieter, gehört die Frage gleich wieder weg."""
+        home = loader.home()
+        since = home.getProperty('aska.stop')
+        if since and time.time() - float(since) < 60 and not home.getProperty('aska.busy') and xbmc.getCondVisibility(asking.OPEN):
+            loader.rpc('Input.Back')
+
+    def unwanted(self):
+        """Der Start wurde beim Laden abgebrochen, siehe play.cancel"""
+        since = loader.home().getProperty('aska.stop')
+        loader.home().clearProperty('aska.stop')
+        if not since or time.time() - float(since) > 60 or loader.home().getProperty('aska.play'):
+            return False
+        self.stop()
+        return True
+
     def onAVStarted(self):
         self.finish(False)
+        if self.unwanted():
+            return
         window = loader.home()
         raw = window.getProperty('aska.play')
         window.clearProperty('aska.play')
@@ -55,7 +75,7 @@ class Player(xbmc.Player):
         self.learner, self.own = intro.Learner(info['key']) if info.get('episode') else None, 0
         if self.learner:   # dieselbe Folge fortgesetzt: der Knopf bleibt weg
             self.learner.over = info.get('resume', 0) > 5 and self.over == (info['key'], info['episode'].get('id'))
-        self.early, self.jumped = marks.early(), None
+        self.early, self.jumped, self.landing = marks.early(), None, 0
         self.marks, self.spot = {}, None
         self.announce(info)
         if info.get('episode'):
@@ -87,9 +107,8 @@ class Player(xbmc.Player):
                     break
             self.tick()
             self.opening(info)
-            if self.jumped and time.time() - self.jumped[2] > 1.5 and not xbmc.getCondVisibility('Player.Caching | Player.Seeking'):
-                marks.landed(*self.jumped[:2], self.position)
-                self.jumped = None
+            if self.jumped:
+                self.arrive()
             ending.look()
             beginning.look()
             if not trusted and self.position - info.get('resume', 0) > asking.TRUST:
@@ -139,7 +158,7 @@ class Player(xbmc.Player):
             if exact:   # die Stelle steht fest, zu lernen gibt es nichts
                 learner.over, self.own, go = True, 1, False
                 target = max(self.position, self.spot[1] - self.early)
-                self.jumped = self.position, target, time.time()
+                self.jumped = self.position, target, time.time(), 0
                 self.leap(target - self.getTime())
                 pressed = False
             if go:
@@ -151,11 +170,34 @@ class Player(xbmc.Player):
                 self.leap(intro.length(info['key']))
             if learner.over:
                 self.over = (info['key'], info['episode'].get('id'))
-        inside = self.spot and learner and self.spot[0] - .5 <= self.position < self.spot[1] - self.early - 3
+        inside = self.inside()
         seconds = round(self.spot[1] - self.spot[0]) if inside else intro.length(info['key']) if learner and not learner.over and self.position < INTRO < self.duration else 0
         text = str(seconds or '')
         if window.getProperty('aska.now.intro') != text:
             window.setProperty('aska.now.intro', text)
+
+    def arrive(self):
+        """Nach dem Sprung über das Intro: Manche Streams rasten erst an der nächsten festen Stelle ein, oft Sekunden später.
+
+        Liegt sie hinter dem Intro, geht es auf die Stelle davor zurück."""
+        before, target, since, tries = self.jumped
+        if time.time() - since < 1.2 or xbmc.getCondVisibility('Player.Caching | Player.Seeking'):
+            return
+        if self.spot and self.position > self.spot[1] + 2 and tries < 2:
+            tries += 1
+            self.jumped, self.own = (before, target, time.time(), tries), 1
+            try:
+                self.seekTime(max(before, target - 6 * tries))
+            except RuntimeError:
+                self.jumped = None
+            return
+        self.jumped, self.landing = None, self.position
+        marks.landed(before, target, self.position)
+
+    def inside(self):
+        """Läuft gerade das Intro? Nicht mehr, wenn es schon übersprungen ist, außer man spult davor zurück."""
+        return (self.spot and self.learner and self.spot[0] - .5 <= self.position < self.spot[1] - self.early - 3
+                and not self.jumped and not (self.landing and self.position >= self.landing - 2))
 
     def leap(self, seconds):
         """seekTime() trifft die Stelle genau, der Befehl Seek() landet erst am nächsten Einstiegspunkt des Videos."""
@@ -321,12 +363,14 @@ class Player(xbmc.Player):
             loader.bump_history()
 
     def onPlayBackStopped(self):
+        ran = self.play_info and self.duration   # sonst brach nur das Laden ab
         self.finish(False)
-        self.left()
+        if ran:
+            self.left()
 
     @staticmethod
     def left():
-        """Es kommt nichts mehr nach: Darauf wartet play.left."""
+        """Es kommt nichts mehr nach: Darauf wartet ui.Detail.accompany."""
         if not loader.home().getProperty('aska.play'):
             loader.home().setProperty('aska.left', '1')
 
@@ -417,6 +461,7 @@ class Player(xbmc.Player):
     tell = None   # gibt Meldungen ans Handy weiter
 
     def silent(self, text):
+        loader.home().setProperty('aska.left', 'fail')
         if self.tell:
             self.tell(text)
         xbmcgui.Dialog().notification('Aska', text, xbmcgui.NOTIFICATION_INFO, 4000, False)
@@ -429,6 +474,7 @@ class Player(xbmc.Player):
             xbmc.sleep(60 if self.asked.now else 250)   # eine Auswahl ist offen: genau mitlesen, was gewählt wird
             raw = loader.home().getProperty('aska.play')
             if not raw:
+                self.hush()
                 continue
             info = json.loads(raw)
             if info['at'] <= self.begun:      # von einem Add-on gelöscht und wieder eingesetzt
@@ -465,7 +511,9 @@ class Player(xbmc.Player):
         if loader.home().getProperty('aska.play') != raw:
             return
         loader.home().clearProperty('aska.play')
-        if not cancelled:
+        if cancelled:
+            loader.home().setProperty('aska.left', 'fail')
+        else:
             threading.Thread(target=self.broken, args=(info,), daemon=True).start()
 
 
@@ -549,8 +597,8 @@ class Beginning:
         """Regelmäßig aufrufen, aus demselben Faden wie bei Ending.
 
         Steht die Stelle fest, zählt nur sie: Wer zurückspult, bekommt den Knopf wieder, auch wenn er das Intro schon einmal übersprungen hat."""
-        player, spot, home = self.player, self.player.spot, loader.home()
-        inside = spot and player.learner and spot[0] <= player.position < spot[1] - player.early - 3 and not home.getProperty('aska.play')
+        player, home = self.player, loader.home()
+        inside = player.inside() and not home.getProperty('aska.play')
         if not inside or self.over:
             self.over = self.over and bool(inside)
             return self.close()

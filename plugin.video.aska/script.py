@@ -44,10 +44,13 @@ def main():
     elif action == 'letter':
         go(ui.letters(args.get('area', 'movies'), '#' if args.get('letter') == 'num' else args.get('letter', ''), args.get('genre', '')))
     elif action == 'continue' and key:
-        if not play.carry_on(key):
+        saved = store.progress(key) or {}
+        if not saved.get('path'):
             go(ui.detail(key))
-        elif (store.progress(key) or {}).get('episode') and store.title(key):
-            return key
+        elif saved.get('episode') and store.title(key):   # die Seite der Serie wartet hinter dem Video
+            go(ui.detail(key, going=True))
+        else:
+            play.carry_on(key)
     elif action == 'play' and key:
         entry = store.title(key)
         if entry and entry['area'] in ('movies', 'anime_movies'):
@@ -73,14 +76,14 @@ def main():
             loader.request_refresh()
 
 
-def guarded(work):
+def guarded():
     """Doppelklicks sollen kein zweites Fenster öffnen."""
     window = loader.home()
     if window.getProperty('aska.busy'):
-        return None
+        return
     window.setProperty('aska.busy', '1')
     try:
-        return work()
+        main()
     finally:
         window.clearProperty('aska.busy')
 
@@ -90,6 +93,4 @@ if 'action=next' in sys.argv:   # hinter dem Player ist die Serienseite oft noch
 elif 'action=subtitles' in sys.argv:
     speech.choose_subtitles()
 else:
-    watched = guarded(main)
-    if watched and play.left(watched):   # aus „Weiterschauen“: danach die Seite der Serie zeigen
-        guarded(lambda: go(ui.detail(watched, after=True)))
+    guarded()
