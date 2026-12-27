@@ -138,7 +138,11 @@ class Player(xbmc.Player):
 
     def look_up(self, info):
         try:
-            found = marks.find(store.title(info['key']), info['episode'])
+            for pause in (0, 3, 8, 20):   # das Netz stockt gern gerade dann, wenn das Video anläuft
+                xbmc.sleep(pause * 1000)
+                found = marks.find(store.title(info['key']), info['episode']) if self.play_info is info else {}
+                if found or self.play_info is not info or not marks.on():
+                    break
             if self.play_info is info:
                 self.marks = found
         except Exception as error:

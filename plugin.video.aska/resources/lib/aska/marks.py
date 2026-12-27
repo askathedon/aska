@@ -16,7 +16,8 @@ import xbmcvfs
 from . import loader, seasons, store
 from . import titles as T
 
-AGAIN = 3 * 86400    # unbekannt: so lange nicht noch einmal fragen
+AGAIN = 3 * 86400    # Serie unbekannt: so lange nicht noch einmal fragen
+SOON = 2 * 3600      # kein Intro bekannt: Vielleicht stockte nur das Netz, „gibt es nicht“ und „antwortet nicht“ sehen gleich aus
 KEEP = 400           # so viele Folgen merkt sich Aska
 SHORT, LONG = 5, 180           # Sekunden, alles andere ist kein Intro
 CREDITS = 10, 240              # Beginn des Abspanns vor dem Ende
@@ -25,9 +26,10 @@ SAME = 3                       # so nah beieinander ist es dieselbe Fassung
 SHIFT = 15                     # fehlt so wenig, wurde vermutlich vorn gekürzt
 OPENING = 90                   # so lang ist das Intro eines Anime
 PREVIEW = 35                   # was nach dem Abspann noch kommt, ist so kurz nur die Vorschau
-VERSION = 2          # ältere Einträge ohne Treffer werden neu gesucht
+VERSION = 3          # ältere Einträge ohne Treffer werden neu gesucht
 _ADDED = re.compile(r'\s*[(\[]?\b(?:(?:19|20)\d\d(?=[)\]])|(?:ger(?:man)?|deutsch|eng(?:lisch)?|jap(?:anisch)?)?[\s.\-]*(?:dub(?:bed)?|sub(?:bed)?|omu)|uncut)\b[)\]]?\s*$', re.I)
 _EXTRA = re.compile(r'\b(specials?|filme?|movies?|ova|oad|extras?|bonus)\b', re.I)
+_ANISKIP = 'https://api.aniskip.com/v2/skip-times/%d/%d?types[]=op&types[]=ed&episodeLength=0'
 _ANILIST = ('query($s:String){Page(perPage:10){media(search:$s,type:ANIME){idMal format episodes seasonYear synonyms title{romaji english} '
             'relations{edges{relationType node{idMal format episodes}}}}}}')
 
@@ -76,7 +78,7 @@ def show(rows, title, year, anime):
     # „Titel - Final Season“ ist aber nicht die erste Staffel von „Titel“
     single = rows if len(rows) == 1 and not T.norm(title).startswith(T.norm(rows[0]['name'])) else []
     found = near or exact or single
-    return {'imdb': found[0]['externals']['imdb'], 'runtime': found[0].get('averageRuntime') or 0} if found else {}
+    return {'imdb': found[0]['externals']['imdb'], 'runtime': found[0].get('averageRuntime') or 0, 'show': found[0].get('id')} if found else {}
 
 
 def anime(rows, title):
@@ -91,6 +93,15 @@ def anime(rows, title):
             best.append((rank, row.get('seasonYear') or 9999, row['idMal'], row.get('episodes') or 0))
     best = [b for b in best if b[0] == min(best)[0]]
     return [min(best)[2], min(best)[3]] if best else []
+
+
+def called(rows, title):
+    """Heißt dort ein Anime genau so, vielleicht nur als Zweitname („Dragonball Super“)? -> die offiziellen Namen"""
+    for row in rows or []:
+        names = [row['title'].get('english'), row['title'].get('romaji')]
+        if row.get('format') in ('TV', 'ONA') and T.norm(title) in [T.norm(n) for n in names + (row.get('synonyms') or []) if n]:
+            return [n for n in names if n]
+    return []
 
 
 def spellings(title):
@@ -108,32 +119,78 @@ def is_anime(rows, title):
     return any(T.norm(r['show']['name']) == T.norm(title) and 'Anime' in (r['show'].get('genres') or []) for r in rows or [])
 
 
+def _anilist(word):
+    """-> Treffer oder None, wenn AniList nicht antwortet"""
+    reply = _get('https://graphql.anilist.co', {'query': _ANILIST, 'variables': {'s': word}}) or {}
+    return ((reply.get('data') or {}).get('Page') or {}).get('media')
+
+
+def _parts(rows):
+    """Folgen je Staffel, [] wenn etwas fehlt"""
+    count = {}
+    for row in rows or []:
+        count[row.get('season')] = count.get(row.get('season'), 0) + 1
+    return [count[n] for n in range(1, len(count) + 1)] if count and all(n in count for n in range(1, len(count) + 1)) else []
+
+
+def renumber(ids, season, number):
+    """Manche zählen eine lange Serie durch, andere teilen sie in Staffeln.
+    -> (durchgezählt oder 0, (Staffel, Folge) der geteilten Zählung oder None), beides nur, wenn es von season, number abweicht"""
+    parts = ids.get('parts') or []
+    if len(parts) < 2:
+        return 0, None
+    if season > 1:
+        # nur wenn wirklich eine einzige Reihe gemeint ist: Bei AniList hat sonst jede Staffel einen eigenen Eintrag
+        whole = ids.get('mal') and ids['mal'][1] and abs(ids['mal'][1] - sum(parts)) <= 2
+        return (sum(parts[:season - 1]) + number if whole and season <= len(parts) and number <= parts[season - 1] else 0), None
+    if number <= parts[0] or number > sum(parts):
+        return 0, None
+    for n, size in enumerate(parts):
+        if number <= size:
+            return 0, (n + 1, number)
+        number -= size
+    return 0, None
+
+
 def _ids(entry):
     known = store.read('shows', {}).get(entry['key'])
     if known and known.get('v') == VERSION and (known.get('imdb') or known.get('mal') or time.time() - known['at'] < AGAIN):
         return known
-    drawn, names, row, sure = T.area_of(entry['key']) == 'anime_series', spellings(entry['title']), {}, True
+    drawn, names, row, sure, mute = T.area_of(entry['key']) == 'anime_series', spellings(entry['title']), {}, True, False
     for word, same in names:
         found = _get('https://api.tvmaze.com/search/shows?q=' + urllib.parse.quote(word))
-        if found is None:   # kein Netz: später noch einmal
-            return {}
+        if found is None:   # TVmaze antwortet nicht. Vielleicht wenigstens AniList
+            mute = True
+            break
         if len(same) == 1:
             row = show(found, word, entry.get('year') or 0, drawn)
         drawn = drawn or is_anime(found, word)
         if row:
             break
+    if not row:   # TVmaze kennt keine Zweitnamen, AniList schon
+        media = _anilist(names[-1][0])
+        sure = media is not None and not mute
+        if mute and media is None:   # kein Netz: später noch einmal
+            return {}
+        for name in () if mute else called(media, names[-1][0]):
+            row = show(_get('https://api.tvmaze.com/search/shows?q=' + urllib.parse.quote(name)), name, 0, True)
+            if row:
+                drawn = True
+                break
+        drawn = drawn or mute and bool(called(media, names[-1][0]))
+    if row.get('show'):   # wie viele Folgen hat welche Staffel?
+        row['parts'] = _parts(_get('https://api.tvmaze.com/shows/%s/episodes' % row.pop('show')))
     if drawn:
         row['mal'] = []
         for word, same in names:
-            reply = _get('https://graphql.anilist.co', {'query': _ANILIST, 'variables': {'s': word}}) or {}
-            media = ((reply.get('data') or {}).get('Page') or {}).get('media')
+            media = _anilist(word)
             sure = sure and media is not None
             hits = [anime(media, name) for name in same]
             if hits[0] and all(h == hits[0] for h in hits):
                 row['mal'] = hits[0]
                 break
     row.update(at=time.time(), v=VERSION)
-    if row.get('mal') or sure:   # AniList hat nicht geantwortet: beim nächsten Mal wieder fragen
+    if (row.get('mal') or sure) and not mute:   # hat eine nicht geantwortet: beim nächsten Mal wieder fragen
         store.write('shows', dict(store.read('shows', {}), **{entry['key']: row}))
     else:
         row['open'] = True
@@ -175,11 +232,17 @@ def from_aniskip(reply):
 def _ask(entry, season, number):
     ids, replies = _ids(entry), []
     if ids.get('mal') and season == 1 and (not ids['mal'][1] or number <= ids['mal'][1]):
-        replies.append(from_aniskip(_get('https://api.aniskip.com/v2/skip-times/%d/%d?types[]=op&types[]=ed&episodeLength=0' % (ids['mal'][0], number))))
+        replies.append(from_aniskip(_get(_ANISKIP % (ids['mal'][0], number))))
+    through, split = renumber(ids, season, number)
+    if through:
+        replies.append(from_aniskip(_get(_ANISKIP % (ids['mal'][0], through))))
     if ids.get('imdb'):
-        where = 'imdb_id=%s&season=%d&episode=%d' % (ids['imdb'], season, number)
-        replies.append(from_tidb(_get('https://api.theintrodb.org/v2/media?' + where)))
-        replies.append(from_introdb(_get('https://api.introdb.app/segments?' + where)))
+        for url, read in (('https://api.theintrodb.org/v2/media?', from_tidb), ('https://api.introdb.app/segments?', from_introdb)):
+            for part in filter(None, ((season, number), split, through and (1, through))):
+                reply = read(_get(url + 'imdb_id=%s&season=%d&episode=%d' % ((ids['imdb'],) + part)))
+                if reply:   # die andere Zählung nur, wenn die eigene nichts ergab
+                    replies.append(reply)
+                    break
     if not ids:
         return None
     out = {'runtime': ids.get('runtime', 0), 'at': time.time(), 'v': VERSION}
@@ -199,12 +262,17 @@ def find(entry, part):
     season, number = seasons._number(part.get('season', 0), part.get('tab') or '') or 1, part.get('number') or 0
     name, known = '%s|%d|%d' % (entry['key'], season, number), store.read('marks', {})
     old = known.get(name) or {}
-    if 'intro' in old or 'end' in old or old.get('v') == VERSION and time.time() - old['at'] < AGAIN:
+    if 'intro' in old or old.get('v') == VERSION and time.time() - old['at'] < SOON:
         return old
     row = _ask(entry, season, number)
+    if row and 'intro' not in row:   # gleich noch einmal, siehe SOON
+        xbmc.sleep(1500)
+        row = dict(row, **(_ask(entry, season, number) or {}))
     if row is None:
         store.write('marks_last', {'text': '%s, Folge %d: Die Datenbanken antworten nicht.' % (entry['title'], number)})
         return {}
+    if 'end' in old and 'end' not in row:
+        row['end'] = old['end']
     if row.pop('open', False):
         return row
     known = dict(store.read('marks', {}), **{name: row})
@@ -246,10 +314,12 @@ def _opening(span, duration):
 
 def fit(row, duration):
     """-> (Intro von, bis) oder None, Sekunden Abspann vor dem Ende oder 0"""
-    usual, intro, rest = row.get('runtime', 0) * 60, None, 0
-    for span in filter(None, (_opening(s, duration) for s in sorted(row.get('intro') or [], key=lambda s: _trust(s, duration)))):
-        if not intro and span[1] and SHORT <= span[1] - span[0] <= LONG and span[1] < duration * .7:
-            intro = tuple(span)
+    usual, rest = row.get('runtime', 0) * 60, 0
+    spans = [tuple(s) for s in (_opening(s, duration) for s in sorted(row.get('intro') or [], key=lambda s: _trust(s, duration)))
+             if s and s[1] and SHORT <= s[1] - s[0] <= LONG and s[1] < duration * .7]
+    intro = spans[0] if spans else None
+    if intro and intro[1] - intro[0] >= OPENING + 15:   # da ist der Rückblick mit drin. Kennt jemand nur das Intro, zählt das
+        intro = next((s for s in spans if abs(s[0] - intro[0]) <= 5 and OPENING - 30 <= s[1] - s[0] <= OPENING + 5), intro)
     # Die nächste Folge startet von selbst, da muss alles passen: die Länge und dass nach dem Abspann höchstens eine Vorschau kommt
     for span in filter(None, (_here(s, duration) for s in row.get('end') or [])):
         left = duration - span[0]

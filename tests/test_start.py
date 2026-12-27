@@ -8,7 +8,7 @@ def module(name, **k):
     sys.modules[name] = types.ModuleType(name); sys.modules[name].__dict__.update(k)
 
 
-module('xbmc', log=lambda *a: None, LOGINFO=1, LOGERROR=3, LOGWARNING=2, getCondVisibility=lambda c: False, getInfoLabel=lambda x: '')
+module('xbmc', sleep=lambda ms: None, log=lambda *a: None, LOGINFO=1, LOGERROR=3, LOGWARNING=2, getCondVisibility=lambda c: False, getInfoLabel=lambda x: '')
 module('xbmcgui', Window=object); PAGES = {}
 
 
@@ -152,6 +152,35 @@ class Memory(unittest.TestCase):
         self.assertEqual(marks.fit({'intro': [[62.6, 156.9, 1422]]}, 1422)[0], (62.6, 152.6))               # Intro eines Anime dauert 90 Sekunden
         self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1416)[0], (54, 144))                       # vorn gekürzt
         self.assertEqual(marks.fit({'intro': [[60, 150, 1422]]}, 1400)[0], (60, 150))
+        self.assertEqual(marks.fit({'intro': [[0, 122, 1387], [0, 85]]}, 1387)[0], (0, 85))                 # Rückblick nicht mit überspringen
+        self.assertEqual(marks.fit({'intro': [[0, 122, 1387]]}, 1387)[0], (0, 122))
+
+    def test_find(self):
+        """Stockt das Netz, wird noch einmal gefragt. „Kein Intro“ gilt nicht lange, ein bekanntes bleibt"""
+        data, calls, answers = {}, [], []
+        def ask(*a):
+            calls.append(a); return answers.pop(0)
+        now = marks.time.time()
+        with mock.patch.object(marks, '_ask', ask), mock.patch.object(store, 'read', lambda n, d: data.get(n, d)), mock.patch.object(store, 'write', data.__setitem__), mock.patch.object(marks.loader, 'log', lambda *a: None):
+            entry, part = {'key': 'k', 'title': 'T'}, {'number': 2, 'season': 1}
+            answers[:] = [{'at': now, 'v': marks.VERSION}, {'at': now, 'v': marks.VERSION, 'intro': [[0, 85]]}]
+            self.assertEqual(marks.find(entry, part)['intro'], [[0, 85]])
+            marks.find(entry, part); self.assertEqual(len(calls), 2)
+            data['marks'] = {'k|1|2': {'at': 1, 'v': 2, 'end': [[1300, None]]}}                     # früher nur der Abspann bekannt
+            answers[:] = [{'at': now, 'v': marks.VERSION, 'intro': [[1, 86]]}]
+            self.assertEqual(sorted(marks.find(entry, part)), ['at', 'end', 'intro', 'v'])
+            data['marks'] = {'k|1|2': {'at': now - 60, 'v': marks.VERSION}}
+            marks.find(entry, part); self.assertEqual(len(calls), 3)
+
+    def test_renumber(self):
+        ball = {'mal': [30694, 131], 'parts': [14, 13, 19, 30, 55]}
+        self.assertEqual([marks.renumber(ball, *p) for p in ((1, 5), (1, 40), (2, 3), (5, 55), (1, 200), (6, 1), (2, 14))],
+                         [(0, None), (0, (3, 13)), (17, None), (131, None), (0, None), (0, None), (0, None)])
+        self.assertEqual(marks.renumber({'mal': [16498, 25], 'parts': [25, 12, 22]}, 2, 3), (0, None))      # jede Staffel für sich
+        self.assertEqual(marks._parts([{'season': 1}, {'season': 1}, {'season': 2}]), [2, 1])
+        self.assertEqual(marks._parts([{'season': 2015}]), [])
+        rows = [{'format': 'TV', 'title': {'english': 'Dragon Ball Super', 'romaji': None}, 'synonyms': ['Dragonball Super']}]
+        self.assertEqual((marks.called(rows, 'Dragonball Super'), marks.called(rows, 'Dragonball')), (['Dragon Ball Super'], []))
 
     def test_choose(self):
         self.assertEqual(outro.choose('a', 80), 80)
