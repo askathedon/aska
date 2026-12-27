@@ -6,7 +6,7 @@ import time
 import xbmc
 import xbmcgui
 
-from . import finder, health, items, library, lists, loader, marks, remote, seasons, store
+from . import finder, health, items, library, lists, loader, marks, remote, seasons, secure, store
 from . import titles as T
 
 COVER = 290   # hält die Auswahl, solange das Ladebild steht
@@ -583,21 +583,37 @@ class Phone(xbmcgui.WindowXMLDialog):
     def onInit(self):
         if self.shown:
             return
-        self.shown = True
+        self.shown, self.plain, self.safe = True, False, ''
+        threading.Thread(target=self.look, daemon=True).start()
         threading.Thread(target=self.watch, args=(remote.enable(),), daemon=True).start()
+
+    def look(self):
+        """Gibt es eine sichere Adresse, und findet dieses Netz sie auch?"""
+        monitor = xbmc.Monitor()
+        while not self.closed:
+            port, _, name = loader.home().getProperty('aska.phone.safe').partition(' ')
+            self.safe = '%s:%s' % (name, port) if name and secure.reaches(name, remote.own_address()) else ''
+            self.setProperty('both', '1' if self.safe else '')
+            for _ in range(12):
+                if self.closed or monitor.waitForAbort(.25):
+                    return
 
     def watch(self, token):
         """Zeigt den Code, sobald Netz und Server da sind, und schließt das Fenster, wenn ein Handy die Seite öffnet."""
         home, monitor, since = loader.home(), xbmc.Monitor(), time.time()
         before, current = home.getProperty('aska.phone.seen'), None
+        while home.getProperty('aska.phone.safe') and not self.safe and time.time() - since < 2.5 and not monitor.waitForAbort(.1):
+            pass     # kurz abwarten, sonst wechselt der Code gleich nach dem Öffnen
         while not self.closed:
             port, host = home.getProperty('aska.phone'), remote.own_address()   # der Dienst setzt den Anschluss jede Sekunde neu
             if host and port.endswith(token[:4]):
                 port = port.split(' ')[0]
-                if current != (host, port):
-                    current = host, port
-                    self.setProperty('code', remote.qr_image('http://%s:%s/%s/' % (host, port, token)))
-                    self.setProperty('address', 'Adresse: %s:%s' % (host, port))
+                safe = '' if self.plain else self.safe
+                where = 'https://' + safe if safe else 'http://%s:%s' % (host, port)
+                if current != where:
+                    current = where
+                    self.setProperty('code', remote.qr_image('%s/%s/' % (where, token)))
+                    self.setProperty('address', ('Sichere Adresse: ' if safe else 'Einfache Adresse: ' if self.safe else 'Adresse: ') + where.split('//')[1])
                     self.setProperty('wait', '')
             elif not host:
                 current = None
@@ -624,6 +640,8 @@ class Phone(xbmcgui.WindowXMLDialog):
     def onClick(self, control):
         if control == 600:
             self.close()
+        elif control == 602:
+            self.plain = not self.plain
         elif control == 601 and xbmcgui.Dialog().yesno('Handys abmelden', 'Kein Handy kann den Fernseher dann noch steuern, bis du „Handy verbinden“ wieder öffnest.',
                                                        nolabel='Abbrechen', yeslabel='Abmelden'):
             remote.disable()

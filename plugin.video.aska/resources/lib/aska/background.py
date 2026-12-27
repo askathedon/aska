@@ -731,5 +731,5 @@ def main(window):
     if monitor.abortRequested():
         # Kodi tauscht den Helfer gleich aus: Die Reihen dürfen ihn so lange nicht fragen
         window.setProperty('aska.pause', '1')
-    phone.stop()
+    phone.end()
     player.finish(False)

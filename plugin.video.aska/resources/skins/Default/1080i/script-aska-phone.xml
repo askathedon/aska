@@ -187,12 +187,12 @@
 			<control type="group">
 				<left>560</left>
 				<top>462</top>
-				<width>200</width>
+				<width>164</width>
 				<height>68</height>
 				<control type="button" id="600">
 					<left>0</left>
 					<top>0</top>
-					<width>200</width>
+					<width>164</width>
 					<height>68</height>
 					<label/>
 					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
@@ -221,7 +221,7 @@
 				<control type="label">
 					<left>72</left>
 					<top>0</top>
-					<width>116</width>
+					<width>80</width>
 					<height>68</height>
 					<font>aska_button</font>
 					<textcolor>aska_bg</textcolor>
@@ -233,7 +233,7 @@
 				<control type="label">
 					<left>72</left>
 					<top>0</top>
-					<width>116</width>
+					<width>80</width>
 					<height>68</height>
 					<font>aska_button</font>
 					<textcolor>aska_text</textcolor>
@@ -244,19 +244,20 @@
 				</control>
 			</control>
 			<control type="group">
-				<left>776</left>
+				<left>734</left>
 				<top>462</top>
-				<width>360</width>
+				<width>326</width>
 				<height>68</height>
 				<control type="button" id="601">
 					<left>0</left>
 					<top>0</top>
-					<width>360</width>
+					<width>326</width>
 					<height>68</height>
 					<label/>
 					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
 					<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
 					<onleft>600</onleft>
+					<onright condition="!String.IsEmpty(Window.Property(both))">602</onright>
 					<onright>noop</onright>
 					<onup>noop</onup>
 					<ondown>noop</ondown>
@@ -280,7 +281,7 @@
 				<control type="label">
 					<left>72</left>
 					<top>0</top>
-					<width>276</width>
+					<width>242</width>
 					<height>68</height>
 					<font>aska_button</font>
 					<textcolor>aska_bg</textcolor>
@@ -292,7 +293,7 @@
 				<control type="label">
 					<left>72</left>
 					<top>0</top>
-					<width>276</width>
+					<width>242</width>
 					<height>68</height>
 					<font>aska_button</font>
 					<textcolor>aska_text</textcolor>
@@ -300,6 +301,66 @@
 					<aligny>center</aligny>
 					<label>Handys abmelden</label>
 					<visible>!Control.HasFocus(601)</visible>
+				</control>
+			</control>
+			<control type="group">
+				<left>1070</left>
+				<top>462</top>
+				<width>270</width>
+				<height>68</height>
+				<visible>!String.IsEmpty(Window.Property(both))</visible>
+				<control type="button" id="602">
+					<left>0</left>
+					<top>0</top>
+					<width>270</width>
+					<height>68</height>
+					<label/>
+					<texturefocus colordiffuse="FFFFFFFF" border="14">aska/r12.png</texturefocus>
+					<texturenofocus colordiffuse="aska_button" border="14">aska/r12.png</texturenofocus>
+					<onleft>601</onleft>
+					<onright>noop</onright>
+					<onup>noop</onup>
+					<ondown>noop</ondown>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_bg">aska/icons/refresh-cw.png</texture>
+					<visible>Control.HasFocus(602)</visible>
+				</control>
+				<control type="image">
+					<left>28</left>
+					<top>19</top>
+					<width>30</width>
+					<height>30</height>
+					<texture colordiffuse="aska_text">aska/icons/refresh-cw.png</texture>
+					<visible>!Control.HasFocus(602)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>186</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_bg</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Anderer Code</label>
+					<visible>Control.HasFocus(602)</visible>
+				</control>
+				<control type="label">
+					<left>72</left>
+					<top>0</top>
+					<width>186</width>
+					<height>68</height>
+					<font>aska_button</font>
+					<textcolor>aska_text</textcolor>
+					<align>left</align>
+					<aligny>center</aligny>
+					<label>Anderer Code</label>
+					<visible>!Control.HasFocus(602)</visible>
 				</control>
 			</control>
 		</control>

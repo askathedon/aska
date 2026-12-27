@@ -437,6 +437,7 @@ def build_source():
 
 def build_phone():
     """Liegt im Helfer statt im Skin: So geht es auch, bevor der Skin erneuert ist."""
+    both = f'!String.IsEmpty({W("both")})'
     steps = (('Handy und Fernseher müssen im selben WLAN sein.', 'Bekommt der Fernseher sein Internet vom Handy, passt es schon.'),
              ('Halte die Kamera auf den Code und tippe auf den Link.', '$INFO[%s]' % W('address')),
              ('Tippe auf Teilen und dann auf „Zum Home-Bildschirm“.', 'Dann liegt Aska wie eine App auf deinem Handy.'))
@@ -445,8 +446,10 @@ def build_phone():
     box = (img(0, 0, 1400, 620, 'aska/r24.png', 'aska_dialog', '26') + img(60, 90, 440, 440, 'aska/r16.png', 'FFFFFFFF', '18') + img(70, 100, 420, 420, f'$INFO[{W("code")}]')
            + label(90, 110, 380, 400, f'$INFO[{W("wait")}]', 'aska_button', 'aska_bg', 'center', kind='textbox', extra='<aligny>center</aligny>')
            + label(560, 82, 780, 60, 'Aska auf dem Handy', 'aska_dialog') + group(text, 560, 168, 780, 300)
-           + button(600, 560, 200, 'Fertig', 'aska/icons/check.png', moves('noop', 601, 'noop', 'noop'), y=462)
-           + button(601, 776, 360, 'Handys abmelden', 'aska/icons/log-out.png', moves(600, 'noop', 'noop', 'noop'), y=462))
+           + button(600, 560, 164, 'Fertig', 'aska/icons/check.png', moves('noop', 601, 'noop', 'noop'), y=462)
+           + button(601, 734, 326, 'Handys abmelden', 'aska/icons/log-out.png', moves(600, [(both, 602), 'noop'], 'noop', 'noop'), y=462)
+           # nur mit sicherer Adresse: wechselt zum einfachen Code und zurück
+           + button(602, 1070, 270, 'Anderer Code', 'aska/icons/refresh-cw.png', moves(601, 'noop', 'noop', 'noop'), vis=both, y=462))
     window('script-aska-phone.xml', 600, img(-40, -40, 2000, 1160, 'aska/white.png', 'CC05060F') + group(box, 260, 230, 1400, 620), dialog=True,
            folder=os.path.join(X, '..', '..', 'plugin.video.aska', 'resources', 'skins', 'Default', '1080i'))
 

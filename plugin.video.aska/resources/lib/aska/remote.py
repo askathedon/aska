@@ -12,6 +12,7 @@ import os
 import secrets
 import socket
 import socketserver
+import ssl
 import struct
 import threading
 import time
@@ -22,10 +23,11 @@ import xbmc
 import xbmcgui
 import xbmcvfs
 
-from . import asking, health, library, lists, loader, play, seasons, speech, store, voice
+from . import asking, health, library, lists, loader, play, seasons, secure, speech, store, voice
 from . import titles as T
 
 PORT = 8765
+SAFE = 8775         # dasselbe mit https, siehe secure.py
 PAGE = 60           # Titel je Nachladen
 KEEP = 600          # so lange gelten gelesene Staffeln und Folgen
 IMAGES = 4          # so viele Bilder gleichzeitig, der Fernseher soll flüssig bleiben
@@ -481,6 +483,7 @@ class Control:
 # Server ---------------------------------------------------------------------------------
 class Handler(http.server.BaseHTTPRequestHandler):
     server_version, sys_version, timeout = 'Aska', '', 10
+    disable_nagle_algorithm = True
 
     def log_message(self, *args):
         pass
@@ -505,6 +508,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         parts = where.path.split('/', 2)
         given = parts[1] if len(parts) > 2 else ''
         if not (address.is_private or address.is_loopback) or not hmac.compare_digest(given.encode(), self.server.token.encode()):
+            self.close_connection = True   # was noch in der Leitung steckt, gehört zu nichts
             self.answer(404)
             return None
         return parts[2], dict(urllib.parse.parse_qsl(where.query))
@@ -531,6 +535,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return
         size = int(self.headers.get('Content-Length') or 0)
         if size > 10000:
+            self.close_connection = True
             return self.answer(413)
         self.run(self.server.writes.get(found[0]), json.loads(self.rfile.read(size) or b'{}'))
         loader.touched = time.time()
@@ -548,8 +553,20 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.answer(404 if result is None else 200, json.dumps(result, ensure_ascii=False).encode('utf-8'))
 
 
+class SafeHandler(Handler):
+    protocol_version = 'HTTP/1.1'      # Leitungen bleiben offen, sonst würde für jedes Bild neu verschlüsselt
+
+
 class Server(socketserver.ThreadingMixIn, http.server.HTTPServer):
     daemon_threads, allow_reuse_address = True, True
+    context = None
+
+    def get_request(self):
+        request, address = super().get_request()
+        if self.context:   # begrüßt wird erst im eigenen Faden, ein stummes Gerät hält so niemanden auf
+            request.settimeout(10)
+            request = self.context.wrap_socket(request, server_side=True, do_handshake_on_connect=False)
+        return request, address
 
     def handle_error(self, request, address):
         pass   # das Handy hat aufgelegt
@@ -560,6 +577,8 @@ class Remote:
 
     def __init__(self, player):
         self.player, self.server, self.tried, self.mark = player, None, 0, ''
+        self.safe, self.safe_mark, self.until, self.checked = None, '', 0, 0
+        self.keeper = secure.Keeper(own_address)
 
     def tick(self):
         data = settings()
@@ -571,33 +590,102 @@ class Remote:
             self.start(token)
         if self.server and loader.home().getProperty('aska.phone') != self.mark:
             loader.home().setProperty('aska.phone', self.mark)   # manche Add-ons löschen alles auf der Startseite
+        if self.server:
+            self.keeper.tick()
+            self.keep_safe()
 
-    def start(self, token):
-        for port in range(PORT, PORT + 5):
+    def keep_safe(self):
+        """Hält den Anschluss mit https bereit, sobald es ein Zertifikat gibt."""
+        if time.time() - self.checked > 2:
+            self.checked, data = time.time(), secure.state()
+            until = data.get('until', 0) if secure.ready(data) else 0
+            if until != self.until:
+                self.until = until
+                try:
+                    if not until:
+                        self.close_safe()
+                    elif self.safe:
+                        self.safe.context.load_cert_chain(secure.pem())   # gilt ab der nächsten Verbindung
+                    else:
+                        self.open_safe()
+                except OSError as error:   # auch ssl.SSLError: Die Datei ist kaputt, dann eben eine neue
+                    loader.log('Sichere Adresse: %r' % error, xbmc.LOGWARNING)
+                    os.remove(secure.pem())
+            self.safe_mark = '%d %s' % (self.safe.server_port, secure.host(data)) if self.safe else ''
+        if loader.home().getProperty('aska.phone.safe') != self.safe_mark:
+            loader.home().setProperty('aska.phone.safe', self.safe_mark)
+
+    def open_safe(self):
+        context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+        context.load_cert_chain(secure.pem())
+        self.safe = self.listen(SAFE, SafeHandler)
+        if self.safe:
+            self.safe.context = context
+            self.serve(self.safe, self.server)
+
+    def close_safe(self):
+        if self.safe:
+            self.halt(self.safe)
+            self.safe = None
+
+    @staticmethod
+    def listen(first, handler):
+        for port in range(first, first + 5):
             try:
-                server = Server(('', port), Handler)
-                break
+                return Server(('', port), handler)
             except OSError:
                 continue
-        else:
-            loader.log('Handysteuerung: kein freier Anschluss', xbmc.LOGWARNING)
+        loader.log('Handysteuerung: kein freier Anschluss', xbmc.LOGWARNING)
+        return None
+
+    @staticmethod
+    def serve(server, like=None):
+        if like:
+            server.token, server.reads, server.writes = like.token, like.reads, like.writes
+        threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .25}, daemon=True).start()
+
+    @staticmethod
+    def halt(server):
+        server.token = secrets.token_hex(16)   # offene Leitungen kommen damit nicht mehr weiter
+        server.shutdown()
+        server.server_close()
+
+    def safety(self, args):
+        """Für das Handy: Wie steht es um die sichere Adresse? Der Code von DuckDNS geht nie zurück."""
+        data, port = secure.state(), self.safe_mark.split(' ')[0]
+        ready = bool(port and secure.ready(data))
+        return {'name': data.get('name', ''), 'step': self.keeper.step, 'error': data.get('error', ''),
+                'url': 'https://%s:%s/%s/' % (secure.host(data), port, self.server.token) if ready else ''}
+
+    def set_safety(self, args):
+        said = self.keeper.forget() if args.get('off') else self.keeper.setup(str(args.get('name', '')), str(args.get('code', '')))
+        return dict(self.safety({}), said=said)
+
+    def start(self, token):
+        server = self.listen(PORT, Handler)
+        if not server:
             return
         pages = Pages()
         control = Control(self.player, pages)
         self.player.tell = control.say
         server.token = token
         server.reads = {'start': pages.start, 'list': pages.list, 'search': pages.search, 'title': pages.title, 'seasons': pages.seasons,
-                        'episodes': pages.episodes, 'state': control.state, 'tracks': control.tracks, 'sag': control.spoken}
-        server.writes = {'play': control.play, 'do': control.do, 'sag': control.spoken}
-        self.server = server
-        threading.Thread(target=server.serve_forever, kwargs={'poll_interval': .25}, daemon=True).start()
-        self.mark = '%d %s' % (port, token[:4])
+                        'episodes': pages.episodes, 'state': control.state, 'tracks': control.tracks, 'sag': control.spoken, 'safety': self.safety}
+        server.writes = {'play': control.play, 'do': control.do, 'sag': control.spoken, 'safety': self.set_safety}
+        self.server, self.until, self.checked = server, 0, 0
+        self.serve(server)
+        self.mark = '%d %s' % (server.server_port, token[:4])
         loader.home().setProperty('aska.phone', self.mark)
-        loader.log('Handysteuerung läuft, Anschluss %d' % port)
+        loader.log('Handysteuerung läuft, Anschluss %d' % server.server_port)
 
     def stop(self):
         if self.server:
-            self.server.shutdown()
-            self.server.server_close()
-            self.server = None
+            self.close_safe()
+            self.halt(self.server)
+            self.server, self.until, self.safe_mark = None, 0, ''
             loader.home().clearProperty('aska.phone')
+            loader.home().clearProperty('aska.phone.safe')
+
+    def end(self):
+        self.keeper.stop.set()
+        self.stop()

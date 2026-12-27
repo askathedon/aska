@@ -175,6 +175,9 @@ button{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .schritte li{margin-bottom:10px}
 .schritte li::marker{color:var(--light);font-weight:700}
 .schritte .knopf{display:flex;margin-top:8px;width:100%}
+.zeile{display:block;width:100%;height:50px;margin-top:8px;padding:0 14px;border:0;border-radius:12px;background:var(--field);font-size:17px;outline-offset:2px}
+.zeile::placeholder{color:var(--dim)}
+.schritte a{color:var(--light)}
 #ruf{overflow-wrap:anywhere}
 </style>
 </head>
@@ -451,6 +454,32 @@ function siri(){
     <h2>Eine Serie mit einem Satz</h2>${own?`<ol class="schritte"><li>Neuer Kurzbefehl, nur mit <b>Inhalte von URL abrufen</b> und dieser Adresse:<button class="knopf" data-copy="${esc(base+'sag?text='+encodeURIComponent('spiele '+own.title))}">${icon('copy')}Adresse kopieren</button></li>
     <li>Nenne ihn <b>${esc(own.title)}</b>. Dann reicht „Hey Siri, ${esc(own.title)}“.</li></ol>`:'<span class="klein">Öffne hier zuerst die Serie und dann wieder „Mit Siri steuern“.</span>'}</div>`
   sheet('#tvblatt',false);sheet('#spuren',true)}
+// Sichere Adresse, damit Safari die Seite ohne Umstellen öffnet ---------------------------
+let safeTimer=0,typed={name:'',code:''}
+async function safari(answer){
+  clearTimeout(safeTimer)
+  let d=answer
+  if(!d)try{d=await get('safety')}catch{return call('Das hat nicht geklappt.')}
+  const busy=d.name&&!d.url&&(d.step||!d.error),again=d.name&&!d.url&&!busy
+  $('#spuren').innerHTML=`<div><div class="leiste"><span>Aska in Safari</span><button class="rund" data-shut="#spuren" aria-label="Schließen">${icon('x')}</button></div>${
+    d.url?`<ol class="schritte"><li>Kopiere die Adresse und öffne sie in <b>Safari</b>.<button class="knopf" data-copy="${esc(d.url)}">${icon('copy')}Adresse kopieren</button></li>
+      <li>Tippe dort auf <b>Teilen</b> und dann auf <b>Zum Home-Bildschirm</b>.</li></ol><span class="klein">Die Adresse bleibt immer gleich, auch in einem anderen WLAN. Um das Zertifikat kümmert sich dein Fernseher.</span>
+      <button class="knopf" style="width:100%;margin-top:18px" data-unsafe>${icon('x')}<span>Sichere Adresse entfernen</span></button>`
+    :busy?`${wait(esc(d.step||'Einen Moment …'))}<span class="klein">Das dauert ein paar Minuten. Lass Kodi so lange offen. Diese Seite darfst du schließen.</span>`
+    :`<span class="klein">Safari öffnet nur Seiten mit https. Dafür bekommt dein Fernseher einmal eine eigene, kostenlose Adresse.</span>
+      <ol class="schritte"><li>Melde dich bei <a href="https://www.duckdns.org" target="_blank" rel="noreferrer">duckdns.org</a> an, zum Beispiel mit GitHub oder Google.</li>
+      <li>Denk dir bei „domains“ einen Namen aus und tippe auf <b>add domain</b>. Nimm nicht deinen echten Namen, die Adresse kann jeder sehen. Auf deinen Fernseher kommt damit niemand.</li>
+      <li>Trage beides hier ein. Der Code steht dort oben bei <b>token</b>.
+        <input class="zeile" id="duckname" placeholder="Name" aria-label="Name" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(typed.name||d.name)}">
+        <input class="zeile" id="duckcode" placeholder="Code (token)" aria-label="Code" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" value="${esc(typed.code)}">
+        ${d.said||again?`<p style="font-size:16px;margin:10px 0 2px" role="alert">${esc(d.said||d.error)}${d.said?'':' Aska versucht es später von selbst noch einmal.'}</p>`:''}
+        <button class="knopf haupt" data-secure>${icon('check')}Einrichten</button></li></ol>
+      <span class="klein">Das Zertifikat kommt von Let’s Encrypt. Mit „Einrichten“ stimmst du den <a href="https://letsencrypt.org/repository/" target="_blank" rel="noreferrer" style="color:var(--light)">Bedingungen</a> zu.</span>`}</div>`
+  sheet('#tvblatt',false);sheet('#spuren',true)
+  if(d.said)$('#spuren>div').scrollTop=9999
+  if(busy)safeTimer=setTimeout(()=>{if($('#spuren').classList.contains('auf')&&$('#spuren').textContent.startsWith('Aska in Safari'))safari()},2500)}
+async function secure(body){
+  try{const d=await ask('safety',body);if(!d.said)typed={name:'',code:''};safari(d)}catch{call('Das hat nicht geklappt.')}}
 function copy(text){   // navigator.clipboard gibt es nur mit https
   const box=document.createElement('textarea');box.value=text;box.readOnly=true;box.style.cssText='position:fixed;top:0;opacity:0;font-size:16px'
   document.body.append(box);box.select();box.setSelectionRange(0,text.length)
@@ -465,6 +494,7 @@ $('#tvblatt').innerHTML=`<div><div class="leiste"><span>Dein Fernseher</span><bu
   <div class="kreuz"><button data-do="back" aria-label="Zurück">${icon('undo-2')}</button><button data-do="up" aria-label="Hoch">${icon('chevron-up')}</button><button data-do="home" aria-label="Startseite">${icon('house')}</button>
   <button data-do="left" aria-label="Links">${icon('chevron-left')}</button><button class="ok" data-do="ok">OK</button><button data-do="right" aria-label="Rechts">${icon('chevron-right')}</button><span></span><button data-do="down" aria-label="Runter">${icon('chevron-down')}</button><span></span></div>
   <button class="knopf" style="width:100%;margin-bottom:10px" data-siri>${icon('mic')}Mit Siri steuern</button>
+  <button class="knopf" style="width:100%;margin-bottom:10px" data-safari>${icon('house')}In Safari öffnen</button>
   <button class="knopf" style="width:100%" data-off>${icon('power')}<span>Ausschalten</span></button></div>`
 
 document.addEventListener('click',e=>{
@@ -493,6 +523,11 @@ document.addEventListener('click',e=>{
   else if('shut'in d)sheet(d.shut,false)
   else if('do'in d)send({do:d.do})
   else if('siri'in d)siri()
+  else if('safari'in d)safari()
+  else if('secure'in d){b.disabled=true;b.textContent='Wird geprüft …';secure(typed)}
+  else if('unsafe'in d){
+    if(d.unsafe)return secure({off:true})
+    d.unsafe='1';b.lastChild.textContent='Noch einmal tippen zum Entfernen'}
   else if('options'in d)options()
   else if('choose'in d){sheet('#spuren',false);send({do:'choose',value:+d.choose,label:film?.ask?.rows[d.choose]?.[0]})}
   else if('copy'in d)copy(d.copy)
@@ -509,6 +544,8 @@ document.addEventListener('click',e=>{
   }})
 let typing=0
 document.addEventListener('input',e=>{
+  if(e.target.id=='duckname')typed.name=e.target.value
+  if(e.target.id=='duckcode')typed.code=e.target.value
   if(e.target.id=='wort'){word=e.target.value;clearTimeout(typing);typing=setTimeout(hits,250)}
   if(e.target.id=='stelle'&&film){film.pos=target=+e.target.value;stand()}})
 document.addEventListener('change',e=>{if(e.target.id=='stelle'&&film)seek(+e.target.value)})
